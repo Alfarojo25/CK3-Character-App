@@ -788,10 +788,29 @@ class CK3CharacterApp(tk.Tk):
         self._hover_idx = None
         self._hide_preview()
 
+    def _pointer_over_list(self) -> bool:
+        """True only when the mouse pointer is really over the character list."""
+        try:
+            return self.winfo_containing(*self.winfo_pointerxy()) is self.char_listbox
+        except Exception:
+            return False
+
+    def _watch_preview(self):
+        """While the preview is open, close it as soon as the pointer leaves the list."""
+        self._watch_job = None
+        if getattr(self, "_preview_win", None) is None:
+            return
+        if not self._pointer_over_list():
+            self._hide_preview()
+            return
+        self._watch_job = self.after(150, self._watch_preview)
+
     def _show_preview(self, idx: int):
         self._preview_job = None
         listed = getattr(self, "_listed", [])
         if idx is None or idx < 0 or idx >= len(listed):
+            return
+        if not self._pointer_over_list():
             return
         path = listed[idx].get("image")
         if not path or not os.path.exists(path):
@@ -812,8 +831,16 @@ class CK3CharacterApp(tk.Tk):
         top.geometry(f"+{x}+{max(0, y)}")
         self._preview_win = top
         self._preview_label = label
+        self._watch_job = self.after(150, self._watch_preview)
 
     def _hide_preview(self):
+        watch = getattr(self, "_watch_job", None)
+        if watch:
+            try:
+                self.after_cancel(watch)
+            except Exception:
+                pass
+        self._watch_job = None
         job = getattr(self, "_preview_job", None)
         if job:
             try:
