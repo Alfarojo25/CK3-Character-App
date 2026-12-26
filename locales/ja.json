@@ -160,7 +160,7 @@
   "character_name": "キャラクター名",
   "tags_comma_separated": "タグ（カンマ区切り）",
   "character_dna": "キャラクターDNA",
-  "duplicate_dna": "永続DNAを作成",
+  "duplicate_dna": "永続DNAを作成（遺伝）",
   "validate_dna": "DNAを検証",
   "copy_dna": "DNAをコピー",
   "rename": "名前を変更",

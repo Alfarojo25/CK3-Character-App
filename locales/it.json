@@ -160,7 +160,7 @@
   "character_name": "Nome del Personaggio",
   "tags_comma_separated": "Tag (separati da virgole)",
   "character_dna": "DNA del Personaggio",
-  "duplicate_dna": "Crea DNA persistente",
+  "duplicate_dna": "Rendi il DNA persistente (ereditabile)",
   "validate_dna": "Valida DNA",
   "copy_dna": "Copia DNA",
   "rename": "Rinomina",

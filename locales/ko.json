@@ -160,7 +160,7 @@
   "character_name": "캐릭터 이름",
   "tags_comma_separated": "태그 (쉼표로 구분)",
   "character_dna": "캐릭터 DNA",
-  "duplicate_dna": "영구 DNA 만들기",
+  "duplicate_dna": "영구 DNA 만들기(유전)",
   "validate_dna": "DNA 검증",
   "copy_dna": "DNA 복사",
   "rename": "이름 바꾸기",

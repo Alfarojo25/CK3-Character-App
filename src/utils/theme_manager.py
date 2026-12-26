@@ -53,9 +53,9 @@ class DarkTheme(Theme):
             "canvas_bg": "#16181c",
             
             # Button colors
-            "button_bg": "#2a2e36",
+            "button_bg": "#363c48",
             "button_fg": "#e6e9ef",
-            "button_hover": "#353b46",
+            "button_hover": "#434b5c",
             "button_active": "#4f8cff",
             
             # Entry/Input colors

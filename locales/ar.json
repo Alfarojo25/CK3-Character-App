@@ -160,7 +160,7 @@
   "character_name": "اسم الشخصية",
   "tags_comma_separated": "الوسوم (مفصولة بفواصل)",
   "character_dna": "الحمض النووي للشخصية",
-  "duplicate_dna": "إنشاء DNA دائم",
+  "duplicate_dna": "جعل الحمض النووي دائمًا (قابل للتوريث)",
   "validate_dna": "التحقق من الحمض النووي",
   "copy_dna": "نسخ الحمض النووي",
   "rename": "إعادة تسمية",

@@ -160,7 +160,7 @@
   "character_name": "Charaktername",
   "tags_comma_separated": "Tags (durch Kommas getrennt)",
   "character_dna": "Charakter-DNA",
-  "duplicate_dna": "Persistente DNA erstellen",
+  "duplicate_dna": "Persistente DNA machen (vererbbar)",
   "validate_dna": "DNA validieren",
   "copy_dna": "DNA kopieren",
   "rename": "Umbenennen",
