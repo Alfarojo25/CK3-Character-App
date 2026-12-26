@@ -34,7 +34,7 @@ class CompareCharactersDialog(tk.Toplevel):
         self.i18n = i18n
         
         self.title(self.i18n.t("compare_title"))
-        self.geometry("1000x800")
+        self.minsize(1000, 800)
         self.configure(bg=S.PANEL)
         
         # Make dialog modal
