@@ -28,7 +28,10 @@ jobs:
         run: choco install innosetup -y --no-progress
 
       - name: Build installer (Inno Setup)
-        run: '"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" packaging\installer.iss'
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" | Select-Object -First 1
+          & $iscc.FullName packaging\installer.iss
 
       - name: Test installer on a clean machine
         shell: pwsh
