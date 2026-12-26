@@ -22,6 +22,7 @@ from utils import (
 from utils.theme_manager import ThemeManager
 from utils.auto_backup import AutoBackupManager
 from ui.image_cropper import ImageCropper
+from ui.tag_autocomplete import TagAutocomplete
 from ui.database_dialogs import (
     CreateDatabaseDialog, SelectDatabaseDialog, 
     MoveItemsDialog, DatabaseInfoDialog
@@ -363,7 +364,7 @@ class CK3CharacterApp(tk.Tk):
         self.search_var = tk.StringVar()
         self.search_var.trace_add("write", lambda *args: self.filter_characters())
         self.search_combobox = ttk.Combobox(search_box_frame, textvariable=self.search_var)
-        self.search_combobox.pack(side="left", fill="x", expand=True, padx=(0, 5))
+        self.search_combobox.pack(side="left", fill="x", expand=True, padx=(0, 8))
         self.search_combobox.bind('<Return>', lambda e: self.filter_characters())
         self.search_entry = self.search_combobox  # Mantener compatibilidad con código existente
         
@@ -387,7 +388,7 @@ class CK3CharacterApp(tk.Tk):
         
         # Character buttons
         btn_frame = tk.Frame(list_frame, bg="#2a2e36")
-        btn_frame.pack(fill="x", pady=10, padx=5)
+        btn_frame.pack(fill="x", pady=10, padx=8)
         
         # Actions in a 2x2 grid
         btn_grid = tk.Frame(btn_frame, bg="#2a2e36")
@@ -395,14 +396,14 @@ class CK3CharacterApp(tk.Tk):
         
         # Row 1
         btn_row1 = tk.Frame(btn_grid, bg="#2a2e36")
-        btn_row1.pack(fill="x", pady=(0, 5))
-        ttk.Button(btn_row1, text=f"{self.i18n.t('new')}", command=self.new_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 5))
+        btn_row1.pack(fill="x", pady=(0, 8))
+        ttk.Button(btn_row1, text=f"{self.i18n.t('new')}", command=self.new_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 8))
         ttk.Button(btn_row1, text=f"{self.i18n.t('copy')}", command=self.copy_character, width=10).pack(side="left", fill="x", expand=True)
         
         # Row 2
         btn_row2 = tk.Frame(btn_grid, bg="#2a2e36")
-        btn_row2.pack(fill="x", pady=(0, 5))
-        ttk.Button(btn_row2, text=f"{self.i18n.t('edit')}", command=self.edit_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 5))
+        btn_row2.pack(fill="x", pady=(0, 8))
+        ttk.Button(btn_row2, text=f"{self.i18n.t('edit')}", command=self.edit_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 8))
         ttk.Button(btn_row2, text=f"{self.i18n.t('delete')}", command=self.delete_character, width=10).pack(side="left", fill="x", expand=True)
         
         # Row 3 - Refresh button
@@ -447,6 +448,7 @@ class CK3CharacterApp(tk.Tk):
         )
         self.tags_text.pack(fill="x", padx=10, pady=5)
         self.tags_text.bind("<KeyRelease>", lambda e: self.on_data_change())
+        self.tag_autocomplete = TagAutocomplete(self.tags_text, self._known_tags)
     
     def setup_right_panel(self, parent):
         """Setup right panel with DNA editor and duplicator."""
@@ -473,20 +475,20 @@ class CK3CharacterApp(tk.Tk):
         
         # DNA action buttons
         btn_frame = tk.Frame(dna_frame, bg="#1f2227")
-        btn_frame.pack(fill="x", pady=10, padx=5)
+        btn_frame.pack(fill="x", pady=10, padx=8)
         
         # First row - Main actions
         btn_row1 = tk.Frame(btn_frame, bg="#1f2227")
-        btn_row1.pack(fill="x", pady=(0, 5))
-        ttk.Button(btn_row1, text=f"{self.i18n.t('duplicate_dna')}", command=self.duplicate_dna_action).pack(side="left", fill="x", expand=True, padx=(0, 3))
-        ttk.Button(btn_row1, text=f"✓ {self.i18n.t('validate_dna')}", command=self.validate_dna_action).pack(side="left", fill="x", expand=True, padx=3)
-        ttk.Button(btn_row1, text=f"{self.i18n.t('clear')}", command=lambda: self.dna_text.delete("1.0", tk.END)).pack(side="left", fill="x", expand=True, padx=(3, 0))
+        btn_row1.pack(fill="x", pady=(0, 8))
+        ttk.Button(btn_row1, text=f"{self.i18n.t('duplicate_dna')}", command=self.duplicate_dna_action).pack(side="left", fill="x", expand=True, padx=(0, 6))
+        ttk.Button(btn_row1, text=f"✓ {self.i18n.t('validate_dna')}", command=self.validate_dna_action).pack(side="left", fill="x", expand=True, padx=6)
+        ttk.Button(btn_row1, text=f"{self.i18n.t('clear')}", command=lambda: self.dna_text.delete("1.0", tk.END)).pack(side="left", fill="x", expand=True, padx=(6, 0))
         
         # Second row - Save and Copy
         btn_row2 = tk.Frame(btn_frame, bg="#1f2227")
         btn_row2.pack(fill="x")
-        ttk.Button(btn_row2, text=f"{self.i18n.t('copy_dna')}", command=self.copy_dna).pack(side="left", fill="x", expand=True, padx=(0, 3))
-        ttk.Button(btn_row2, text=f"{self.i18n.t('save')}", command=self.save_character).pack(side="left", fill="x", expand=True, padx=(3, 0))
+        ttk.Button(btn_row2, text=f"{self.i18n.t('copy_dna')}", command=self.copy_dna).pack(side="left", fill="x", expand=True, padx=(0, 6))
+        ttk.Button(btn_row2, text=f"{self.i18n.t('save')}", command=self.save_character).pack(side="left", fill="x", expand=True, padx=(6, 0))
     
     def _new_gallery_label(self) -> str:
         """Text of the 'new gallery' entry in the gallery list (translated)."""
@@ -654,6 +656,16 @@ class CK3CharacterApp(tk.Tk):
         self.update_tag_autocomplete()
         self.filter_characters()
         self.clear_character_display()
+    
+    def _known_tags(self) -> list:
+        """All tags already used in the current mode (any gallery of the database)."""
+        manager = self.gallery_manager if self.current_mode == "character" else self.coa_manager
+        key = "characters" if self.current_mode == "character" else "coats_of_arms"
+        tags = set()
+        for gallery in manager.galleries:
+            for item in gallery.get(key, []):
+                tags.update(t for t in item.get("tags", []) if t)
+        return sorted(tags, key=str.lower)
     
     def update_tag_autocomplete(self):
         """Update the autocomplete list based on search type."""
@@ -1194,7 +1206,7 @@ class CK3CharacterApp(tk.Tk):
     # DNA Operations
     
     def duplicate_dna_action(self):
-        """Create persistent DNA: copy the values so both sides of the genes match."""
+        """Make persistent heritable DNA: copy the values so both sides of the genes match."""
         dna = self.dna_text.get("1.0", tk.END).strip()
         
         if not dna:
@@ -1552,7 +1564,7 @@ Keyboard Shortcuts:
 Ctrl+S - Save current character/CoA
 Ctrl+N - Create new character/CoA
 Ctrl+C - Copy character/CoA
-Ctrl+D - Create persistent DNA (Character mode only)
+Ctrl+D - Make persistent heritable DNA (Character mode only)
 Ctrl+V - Paste portrait from clipboard
 Ctrl+F - Focus search box
 Delete - Delete selected character/CoA

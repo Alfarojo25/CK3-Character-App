@@ -160,7 +160,7 @@
   "character_name": "角色名称",
   "tags_comma_separated": "标签（用逗号分隔）",
   "character_dna": "角色DNA",
-  "duplicate_dna": "创建持久DNA",
+  "duplicate_dna": "制作持久DNA（可遗传）",
   "validate_dna": "验证DNA",
   "copy_dna": "复制DNA",
   "rename": "重命名",

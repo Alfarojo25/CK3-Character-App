@@ -160,7 +160,7 @@
   "character_name": "Nom du personnage",
   "tags_comma_separated": "Étiquettes (séparées par des virgules)",
   "character_dna": "ADN du personnage",
-  "duplicate_dna": "Créer un ADN persistant",
+  "duplicate_dna": "Rendre l'ADN persistant (héréditaire)",
   "validate_dna": "Valider l'ADN",
   "copy_dna": "Copier l'ADN",
   "rename": "Renommer",

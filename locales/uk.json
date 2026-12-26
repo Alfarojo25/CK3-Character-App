@@ -160,7 +160,7 @@
   "character_name": "Ім'я персонажа",
   "tags_comma_separated": "Теги (через кому)",
   "character_dna": "ДНК персонажа",
-  "duplicate_dna": "Створити постійну ДНК",
+  "duplicate_dna": "Зробити постійну ДНК (спадковою)",
   "validate_dna": "Перевірити ДНК",
   "copy_dna": "Копіювати ДНК",
   "rename": "Перейменувати",

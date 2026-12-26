@@ -161,7 +161,7 @@
   "character_name": "Character Name",
   "tags_comma_separated": "Tags (comma separated)",
   "character_dna": "Character DNA",
-  "duplicate_dna": "Create Persistent DNA",
+  "duplicate_dna": "Make Persistent DNA (Heritable)",
   "validate_dna": "Validate DNA",
   "copy_dna": "Copy DNA",
   "rename": "Rename",
