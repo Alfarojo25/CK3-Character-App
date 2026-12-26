@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Statistics Dialog
 Shows gallery statistics and analytics.
@@ -9,6 +9,7 @@ from tkinter import ttk
 from collections import Counter
 from typing import Optional
 from .style import ui_font, style_window
+from utils.i18n import t
 
 
 class StatisticsDialog(tk.Toplevel):
@@ -221,4 +222,4 @@ class StatisticsDialog(tk.Toplevel):
                 line = f"{i:<4} {tag:<30} {count:>5} ({percentage:>5.1f}%)"
                 self.tags_listbox.insert(tk.END, line)
         else:
-            self.tags_listbox.insert(tk.END, "No tags found")
+            self.tags_listbox.insert(tk.END, t("dlg_no_tags"))

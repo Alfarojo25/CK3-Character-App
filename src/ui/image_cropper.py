@@ -1,4 +1,4 @@
-﻿"""
+"""
 Image Cropper Dialog
 Modal dialog for cropping/repositioning images with zoom selection.
 """
@@ -7,6 +7,7 @@ import tkinter as tk
 from tkinter import ttk
 from PIL import Image, ImageTk
 from .style import ui_font, style_window
+from utils.i18n import t
 
 
 class ImageCropper(tk.Toplevel):
@@ -22,7 +23,7 @@ class ImageCropper(tk.Toplevel):
         """
         super().__init__(parent)
         style_window(self)
-        self.title("Adjust Image Position")
+        self.title(t("dlg_adjust_title"))
         self.geometry("700x800")
         self.configure(bg="#1f2227")
         self.transient(parent)
@@ -64,7 +65,7 @@ class ImageCropper(tk.Toplevel):
         # Instructions
         ttk.Label(
             self, 
-            text="Drag the image to reposition, scroll to zoom. Red box shows visible area.",
+            text=t("dlg_crop_hint"),
             background="#1f2227", 
             foreground="#e6e9ef"
         ).pack()
@@ -73,7 +74,7 @@ class ImageCropper(tk.Toplevel):
         btn_frame = tk.Frame(self, bg="#1f2227")
         btn_frame.pack(pady=10)
         ttk.Button(btn_frame, text="OK", command=self.ok, width=10).pack(side="left", padx=5)
-        ttk.Button(btn_frame, text="Cancel", command=self.cancel, width=10).pack(side="left", padx=5)
+        ttk.Button(btn_frame, text=t("cancel"), command=self.cancel, width=10).pack(side="left", padx=5)
 
         # Bind events
         self.canvas.bind("<ButtonPress-1>", self.on_press)

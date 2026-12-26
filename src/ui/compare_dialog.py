@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Compare Characters Dialog
 Compare two characters side by side.
@@ -9,6 +9,7 @@ from tkinter import ttk, messagebox
 from PIL import Image, ImageTk
 import os
 from .style import ui_font, style_window
+from utils.i18n import t
 
 
 class CompareCharactersDialog(tk.Toplevel):
@@ -255,7 +256,7 @@ class CompareCharactersDialog(tk.Toplevel):
             except Exception as e:
                 tk.Label(
                     portrait_frame,
-                    text="[No Portrait]",
+                    text=t("dlg_no_portrait"),
                     font=ui_font(10),
                     bg="#16181c",
                     fg="#3a3f49"
@@ -263,7 +264,7 @@ class CompareCharactersDialog(tk.Toplevel):
         else:
             tk.Label(
                 portrait_frame,
-                text="[No Portrait]",
+                text=t("dlg_no_portrait"),
                 font=ui_font(10),
                 bg="#16181c",
                 fg="#3a3f49"
