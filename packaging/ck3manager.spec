@@ -18,13 +18,11 @@ a = Analysis(
     datas=datas,
     hiddenimports=collect_submodules("ui") + collect_submodules("core") + collect_submodules("utils"),
     excludes=[
-        # Test and dev tools
+        # Test and dev tools (not used at runtime)
         "pytest", "unittest", "doctest", "pydoc", "pydoc_data", "idlelib", "lib2to3",
         "distutils", "test", "tkinter.test", "pdb",
-        # Network and mail: the app is fully offline
-        "ssl", "_ssl", "urllib", "http", "email", "ftplib", "smtplib", "xmlrpc",
-        "socketserver", "wsgiref", "html", "xml", "multiprocessing", "concurrent",
-        "asyncio", "curses", "sqlite3", "_sqlite3", "_hashlib", "_lzma",
+        # Unused stdlib parts. Do NOT exclude urllib/ssl/email/http: pathlib and others need them.
+        "multiprocessing", "concurrent", "asyncio", "curses", "sqlite3", "_sqlite3",
     ],
 )
 

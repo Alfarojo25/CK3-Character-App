@@ -381,5 +381,13 @@
   "mw_window_title": "CK3 Manager - {mode} - Base de datos: {db}",
   "db_folder_title": "Seleccionar carpeta de la base de datos",
   "mw_filetype_zip": "Archivos ZIP",
-  "mw_filetype_all": "Todos los archivos"
+  "mw_filetype_all": "Todos los archivos",
+  "dna_export": "Exportar ADN",
+  "dna_import": "Importar ADN",
+  "dna_file_export_title": "Guardar ADN como",
+  "dna_file_import_title": "Abrir archivo de ADN",
+  "dna_import_error": "No se pudo leer ni guardar el archivo de ADN:\n{error}",
+  "dna_nothing_to_export": "No hay ADN para exportar.",
+  "dna_exported": "ADN exportado: {name}",
+  "dna_imported": "ADN importado: {name}"
 }

@@ -380,5 +380,13 @@
   "db_folder_title": "データベースのフォルダーを選択",
   "mw_filetype_zip": "ZIPファイル",
   "mw_filetype_all": "すべてのファイル",
-  "view_refreshed": "表示を更新しました"
+  "view_refreshed": "表示を更新しました",
+  "dna_export": "DNAを書き出す",
+  "dna_import": "DNAを読み込む",
+  "dna_file_export_title": "DNAを名前を付けて保存",
+  "dna_file_import_title": "DNAファイルを開く",
+  "dna_import_error": "DNAファイルの読み書きに失敗しました:\n{error}",
+  "dna_nothing_to_export": "書き出すDNAがありません。",
+  "dna_exported": "DNAを書き出しました: {name}",
+  "dna_imported": "DNAを読み込みました: {name}"
 }

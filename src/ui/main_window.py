@@ -427,22 +427,11 @@ class CK3CharacterApp(tk.Tk):
         btn_grid = tk.Frame(btn_frame, bg="#2a2e36")
         btn_grid.pack(fill="x")
         
-        # Row 1
-        btn_row1 = tk.Frame(btn_grid, bg="#2a2e36")
-        btn_row1.pack(fill="x", pady=(0, 8))
-        ttk.Button(btn_row1, text=f"{self.i18n.t('new')}", command=self.new_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 8))
-        ttk.Button(btn_row1, text=f"{self.i18n.t('copy')}", command=self.copy_character, width=10).pack(side="left", fill="x", expand=True)
-        
-        # Row 2
-        btn_row2 = tk.Frame(btn_grid, bg="#2a2e36")
-        btn_row2.pack(fill="x", pady=(0, 8))
-        ttk.Button(btn_row2, text=f"{self.i18n.t('edit')}", command=self.edit_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 8))
-        ttk.Button(btn_row2, text=f"{self.i18n.t('delete')}", command=self.delete_character, width=10).pack(side="left", fill="x", expand=True)
-        
-        # Row 3 - Refresh button
-        btn_row3 = tk.Frame(btn_grid, bg="#2a2e36")
-        btn_row3.pack(fill="x")
-        ttk.Button(btn_row3, text=f"{self.i18n.t('refresh')}", command=self.refresh_current_view).pack(fill="x", expand=True)
+        self._button_grid(btn_grid, [
+            [(self.i18n.t('new'), self.new_character), (self.i18n.t('copy'), self.copy_character)],
+            [(self.i18n.t('edit'), self.edit_character), (self.i18n.t('delete'), self.delete_character)],
+            [(self.i18n.t('refresh'), self.refresh_current_view)],
+        ], bg="#2a2e36")
     
     def setup_middle_panel(self, parent):
         """Setup middle panel with portrait and tags."""
@@ -514,17 +503,26 @@ class CK3CharacterApp(tk.Tk):
         btn_frame = tk.Frame(dna_frame, bg="#1f2227")
         btn_frame.pack(fill="x", pady=10, padx=8)
         
-        # First row - Main actions
-        btn_row1 = tk.Frame(btn_frame, bg="#1f2227")
-        btn_row1.pack(fill="x", pady=(0, 8))
-        ttk.Button(btn_row1, text=f"✓ {self.i18n.t('validate_dna')}", command=self.validate_dna_action).pack(side="left", fill="x", expand=True, padx=(0, 6))
-        ttk.Button(btn_row1, text=f"{self.i18n.t('clear')}", command=lambda: self._active_dna_text().delete("1.0", tk.END)).pack(side="left", fill="x", expand=True, padx=(6, 0))
-        
-        # Second row - Save and Copy
-        btn_row2 = tk.Frame(btn_frame, bg="#1f2227")
-        btn_row2.pack(fill="x")
-        ttk.Button(btn_row2, text=f"{self.i18n.t('copy_dna')}", command=self.copy_dna).pack(side="left", fill="x", expand=True, padx=(0, 6))
-        ttk.Button(btn_row2, text=f"{self.i18n.t('save')}", command=self.save_character).pack(side="left", fill="x", expand=True, padx=(6, 0))
+        self._button_grid(btn_frame, [
+            [(f"✓ {self.i18n.t('validate_dna')}", self.validate_dna_action),
+             (self.i18n.t('clear'), lambda: self._active_dna_text().delete("1.0", tk.END))],
+            [(self.i18n.t('copy_dna'), self.copy_dna), (self.i18n.t('save'), self.save_character)],
+            [(self.i18n.t('dna_export'), self.export_dna_file), (self.i18n.t('dna_import'), self.import_dna_file)],
+        ], bg="#1f2227")
+    
+    def _button_grid(self, parent, rows, bg):
+        """Two equal columns with the same gap everywhere; a single button spans both."""
+        grid = tk.Frame(parent, bg=bg)
+        grid.pack(fill="x")
+        grid.columnconfigure(0, weight=1, uniform="actions")
+        grid.columnconfigure(1, weight=1, uniform="actions")
+        for r, row in enumerate(rows):
+            for c, (text, command) in enumerate(row):
+                span = 2 if len(row) == 1 else 1
+                ttk.Button(grid, text=text, command=command).grid(
+                    row=r, column=0 if span == 2 else c, columnspan=span,
+                    sticky="ew", padx=4, pady=4, ipady=2)
+        return grid
     
     def _new_gallery_label(self) -> str:
         """Text of the 'new gallery' entry in the gallery list (translated)."""
@@ -1323,6 +1321,44 @@ class CK3CharacterApp(tk.Tk):
             messagebox.showerror(self.i18n.t("validation_error"), f"✗ {error_msg}")
             self.set_status(self.i18n.t("dna_validation_failed"), "#ef5350")
     
+    def export_dna_file(self):
+        """Save the DNA of the open tab to a .txt file."""
+        dna = self._active_dna_text().get("1.0", tk.END).strip()
+        if not dna:
+            messagebox.showinfo(t("info"), t("dna_nothing_to_export"))
+            return
+        path = filedialog.asksaveasfilename(
+            title=t("dna_file_export_title"), defaultextension=".txt",
+            filetypes=[("TXT", "*.txt"), (t("mw_filetype_all"), "*.*")],
+            initialfile="dna.txt")
+        if not path:
+            return
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(dna + "\n")
+            self.set_status(t("dna_exported", name=os.path.basename(path)))
+        except OSError as e:
+            messagebox.showerror(t("error"), t("dna_import_error", error=str(e)))
+
+    def import_dna_file(self):
+        """Load a .txt file into the open DNA tab."""
+        path = filedialog.askopenfilename(
+            title=t("dna_file_import_title"),
+            filetypes=[("TXT", "*.txt"), (t("mw_filetype_all"), "*.*")])
+        if not path:
+            return
+        try:
+            with open(path, "r", encoding="utf-8-sig") as f:
+                content = f.read().strip()
+        except (OSError, UnicodeDecodeError) as e:
+            messagebox.showerror(t("error"), t("dna_import_error", error=str(e)))
+            return
+        text = self._active_dna_text()
+        text.delete("1.0", tk.END)
+        text.insert("1.0", content + "\n")
+        self._on_default_dna_changed()
+        self.set_status(t("dna_imported", name=os.path.basename(path)))
+
     def copy_dna(self):
         """Copy the DNA of the open tab to clipboard."""
         dna = self._active_dna_text().get("1.0", tk.END).strip()

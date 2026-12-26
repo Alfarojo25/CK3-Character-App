@@ -32,8 +32,12 @@ else:
 def _user_data_dir() -> Path:
     if not is_frozen():
         return RESOURCE_DIR
+    exe_dir = Path(sys.executable).resolve().parent
+    # Portable build: a portable.txt file next to the program keeps all data in its folder
+    if (exe_dir / "portable.txt").exists():
+        return exe_dir / "data"
     # The installer writes the folder chosen by the user next to the program
-    chosen = Path(sys.executable).resolve().parent / "data_location.txt"
+    chosen = exe_dir / "data_location.txt"
     if chosen.exists():
         saved = chosen.read_text(encoding="utf-8").strip()
         if saved:
