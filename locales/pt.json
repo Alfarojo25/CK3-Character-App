@@ -388,5 +388,15 @@
   "dna_import_error": "Não foi possível ler ou salvar o arquivo de DNA:\n{error}",
   "dna_nothing_to_export": "Não há DNA para exportar.",
   "dna_exported": "DNA exportado: {name}",
-  "dna_imported": "DNA importado: {name}"
+  "dna_imported": "DNA importado: {name}",
+  "dlg_use_full": "Usar imagem completa",
+  "menu_help_bugs": "Reportar um erro (GitHub)",
+  "menu_help_reddit": "Reportar um erro (Reddit)",
+  "menu_help_dna_search": "Procurar DNA (r/CKTinder)",
+  "db_copy_question": "Copiar os seus dados para a nova pasta?",
+  "db_copy_options": "Sim: copiar os dados (recomendado)\nNão: usar a nova pasta vazia\nCancelar: voltar",
+  "db_copy_failed": "Falha na cópia",
+  "db_copy_mismatch": "A cópia não corresponde ao original. Nada foi alterado.",
+  "db_copy_target_exists": "A nova pasta já contém uma base de dados. Escolha uma pasta vazia.",
+  "refresh": "Atualizar"
 }

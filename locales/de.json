@@ -388,5 +388,15 @@
   "dna_import_error": "Die DNA-Datei konnte nicht gelesen oder gespeichert werden:\n{error}",
   "dna_nothing_to_export": "Es gibt keine DNA zum Exportieren.",
   "dna_exported": "DNA exportiert: {name}",
-  "dna_imported": "DNA importiert: {name}"
+  "dna_imported": "DNA importiert: {name}",
+  "dlg_use_full": "Gesamtes Bild verwenden",
+  "menu_help_bugs": "Fehler melden (GitHub)",
+  "menu_help_reddit": "Fehler melden (Reddit)",
+  "menu_help_dna_search": "DNA suchen (r/CKTinder)",
+  "db_copy_question": "Daten in den neuen Ordner kopieren?",
+  "db_copy_options": "Ja: Daten kopieren (empfohlen)\nNein: leeren neuen Ordner verwenden\nAbbrechen: zurück",
+  "db_copy_failed": "Kopieren fehlgeschlagen",
+  "db_copy_mismatch": "Die Kopie stimmt nicht mit dem Original überein. Es wurde nichts geändert.",
+  "db_copy_target_exists": "Der neue Ordner enthält bereits eine Datenbank. Wähle einen leeren Ordner.",
+  "refresh": "Aktualisieren"
 }

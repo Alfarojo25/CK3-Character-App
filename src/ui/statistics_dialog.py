@@ -8,6 +8,7 @@ import tkinter as tk
 from tkinter import ttk
 from collections import Counter
 from typing import Optional
+from . import style as S
 from .style import ui_font, style_window
 from utils.i18n import t
 
@@ -34,7 +35,7 @@ class StatisticsDialog(tk.Toplevel):
         
         self.title(self.i18n.t("statistics_title"))
         self.geometry("600x700")
-        self.configure(bg="#1f2227")
+        self.configure(bg=S.PANEL)
         self.resizable(False, False)
         
         # Make dialog modal
@@ -47,7 +48,7 @@ class StatisticsDialog(tk.Toplevel):
     def setup_ui(self):
         """Setup the dialog UI."""
         # Main container
-        main_frame = tk.Frame(self, bg="#1f2227", padx=20, pady=20)
+        main_frame = tk.Frame(self, bg=S.PANEL, padx=20, pady=20)
         main_frame.pack(fill="both", expand=True)
         
         # Title
@@ -55,8 +56,8 @@ class StatisticsDialog(tk.Toplevel):
             main_frame,
             text=self.i18n.t("statistics_title"),
             font=ui_font(16, "bold"),
-            bg="#1f2227",
-            fg="#e6e9ef"
+            bg=S.PANEL,
+            fg=S.TEXT
         )
         title_label.pack(pady=(0, 20))
         
@@ -66,13 +67,13 @@ class StatisticsDialog(tk.Toplevel):
                 main_frame,
                 text=f"{self.i18n.t('statistics_gallery')} {self.gallery_name}",
                 font=ui_font(12),
-                bg="#1f2227",
-                fg="#e6e9ef"
+                bg=S.PANEL,
+                fg=S.TEXT
             )
             gallery_label.pack(pady=(0, 15))
         
         # Statistics frame
-        stats_frame = tk.Frame(main_frame, bg="#16181c", relief="ridge", borderwidth=2)
+        stats_frame = tk.Frame(main_frame, bg=S.DEEP, relief="ridge", borderwidth=2)
         stats_frame.pack(fill="both", expand=True, pady=(0, 15))
         
         # Statistics labels (will be populated later)
@@ -88,15 +89,15 @@ class StatisticsDialog(tk.Toplevel):
         ]
         
         for key in stat_keys:
-            row = tk.Frame(stats_frame, bg="#16181c")
+            row = tk.Frame(stats_frame, bg=S.DEEP)
             row.pack(fill="x", padx=15, pady=8)
             
             label = tk.Label(
                 row,
                 text=self.i18n.t(f"statistics_{key}"),
                 font=ui_font(11),
-                bg="#16181c",
-                fg="#b8bfcc",
+                bg=S.DEEP,
+                fg=S.TEXT_2,
                 anchor="w"
             )
             label.pack(side="left")
@@ -105,8 +106,8 @@ class StatisticsDialog(tk.Toplevel):
                 row,
                 text="0",
                 font=ui_font(11, "bold"),
-                bg="#16181c",
-                fg="#7fb0ff",
+                bg=S.DEEP,
+                fg=S.LINK,
                 anchor="e"
             )
             value.pack(side="right")
@@ -118,13 +119,13 @@ class StatisticsDialog(tk.Toplevel):
             main_frame,
             text=self.i18n.t("statistics_top_tags"),
             font=ui_font(12, "bold"),
-            bg="#1f2227",
-            fg="#e6e9ef"
+            bg=S.PANEL,
+            fg=S.TEXT
         )
         tags_label.pack(pady=(10, 5))
         
         # Tags listbox with scrollbar
-        tags_container = tk.Frame(main_frame, bg="#1f2227")
+        tags_container = tk.Frame(main_frame, bg=S.PANEL)
         tags_container.pack(fill="both", expand=True)
         
         tags_scroll = tk.Scrollbar(tags_container)
@@ -133,10 +134,10 @@ class StatisticsDialog(tk.Toplevel):
         self.tags_listbox = tk.Listbox(
             tags_container,
             font=("Consolas", 10),
-            bg="#16181c",
-            fg="#e6e9ef",
-            selectbackground="#2d4a7a",
-            selectforeground="#ffffff",
+            bg=S.DEEP,
+            fg=S.TEXT,
+            selectbackground=S.SELECT,
+            selectforeground=S.ON_ACCENT,
             yscrollcommand=tags_scroll.set,
             height=10
         )
@@ -144,7 +145,7 @@ class StatisticsDialog(tk.Toplevel):
         tags_scroll.config(command=self.tags_listbox.yview)
         
         # Close button
-        btn_frame = tk.Frame(main_frame, bg="#1f2227")
+        btn_frame = tk.Frame(main_frame, bg=S.PANEL)
         btn_frame.pack(pady=(15, 0))
         
         ttk.Button(

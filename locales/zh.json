@@ -388,5 +388,15 @@
   "dna_import_error": "无法读取或保存DNA文件：\n{error}",
   "dna_nothing_to_export": "没有可导出的DNA。",
   "dna_exported": "已导出DNA：{name}",
-  "dna_imported": "已导入DNA：{name}"
+  "dna_imported": "已导入DNA：{name}",
+  "dlg_use_full": "使用完整图片",
+  "menu_help_bugs": "报告错误 (GitHub)",
+  "menu_help_reddit": "报告错误 (Reddit)",
+  "menu_help_dna_search": "查找DNA (r/CKTinder)",
+  "db_copy_question": "要将数据复制到新文件夹吗？",
+  "db_copy_options": "是：复制数据（推荐）\n否：使用空的新文件夹\n取消：返回",
+  "db_copy_failed": "复制失败",
+  "db_copy_mismatch": "副本与原始数据不一致。未做任何更改。",
+  "db_copy_target_exists": "新文件夹已包含数据库。请选择空文件夹。",
+  "refresh": "刷新"
 }

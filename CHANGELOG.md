@@ -2,6 +2,34 @@
 
 All notable changes to CK3 Character & CoA Manager will be documented in this file.
 
+## [2.5.0] - 2026-12-26
+
+### Added
+
+- Change theme (dark/light), language and database folder without restarting
+- Database folder change asks whether to copy your data, checks the copy and then switches
+- "Use full image" in the portrait editor: keeps the whole picture, square, wide or tall, without distortion
+- Portraits keep their own proportions in a fixed-size area
+- Automatic saving a moment after each change
+- Help menu: report a bug on GitHub or Reddit, and a link to r/CKTinder to find DNA
+- Linux packages for x86_64: portable `.tar.gz`, installer `.run` and AppImage
+
+### Changed
+
+- Light theme with softer whites and darker buttons
+- Menus and dialogs use one shared colour palette
+- Name entry dialogs use the dark style
+
+### Removed
+
+- "Edit" button (clicking a character already opens it for editing)
+
+### Fixed
+
+- Settings text box: the database path is readable
+- Menu bar buttons open their menus and close when you click outside
+- Language and theme changes no longer leave old texts or colours on screen
+
 ## [2.4.0] - 2026-12-26
 
 ### Added
