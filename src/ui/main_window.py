@@ -32,6 +32,9 @@ from ui.credits_dialog import CreditsDialog
 setup_logging()
 logger = get_logger(__name__)
 
+# Default database folder: "databases" next to the application
+PROJECT_DB_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "databases")
+
 
 class CK3CharacterApp(tk.Tk):
     """Main application window."""
@@ -79,9 +82,12 @@ class CK3CharacterApp(tk.Tk):
                 style.map(widget_style, **config["map"])
         
         # Get database directory from config or ask
-        db_dir = self.app_config.get("database_directory", "databases")
-        if not os.path.exists(db_dir):
-            db_dir = self.ask_database_directory()
+        # If the configured folder is missing, use the project's own databases folder.
+        # The change is made without a dialog, so the window never closes at startup.
+        db_dir = self.app_config.get("database_directory", PROJECT_DB_DIR)
+        if not os.path.isdir(db_dir):
+            logger.warning(f"Configured database folder not found, using {PROJECT_DB_DIR}")
+            db_dir = PROJECT_DB_DIR
             self.app_config.set("database_directory", db_dir)
         
         logger.info(f"Using database directory: {db_dir}")
@@ -168,50 +174,6 @@ class CK3CharacterApp(tk.Tk):
         # Show error to user
         error_msg = f"{exc_type.__name__}: {exc_value}"
         messagebox.showerror("Error", f"An error occurred:\n\n{error_msg}\n\nCheck log/log.txt for details.")
-    
-    def ask_database_directory(self) -> str:
-        """
-        Ask user to select or confirm database directory.
-        
-        Returns:
-            Path to database directory
-        """
-        default_dir = "databases"
-        
-        # Check if default directory exists with data
-        if os.path.exists(default_dir):
-            config_path = os.path.join(default_dir, "db_config.json")
-            if os.path.exists(config_path):
-                # Database exists, ask if user wants to keep it or change
-                response = messagebox.askyesnocancel(
-                    self.i18n.t("db_directory_title"),
-                    self.i18n.t("db_directory_found").format(os.path.abspath(default_dir)),
-                    icon='question'
-                )
-                
-                if response is None:  # Cancel
-                    self.quit()
-                    sys.exit(0)
-                elif response:  # Yes
-                    return default_dir
-                # else: No, continue to directory selection
-        
-        # Ask user to select directory
-        selected_dir = filedialog.askdirectory(
-            title=self.i18n.t("db_directory_select_title"),
-            initialdir=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "databases"),
-            mustexist=False
-        )
-        
-        if not selected_dir:
-            # User cancelled, use default
-            messagebox.showinfo(
-                "Ubicación por defecto",
-                f"Se usará la ubicación por defecto:\n{os.path.abspath(default_dir)}"
-            )
-            return default_dir
-        
-        return selected_dir
     
     def setup_menu_bar(self):
         """Setup the menu bar."""
@@ -1284,7 +1246,7 @@ class CK3CharacterApp(tk.Tk):
                 self.app_config.set("current_database_name", dialog.result)
                 
                 # Reinitialize managers with new database
-                db_dir = self.app_config.get("database_directory", "databases")
+                db_dir = self.app_config.get("database_directory", PROJECT_DB_DIR)
                 self.gallery_manager = GalleryManager(base_dir=db_dir, db_name=dialog.result)
                 self.coa_manager = CoAManager(base_dir=db_dir, db_name=dialog.result)
                 

@@ -30,6 +30,7 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 
 ### Fixed
 
+- The application closed at startup when the database folder was missing: the question dialog's Cancel button exited the program. Now it uses the project's `databases` folder without asking (change it in Settings)
 - Statistics and gallery comparison dialogs failed (missing `get_characters()`)
 - Moving characters failed (missing `load_gallery()`) and, for CoAs, reported success without moving anything
 - CoA mode could not load the default `coats_of_arms.json` file
