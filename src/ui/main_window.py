@@ -608,7 +608,7 @@ class CK3CharacterApp(tk.Tk):
         self.char_listbox.bind("<<ListboxSelect>>", self.on_character_select)
         self.char_listbox.bind("<Button-1>", self._on_list_click)
         self.char_listbox.bind("<Motion>", self._on_list_motion)
-        self.char_listbox.bind("<Leave>", lambda e: self._on_list_leave())
+        self.char_listbox.bind("<Leave>", self._on_list_leave)
         
         # Character buttons
         btn_frame = tk.Frame(list_frame, bg=S.CARD)
@@ -697,6 +697,7 @@ class CK3CharacterApp(tk.Tk):
         self.dna_persist_text.bind("<KeyRelease>", lambda e: self.on_data_change())
 
         self.dna_b64_text = self._make_dna_text(self.dna_b64_frame)
+        self.dna_b64_text.configure(wrap="char")  # Base64 is one long line: wrap it inside the box
         self.dna_b64_text.bind("<KeyRelease>", lambda e: self._on_b64_changed())
         self.dna_b64_text.bind("<<Paste>>", lambda e: self.after_idle(self._on_b64_changed))
         
@@ -784,23 +785,30 @@ class CK3CharacterApp(tk.Tk):
         self._hide_preview()
         self._preview_job = self.after(350, lambda: self._show_preview(idx))
 
-    def _on_list_leave(self):
-        self._hover_idx = None
-        self._hide_preview()
-
-    def _pointer_over_list(self) -> bool:
-        """True only when the mouse pointer is really over the character list."""
+    def _pointer_in_box(self) -> bool:
+        """True only when the mouse pointer is inside the character names box (or its preview)."""
         try:
-            return self.winfo_containing(*self.winfo_pointerxy()) is self.char_listbox
+            px, py = self.winfo_pointerxy()
+            lb = self.char_listbox
+            x0, y0 = lb.winfo_rootx(), lb.winfo_rooty()
+            if not (x0 <= px < x0 + lb.winfo_width() and y0 <= py < y0 + lb.winfo_height()):
+                return False
+            widget = self.winfo_containing(px, py)
+            if widget is None:
+                return False
+            if widget is lb:
+                return True
+            win = getattr(self, "_preview_win", None)
+            return win is not None and str(widget).startswith(str(win))
         except Exception:
             return False
 
     def _watch_preview(self):
-        """While the preview is open, close it as soon as the pointer leaves the list."""
+        """While the preview is open, close it as soon as the pointer leaves the names box."""
         self._watch_job = None
         if getattr(self, "_preview_win", None) is None:
             return
-        if not self._pointer_over_list():
+        if not self._pointer_in_box():
             self._hide_preview()
             return
         self._watch_job = self.after(150, self._watch_preview)
@@ -810,16 +818,18 @@ class CK3CharacterApp(tk.Tk):
         listed = getattr(self, "_listed", [])
         if idx is None or idx < 0 or idx >= len(listed):
             return
-        if not self._pointer_over_list():
+        if not self._pointer_in_box():
             return
         path = listed[idx].get("image")
         if not path or not os.path.exists(path):
             return
-        result = self._load_media_frames(path, 300)
+        lb = self.char_listbox
+        w, h = lb.winfo_width(), lb.winfo_height()
+        box = max(90, min(w, h) - 12)
+        result = self._load_media_frames(path, box)
         if not result:
             return
         photos, durations, _ = result
-        x, y = getattr(self, "_preview_pos", (0, 0))
         top = tk.Toplevel(self)
         top.overrideredirect(True)
         top.attributes("-topmost", True)
@@ -828,10 +838,23 @@ class CK3CharacterApp(tk.Tk):
         label.pack(padx=2, pady=2)
         label._frames = photos
         media.start_animation(label, photos, durations, lambda p: label.configure(image=p))
-        top.geometry(f"+{x}+{max(0, y)}")
+        # Bottom-right corner of the names box, so it covers only empty space below the names
+        x = lb.winfo_rootx() + w - box - 10
+        y = lb.winfo_rooty() + h - box - 10
+        top.geometry(f"+{x}+{y}")
         self._preview_win = top
         self._preview_label = label
         self._watch_job = self.after(150, self._watch_preview)
+
+    def _on_list_leave(self, event=None):
+        """Leaving the list hides the preview, unless the pointer moved onto the preview itself."""
+        self._hover_idx = None
+        if event is not None and getattr(self, "_preview_win", None) is not None:
+            lb = self.char_listbox
+            x0, y0 = lb.winfo_rootx(), lb.winfo_rooty()
+            if x0 <= event.x_root < x0 + lb.winfo_width() and y0 <= event.y_root < y0 + lb.winfo_height():
+                return
+        self._hide_preview()
 
     def _hide_preview(self):
         watch = getattr(self, "_watch_job", None)
