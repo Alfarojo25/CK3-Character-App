@@ -84,3 +84,4 @@ requirements-test.txt
 # Test files
 tests/
 installer_output/
+!packaging/ck3manager.spec
