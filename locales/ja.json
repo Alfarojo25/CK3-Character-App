@@ -1,19 +1,16 @@
-﻿{
+{
   "language": "Japanese",
   "language_code": "ja",
   "language_native": "日本語",
-  
   "app_title": "CK3マネージャー - キャラクターと紋章",
   "app_title_characters": "CK3マネージャー - キャラクター",
   "app_title_coa": "CK3マネージャー - 紋章",
-  
   "menu_database": "データベース",
   "menu_database_create": "新規データベースを作成...",
   "menu_database_switch": "データベースを切り替え...",
   "menu_database_backup": "現在のデータベースをバックアップ...",
   "menu_database_manage": "データベースを管理...",
   "menu_database_move": "アイテムを移動...",
-  
   "menu_view": "表示",
   "menu_view_character": "キャラクターモード",
   "menu_view_coa": "紋章モード",
@@ -22,15 +19,12 @@
   "menu_view_theme_light": "ライトテーマ",
   "menu_view_statistics": "ギャラリー統計",
   "menu_view_compare": "キャラクターを比較",
-  
   "menu_language": "言語",
-  
   "menu_help": "ヘルプ",
   "menu_help_shortcuts": "キーボードショートカット",
   "menu_help_settings": "設定...",
   "menu_help_credits": "クレジット",
   "menu_help_about": "バージョン情報",
-  
   "btn_new": "➕ 新規",
   "btn_copy": "📋 コピー",
   "btn_edit": "✏️ 編集",
@@ -42,7 +36,6 @@
   "btn_copy_dna": "📋 DNAをコピー",
   "btn_change_portrait": "📁 肖像画を変更",
   "btn_paste_clipboard": "📋 クリップボードから貼り付け",
-  
   "label_search": "検索：",
   "label_search_by_name": "名前で検索",
   "label_search_by_tag": "タグで検索",
@@ -51,7 +44,6 @@
   "label_tags": "タグ（カンマ区切り）",
   "label_character_dna": "キャラクターDNA",
   "label_coa_code": "紋章コード",
-  
   "status_ready": "準備完了",
   "status_saved": "正常に保存されました",
   "status_dna_duplicated": "DNAの複製に成功しました",
@@ -62,7 +54,6 @@
   "status_database_switched": "アクティブなデータベース：{name}",
   "status_backup_created": "バックアップを作成しました：{name}",
   "status_items_moved": "{count}個のアイテムを移動しました",
-  
   "msg_no_dna": "{action}するDNAがありません",
   "msg_dna_valid": "✓ DNA形式は有効です",
   "msg_dna_invalid": "✗ {error}",
@@ -83,7 +74,6 @@
   "msg_database_switch_success": "データベース'{name}'に切り替えました",
   "msg_database_switch_failed": "データベースの切り替えに失敗しました。",
   "msg_items_moved_success": "{count}個のアイテムの移動に成功しました！",
-  
   "dlg_create_db_title": "新規データベースを作成",
   "dlg_create_db_name": "データベース名：",
   "dlg_create_db_type": "データベースタイプ：",
@@ -96,12 +86,10 @@
   "dlg_create_db_error_empty": "データベース名を入力してください。",
   "dlg_create_db_error_exists": "この名前のデータベースはすでに存在します。",
   "dlg_create_db_error_invalid": "データベース名には英字、数字、ハイフン、アンダースコアのみ使用できます。",
-  
   "dlg_select_db_title": "{type}データベースを選択",
   "dlg_select_db_current": "データベースを選択（現在：{current}）：",
   "dlg_select_db_btn_select": "選択",
   "dlg_select_db_no_selection": "データベースを選択してください。",
-  
   "dlg_move_title": "{type}を移動",
   "dlg_move_info": "選択したアイテムを'{from}'から別のデータベースに移動：",
   "dlg_move_select_items": "移動するアイテムを選択：",
@@ -113,7 +101,6 @@
   "dlg_move_target_desc": "説明：{desc}",
   "dlg_move_target_created": "作成日：{date}",
   "dlg_move_no_db": "利用可能なデータベースがありません",
-  
   "dlg_manage_title": "データベース管理",
   "dlg_manage_header": "データベース管理",
   "dlg_manage_col_name": "データベース名",
@@ -130,13 +117,10 @@
   "dlg_manage_confirm_delete": "データベース'{name}'を削除してもよろしいですか？\n\nすべてのデータが完全に削除され、元に戻せません。",
   "dlg_manage_delete_success": "データベース'{name}'を削除しました。",
   "dlg_manage_delete_failed": "データベースの削除に失敗しました。",
-  
   "dlg_shortcuts_title": "キーボードショートカット",
   "dlg_shortcuts_content": "\nキーボードショートカット：\n\nCtrl+S - 現在のキャラクター/紋章を保存\nCtrl+N - 新しいキャラクター/紋章を作成\nCtrl+C - キャラクター/紋章をコピー\nCtrl+D - DNAを複製（キャラクターモードのみ）\nCtrl+V - クリップボードから肖像画を貼り付け\nCtrl+F - 検索ボックスにフォーカス\nDelete - 選択したキャラクター/紋章を削除\n        ",
-  
   "dlg_about_title": "バージョン情報",
   "dlg_about_content": "\nCK3キャラクター＆紋章マネージャー\nバージョン2.0\n\nCrusader Kings IIIのキャラクターと紋章を管理するための統合ツール。\n\n機能：\n• DNAの複製を伴うキャラクターDNA管理\n• 紋章ギャラリーシステム\n• 複数データベースサポート\n• インポート/エクスポート機能\n• データベース間のアイテム移動\n• 多言語サポート\n\nCK3 MODコミュニティのために作成されました。\n        ",
-  
   "dlg_credits_title": "クレジット",
   "dlg_credits_header": "CK3マネージャー - クレジット",
   "dlg_credits_developed_by": "開発者：Alfarojo",
@@ -153,17 +137,14 @@
   "dlg_credits_dna_duplicator_reddit": "Reddit：r/CKTinder - DNA愛好家向け",
   "dlg_credits_thanks": "元の作成者とCK3 MODコミュニティに特別な感謝を！",
   "dlg_credits_btn_close": "閉じる",
-  
   "backup_select_location": "バックアップ場所を選択",
   "backup_default_name": "{db_name}_backup_{timestamp}.zip",
-  
   "error": "エラー",
   "warning": "警告",
   "info": "情報",
   "success": "成功",
   "confirm": "確認",
   "cancel": "キャンセル",
-  
   "search": "検索",
   "clear": "クリア",
   "by_name": "名前で",
@@ -185,7 +166,6 @@
   "rename": "名前を変更",
   "export": "エクスポート",
   "import": "インポート",
-  
   "rename_gallery": "ギャラリー名を変更",
   "delete_gallery": "ギャラリーを削除",
   "export_gallery": "ギャラリーをエクスポート",
@@ -206,10 +186,8 @@
   "gallery_imported": "ギャラリー'{name}'をインポートしました",
   "gallery_imported_status": "ギャラリーをインポートしました",
   "failed_import_gallery": "ギャラリーのインポートに失敗しました。フォルダ構造を確認してください。",
-  
   "unsaved_changes": "保存されていない変更",
   "unsaved_changes_message": "保存されていない変更があります。閉じる前に保存しますか？",
-  
   "select_gallery_first": "最初にギャラリーを選択してください",
   "new_character": "新しいキャラクター",
   "enter_character_name": "キャラクター名を入力：",
@@ -228,14 +206,12 @@
   "character_name_empty": "キャラクター名を空にすることはできません",
   "character_saved": "キャラクターを保存しました",
   "failed_save_character": "キャラクターの保存に失敗しました",
-  
   "select_character_first": "最初にキャラクターを選択してください",
   "select_portrait_image": "肖像画画像を選択",
   "image_files": "画像ファイル",
   "all_files": "すべてのファイル",
   "portrait_updated": "肖像画を更新しました",
   "failed_process_image": "画像の処理に失敗しました",
-  
   "no_dna_to_duplicate": "複製するDNAがありません",
   "dna_duplicated_successfully": "DNAの複製に成功しました",
   "no_dna_to_validate": "検証するDNAがありません",
@@ -247,10 +223,8 @@
   "no_dna_to_copy": "コピーするDNAがありません",
   "dna_copied_to_clipboard": "DNAをクリップボードにコピーしました",
   "failed_copy_to_clipboard": "クリップボードへのコピーに失敗しました",
-  
   "theme_changed": "テーマを変更しました",
   "theme_changed_restart": "テーマの設定を保存しました。今すぐアプリケーションを再起動しますか？",
-  
   "statistics_title": "ギャラリー統計",
   "statistics_gallery": "ギャラリー：",
   "statistics_total_characters": "合計キャラクター数：",
@@ -262,7 +236,6 @@
   "statistics_tag": "タグ",
   "statistics_count": "数",
   "statistics_close": "閉じる",
-  
   "compare_title": "キャラクターを比較",
   "compare_select_characters": "比較する2つのキャラクターを選択：",
   "compare_character_1": "キャラクター1：",
@@ -278,7 +251,6 @@
   "compare_select_two": "2つの異なるキャラクターを選択してください",
   "compare_yes": "はい",
   "compare_no": "いいえ",
-  
   "settings_title": "設定",
   "settings_tab_general": "一般",
   "settings_tab_backup": "バックアップ",
@@ -304,7 +276,6 @@
   "settings_saved": "設定を保存しました",
   "settings_restart_required": "一部の変更を反映するには、アプリケーションの再起動が必要です。今すぐ再起動しますか？",
   "settings_saved_message": "設定が正常に保存されました。",
-  
   "python_dependencies": "Python依存関係",
   "python_checking_dependencies": "✅ Python依存関係を確認中...",
   "python_all_dependencies_installed": "✅ すべての依存関係がインストールされています",
@@ -314,8 +285,15 @@
   "python_dependency_installation_failed": "❌ 依存関係のインストール中にエラーが発生しました:",
   "quick_start_file": "QUICK_START.txt",
   "spanish_start_file": "INICIO_RAPIDO.txt",
-  
   "db_directory_title": "データベースディレクトリ",
   "db_directory_found": "既存のデータベースが見つかりました:\n{}\n\nこの場所を使用しますか?\n\nはい = この場所を使用する\nいいえ = 別の場所を選択\nキャンセル = 終了",
-  "db_directory_select_title": "データベース用のフォルダを選択"
+  "db_directory_select_title": "データベース用のフォルダを選択",
+  "coa_title_new": "新しい紋章",
+  "coa_enter_name": "紋章名を入力（重複不可）：",
+  "coa_enter_code": "CK3 紋章コードを入力（任意）：",
+  "coa_name_exists": "この紋章名は既に存在するか、無効です。",
+  "coa_name_invalid": "紋章名が空か、既に使用されています。",
+  "coa_created": "紋章 '{name}' を作成しました",
+  "coa_deleted": "紋章 '{name}' を削除しました",
+  "items_moved": "{total} 件中 {moved} 件を移動しました。"
 }

@@ -121,8 +121,9 @@ def crop_image(image_path: str, output_path: str, crop_box: tuple, size: tuple =
         True if successful, False otherwise
     """
     try:
-        img = Image.open(image_path)
-        cropped = img.crop(crop_box)
+        with Image.open(image_path) as img:
+            # RGBA works for every source mode (CMYK, palette, grayscale...) and for PNG output
+            cropped = img.convert("RGBA").crop(crop_box)
         cropped_resized = cropped.resize(size, Image.Resampling.LANCZOS)
         cropped_resized.save(output_path)
         return True

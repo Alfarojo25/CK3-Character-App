@@ -1,19 +1,16 @@
-﻿{
+{
   "language": "Korean",
   "language_code": "ko",
   "language_native": "한국어",
-  
   "app_title": "CK3 매니저 - 캐릭터 및 문장",
   "app_title_characters": "CK3 매니저 - 캐릭터",
   "app_title_coa": "CK3 매니저 - 문장",
-  
   "menu_database": "데이터베이스",
   "menu_database_create": "새 데이터베이스 만들기...",
   "menu_database_switch": "데이터베이스 전환...",
   "menu_database_backup": "현재 데이터베이스 백업...",
   "menu_database_manage": "데이터베이스 관리...",
   "menu_database_move": "항목 이동...",
-  
   "menu_view": "보기",
   "menu_view_character": "캐릭터 모드",
   "menu_view_coa": "문장 모드",
@@ -22,15 +19,12 @@
   "menu_view_theme_light": "라이트 테마",
   "menu_view_statistics": "갤러리 통계",
   "menu_view_compare": "캐릭터 비교",
-  
   "menu_language": "언어",
-  
   "menu_help": "도움말",
   "menu_help_shortcuts": "키보드 단축키",
   "menu_help_settings": "설정...",
   "menu_help_credits": "크레딧",
   "menu_help_about": "정보",
-  
   "btn_new": "➕ 새로 만들기",
   "btn_copy": "📋 복사",
   "btn_edit": "✏️ 편집",
@@ -42,7 +36,6 @@
   "btn_copy_dna": "📋 DNA 복사",
   "btn_change_portrait": "📁 초상화 변경",
   "btn_paste_clipboard": "📋 클립보드에서 붙여넣기",
-  
   "label_search": "검색:",
   "label_search_by_name": "이름으로",
   "label_search_by_tag": "태그로",
@@ -51,7 +44,6 @@
   "label_tags": "태그 (쉼표로 구분)",
   "label_character_dna": "캐릭터 DNA",
   "label_coa_code": "문장 코드",
-  
   "status_ready": "준비 완료",
   "status_saved": "성공적으로 저장됨",
   "status_dna_duplicated": "DNA 복제 성공",
@@ -62,7 +54,6 @@
   "status_database_switched": "활성 데이터베이스: {name}",
   "status_backup_created": "백업 생성됨: {name}",
   "status_items_moved": "{count}개 항목 이동됨",
-  
   "msg_no_dna": "{action}할 DNA가 없습니다",
   "msg_dna_valid": "✓ DNA 형식이 유효합니다",
   "msg_dna_invalid": "✗ {error}",
@@ -83,7 +74,6 @@
   "msg_database_switch_success": "데이터베이스 '{name}'(으)로 전환되었습니다",
   "msg_database_switch_failed": "데이터베이스 전환에 실패했습니다.",
   "msg_items_moved_success": "{count}개 항목이 성공적으로 이동되었습니다!",
-  
   "dlg_create_db_title": "새 데이터베이스 만들기",
   "dlg_create_db_name": "데이터베이스 이름:",
   "dlg_create_db_type": "데이터베이스 유형:",
@@ -96,12 +86,10 @@
   "dlg_create_db_error_empty": "데이터베이스 이름을 입력해주세요.",
   "dlg_create_db_error_exists": "이 이름의 데이터베이스가 이미 존재합니다.",
   "dlg_create_db_error_invalid": "데이터베이스 이름은 문자, 숫자, 하이픈, 밑줄만 포함할 수 있습니다.",
-  
   "dlg_select_db_title": "{type} 데이터베이스 선택",
   "dlg_select_db_current": "데이터베이스 선택 (현재: {current}):",
   "dlg_select_db_btn_select": "선택",
   "dlg_select_db_no_selection": "데이터베이스를 선택해주세요.",
-  
   "dlg_move_title": "{type} 이동",
   "dlg_move_info": "선택한 항목을 '{from}'에서 다른 데이터베이스로 이동:",
   "dlg_move_select_items": "이동할 항목 선택:",
@@ -113,7 +101,6 @@
   "dlg_move_target_desc": "설명: {desc}",
   "dlg_move_target_created": "생성일: {date}",
   "dlg_move_no_db": "사용 가능한 데이터베이스 없음",
-  
   "dlg_manage_title": "데이터베이스 관리",
   "dlg_manage_header": "데이터베이스 관리",
   "dlg_manage_col_name": "데이터베이스 이름",
@@ -130,13 +117,10 @@
   "dlg_manage_confirm_delete": "데이터베이스 '{name}'을(를) 삭제하시겠습니까?\n\n모든 데이터가 영구적으로 삭제되며 되돌릴 수 없습니다.",
   "dlg_manage_delete_success": "데이터베이스 '{name}'이(가) 삭제되었습니다.",
   "dlg_manage_delete_failed": "데이터베이스 삭제에 실패했습니다.",
-  
   "dlg_shortcuts_title": "키보드 단축키",
   "dlg_shortcuts_content": "\n키보드 단축키:\n\nCtrl+S - 현재 캐릭터/문장 저장\nCtrl+N - 새 캐릭터/문장 만들기\nCtrl+C - 캐릭터/문장 복사\nCtrl+D - DNA 복제 (캐릭터 모드만)\nCtrl+V - 클립보드에서 초상화 붙여넣기\nCtrl+F - 검색 상자에 포커스\nDelete - 선택한 캐릭터/문장 삭제\n        ",
-  
   "dlg_about_title": "정보",
   "dlg_about_content": "\nCK3 캐릭터 및 문장 매니저\n버전 2.0\n\nCrusader Kings III 캐릭터 및 문장 관리를 위한 통합 도구.\n\n기능:\n• DNA 복제를 포함한 캐릭터 DNA 관리\n• 문장 갤러리 시스템\n• 다중 데이터베이스 지원\n• 가져오기/내보내기 기능\n• 데이터베이스 간 항목 이동\n• 다국어 지원\n\nCK3 모딩 커뮤니티를 위해 제작되었습니다.\n        ",
-  
   "dlg_credits_title": "크레딧",
   "dlg_credits_header": "CK3 매니저 - 크레딧",
   "dlg_credits_developed_by": "개발자: Alfarojo",
@@ -153,17 +137,14 @@
   "dlg_credits_dna_duplicator_reddit": "Reddit: r/CKTinder - DNA 애호가를 위해",
   "dlg_credits_thanks": "원작자와 CK3 모딩 커뮤니티에 특별한 감사를!",
   "dlg_credits_btn_close": "닫기",
-  
   "backup_select_location": "백업 위치 선택",
   "backup_default_name": "{db_name}_backup_{timestamp}.zip",
-  
   "error": "오류",
   "warning": "경고",
   "info": "정보",
   "success": "성공",
   "confirm": "확인",
   "cancel": "취소",
-  
   "search": "검색",
   "clear": "지우기",
   "by_name": "이름으로",
@@ -185,7 +166,6 @@
   "rename": "이름 바꾸기",
   "export": "내보내기",
   "import": "가져오기",
-  
   "rename_gallery": "갤러리 이름 바꾸기",
   "delete_gallery": "갤러리 삭제",
   "export_gallery": "갤러리 내보내기",
@@ -206,10 +186,8 @@
   "gallery_imported": "갤러리 '{name}'이(가) 가져와졌습니다",
   "gallery_imported_status": "갤러리가 가져와졌습니다",
   "failed_import_gallery": "갤러리 가져오기 실패. 폴더 구조를 확인해주세요.",
-  
   "unsaved_changes": "저장하지 않은 변경사항",
   "unsaved_changes_message": "저장하지 않은 변경사항이 있습니다. 닫기 전에 저장하시겠습니까?",
-  
   "select_gallery_first": "먼저 갤러리를 선택해주세요",
   "new_character": "새 캐릭터",
   "enter_character_name": "캐릭터 이름 입력:",
@@ -228,14 +206,12 @@
   "character_name_empty": "캐릭터 이름은 비워둘 수 없습니다",
   "character_saved": "캐릭터가 저장되었습니다",
   "failed_save_character": "캐릭터 저장 실패",
-  
   "select_character_first": "먼저 캐릭터를 선택해주세요",
   "select_portrait_image": "초상화 이미지 선택",
   "image_files": "이미지 파일",
   "all_files": "모든 파일",
   "portrait_updated": "초상화가 업데이트되었습니다",
   "failed_process_image": "이미지 처리 실패",
-  
   "no_dna_to_duplicate": "복제할 DNA가 없습니다",
   "dna_duplicated_successfully": "DNA 복제 성공",
   "no_dna_to_validate": "검증할 DNA가 없습니다",
@@ -247,10 +223,8 @@
   "no_dna_to_copy": "복사할 DNA가 없습니다",
   "dna_copied_to_clipboard": "DNA가 클립보드에 복사되었습니다",
   "failed_copy_to_clipboard": "클립보드 복사 실패",
-  
   "theme_changed": "테마 변경됨",
   "theme_changed_restart": "테마 설정이 저장되었습니다. 지금 애플리케이션을 다시 시작하시겠습니까?",
-  
   "statistics_title": "갤러리 통계",
   "statistics_gallery": "갤러리:",
   "statistics_total_characters": "총 캐릭터 수:",
@@ -262,7 +236,6 @@
   "statistics_tag": "태그",
   "statistics_count": "수",
   "statistics_close": "닫기",
-  
   "compare_title": "캐릭터 비교",
   "compare_select_characters": "비교할 두 캐릭터 선택:",
   "compare_character_1": "캐릭터 1:",
@@ -278,7 +251,6 @@
   "compare_select_two": "두 개의 다른 캐릭터를 선택해주세요",
   "compare_yes": "예",
   "compare_no": "아니오",
-  
   "settings_title": "설정",
   "settings_tab_general": "일반",
   "settings_tab_backup": "백업",
@@ -304,7 +276,6 @@
   "settings_saved": "설정 저장됨",
   "settings_restart_required": "일부 변경사항은 애플리케이션을 다시 시작해야 적용됩니다. 지금 다시 시작하시겠습니까?",
   "settings_saved_message": "설정이 성공적으로 저장되었습니다.",
-  
   "python_dependencies": "Python 종속성",
   "python_checking_dependencies": "✅ Python 종속성 확인 중...",
   "python_all_dependencies_installed": "✅ 모든 종속성이 설치되어 있습니다",
@@ -314,8 +285,15 @@
   "python_dependency_installation_failed": "❌ 종속성 설치 중 오류 발생:",
   "quick_start_file": "QUICK_START.txt",
   "spanish_start_file": "INICIO_RAPIDO.txt",
-  
   "db_directory_title": "데이터베이스 디렉토리",
   "db_directory_found": "기존 데이터베이스를 찾았습니다:\n{}\n\n이 위치를 사용하시겠습니까?\n\n예 = 이 위치 사용\n아니요 = 다른 위치 선택\n취소 = 종료",
-  "db_directory_select_title": "데이터베이스용 폴더 선택"
+  "db_directory_select_title": "데이터베이스용 폴더 선택",
+  "coa_title_new": "새 문장",
+  "coa_enter_name": "문장 이름 입력 (고유해야 함):",
+  "coa_enter_code": "CK3 문장 코드 입력 (선택):",
+  "coa_name_exists": "이 문장 이름은 이미 있거나 유효하지 않습니다.",
+  "coa_name_invalid": "문장 이름이 비어 있거나 이미 사용 중입니다.",
+  "coa_created": "문장 '{name}' 생성됨",
+  "coa_deleted": "문장 '{name}' 삭제됨",
+  "items_moved": "{total}개 중 {moved}개 이동됨."
 }

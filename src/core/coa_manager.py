@@ -276,6 +276,43 @@ class CoAManager:
         self.save_galleries()
         return True
 
+    def rename_coa(self, gallery_name: str, old_id: str, new_id: str) -> bool:
+        """
+        Rename a CoA (its id and its image file).
+        
+        Returns False if the CoA does not exist or the new name is empty or already used.
+        """
+        gallery = self.get_gallery(gallery_name)
+        new_id = (new_id or "").strip()
+        if gallery is None or not new_id:
+            return False
+        coa = next((c for c in gallery["coats_of_arms"] if c["id"] == old_id), None)
+        if coa is None:
+            return False
+        if new_id == old_id:
+            return True
+        
+        target_file = self._sanitize_filename(new_id).lower()
+        for g in self.galleries:
+            for other in g["coats_of_arms"]:
+                if other is not coa and self._sanitize_filename(other["id"]).lower() == target_file:
+                    return False
+        
+        old_image = self.get_image_file(old_id)
+        new_image = self.get_image_file(new_id)
+        if coa.get("has_image") and os.path.exists(old_image):
+            try:
+                os.replace(old_image, new_image)
+            except OSError as e:
+                logger.error(f"Could not rename CoA image: {e}")
+                return False
+        
+        coa["id"] = new_id
+        coa["modified"] = time.time()
+        gallery["modified"] = time.time()
+        self.save_galleries()
+        return True
+    
     def get_coa(self, gallery_name: str, coa_id: str) -> Optional[Dict]:
         """Get a specific coat of arms, or None."""
         gallery = self.get_gallery(gallery_name)

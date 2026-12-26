@@ -83,6 +83,10 @@ class ImageCropper(tk.Toplevel):
         self.drag_start_x = 0
         self.drag_start_y = 0
 
+        self.bind("<Return>", lambda e: self.ok())
+        self.bind("<Escape>", lambda e: self.cancel())
+        self.protocol("WM_DELETE_WINDOW", self.cancel)
+
     def _update_display_image(self):
         """Update the displayed image based on scale factor."""
         disp_w = int(self.original.width * self.scale_factor)
@@ -148,15 +152,24 @@ class ImageCropper(tk.Toplevel):
         orig_cx = self.original.width / 2 + offset_x
         orig_cy = self.original.height / 2 + offset_y
 
-        left = max(0, orig_cx - orig_crop_size / 2)
-        top = max(0, orig_cy - orig_crop_size / 2)
-        right = min(self.original.width, orig_cx + orig_crop_size / 2)
-        bottom = min(self.original.height, orig_cy + orig_crop_size / 2)
+        # The box is kept square: parts outside the image are filled by PIL when cropping
+        left = orig_cx - orig_crop_size / 2
+        top = orig_cy - orig_crop_size / 2
+        right = orig_cx + orig_crop_size / 2
+        bottom = orig_cy + orig_crop_size / 2
 
-        self.result = (int(left), int(top), int(right), int(bottom))
+        self.result = (round(left), round(top), round(right), round(bottom))
         self.destroy()
 
     def cancel(self):
         """Cancel and close dialog."""
         self.result = None
         self.destroy()
+
+    def destroy(self):
+        """Release the image file before closing."""
+        try:
+            self.original.close()
+        except Exception:
+            pass
+        super().destroy()

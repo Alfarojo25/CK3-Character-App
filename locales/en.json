@@ -1,19 +1,16 @@
-﻿{
+{
   "language": "English",
   "language_code": "en",
   "language_native": "English",
-  
   "app_title": "CK3 Manager - Characters & Coats of Arms",
   "app_title_characters": "CK3 Manager - Characters",
   "app_title_coa": "CK3 Manager - Coats of Arms",
-  
   "menu_database": "Database",
   "menu_database_create": "Create New Database...",
   "menu_database_switch": "Switch Database...",
   "menu_database_backup": "Backup Current Database...",
   "menu_database_manage": "Manage Databases...",
   "menu_database_move": "Move Items...",
-  
   "menu_view": "View",
   "menu_view_character": "Characters Mode",
   "menu_view_coa": "Coats of Arms Mode",
@@ -22,15 +19,12 @@
   "menu_view_theme_light": "Light Theme",
   "menu_view_statistics": "Gallery Statistics",
   "menu_view_compare": "Compare Characters",
-  
   "menu_language": "Language",
-  
   "menu_help": "Help",
   "menu_help_shortcuts": "Keyboard Shortcuts",
   "menu_help_settings": "Settings...",
   "menu_help_credits": "Credits",
   "menu_help_about": "About",
-  
   "btn_new": "➕ New",
   "btn_copy": "📋 Copy",
   "btn_edit": "✏️ Edit",
@@ -42,7 +36,6 @@
   "btn_copy_dna": "📋 Copy DNA",
   "btn_change_portrait": "📁 Change Portrait",
   "btn_paste_clipboard": "📋 Paste from Clipboard",
-  
   "label_search": "Search:",
   "label_search_by_name": "By Name",
   "label_search_by_tag": "By Tag",
@@ -51,7 +44,6 @@
   "label_tags": "Tags (comma separated)",
   "label_character_dna": "Character DNA",
   "label_coa_code": "Coat of Arms Code",
-  
   "status_ready": "Ready",
   "status_saved": "Saved successfully",
   "status_dna_duplicated": "DNA duplicated successfully",
@@ -62,7 +54,6 @@
   "status_database_switched": "Active database: {name}",
   "status_backup_created": "Backup created: {name}",
   "status_items_moved": "Moved {count} items",
-  
   "msg_no_dna": "No DNA to {action}",
   "msg_dna_valid": "✓ DNA format is valid",
   "msg_dna_invalid": "✗ {error}",
@@ -83,7 +74,6 @@
   "msg_database_switch_success": "Switched to database '{name}'",
   "msg_database_switch_failed": "Failed to switch database.",
   "msg_items_moved_success": "Moved {count} item(s) successfully!",
-  
   "dlg_create_db_title": "Create New Database",
   "dlg_create_db_name": "Database Name:",
   "dlg_create_db_type": "Database Type:",
@@ -96,12 +86,10 @@
   "dlg_create_db_error_empty": "Please enter a database name.",
   "dlg_create_db_error_exists": "A database with this name already exists.",
   "dlg_create_db_error_invalid": "Database name can only contain letters, numbers, hyphens, and underscores.",
-  
   "dlg_select_db_title": "Select {type} Database",
   "dlg_select_db_current": "Select a database (Current: {current}):",
   "dlg_select_db_btn_select": "Select",
   "dlg_select_db_no_selection": "Please select a database.",
-  
   "dlg_move_title": "Move {type}",
   "dlg_move_info": "Move selected items from '{from}' to another database:",
   "dlg_move_select_items": "Select items to move:",
@@ -113,7 +101,6 @@
   "dlg_move_target_desc": "Description: {desc}",
   "dlg_move_target_created": "Created: {date}",
   "dlg_move_no_db": "No databases available",
-  
   "dlg_manage_title": "Database Management",
   "dlg_manage_header": "Database Management",
   "dlg_manage_col_name": "Database Name",
@@ -130,13 +117,10 @@
   "dlg_manage_confirm_delete": "Are you sure you want to delete database '{name}'?\n\nThis will permanently delete all data and cannot be undone.",
   "dlg_manage_delete_success": "Database '{name}' deleted.",
   "dlg_manage_delete_failed": "Failed to delete database.",
-  
   "dlg_shortcuts_title": "Keyboard Shortcuts",
   "dlg_shortcuts_content": "\nKeyboard Shortcuts:\n\nCtrl+S - Save current character/CoA\nCtrl+N - Create new character/CoA\nCtrl+C - Copy character/CoA\nCtrl+D - Duplicate DNA (Character mode only)\nCtrl+V - Paste portrait from clipboard\nCtrl+F - Focus search box\nDelete - Delete selected character/CoA\n        ",
-  
   "dlg_about_title": "About",
   "dlg_about_content": "\nCK3 Character & CoA Manager\nVersion 2.0\n\nA unified tool for managing Crusader Kings III characters and coats of arms.\n\nFeatures:\n• Character DNA management with duplication\n• Coat of Arms gallery system\n• Multiple database support\n• Import/Export capabilities\n• Cross-database item movement\n• Multi-language support\n\nCreated for the CK3 modding community.\n        ",
-  
   "dlg_credits_title": "Credits",
   "dlg_credits_header": "CK3 Manager - Credits",
   "dlg_credits_developed_by": "Developed by Alfarojo",
@@ -153,17 +137,14 @@
   "dlg_credits_dna_duplicator_reddit": "Reddit: r/CKTinder - For DNA enthusiasts",
   "dlg_credits_thanks": "Special thanks to the original creators and the CK3 modding community!",
   "dlg_credits_btn_close": "Close",
-  
   "backup_select_location": "Select Backup Location",
   "backup_default_name": "{db_name}_backup_{timestamp}.zip",
-  
   "error": "Error",
   "warning": "Warning",
   "info": "Info",
   "success": "Success",
   "confirm": "Confirm",
   "cancel": "Cancel",
-  
   "search": "Search",
   "clear": "Clear",
   "by_name": "By Name",
@@ -186,7 +167,6 @@
   "rename": "Rename",
   "export": "Export",
   "import": "Import",
-  
   "rename_gallery": "Rename Gallery",
   "delete_gallery": "Delete Gallery",
   "export_gallery": "Export Gallery",
@@ -207,10 +187,8 @@
   "gallery_imported": "Gallery '{name}' imported",
   "gallery_imported_status": "Gallery imported",
   "failed_import_gallery": "Failed to import gallery. Check folder structure.",
-  
   "unsaved_changes": "Unsaved Changes",
   "unsaved_changes_message": "You have unsaved changes. Save before closing?",
-  
   "select_gallery_first": "Please select a gallery first",
   "new_character": "New Character",
   "enter_character_name": "Enter character name:",
@@ -230,14 +208,12 @@
   "character_name_empty": "Character name cannot be empty",
   "character_saved": "Character saved",
   "failed_save_character": "Failed to save character",
-  
   "select_character_first": "Please select a character first",
   "select_portrait_image": "Select Portrait Image",
   "image_files": "Image files",
   "all_files": "All files",
   "portrait_updated": "Portrait updated",
   "failed_process_image": "Failed to process image",
-  
   "no_dna_to_duplicate": "No DNA to duplicate",
   "dna_duplicated_successfully": "DNA duplicated successfully",
   "no_dna_to_validate": "No DNA to validate",
@@ -249,10 +225,8 @@
   "no_dna_to_copy": "No DNA to copy",
   "dna_copied_to_clipboard": "DNA copied to clipboard",
   "failed_copy_to_clipboard": "Failed to copy to clipboard",
-  
   "theme_changed": "Theme Changed",
   "theme_changed_restart": "Theme preference saved. Restart application now?",
-  
   "statistics_title": "Gallery Statistics",
   "statistics_gallery": "Gallery:",
   "statistics_total_characters": "Total Characters:",
@@ -264,7 +238,6 @@
   "statistics_tag": "Tag",
   "statistics_count": "Count",
   "statistics_close": "Close",
-  
   "compare_title": "Compare Characters",
   "compare_select_characters": "Select two characters to compare:",
   "compare_character_1": "Character 1:",
@@ -280,7 +253,6 @@
   "compare_select_two": "Please select two different characters",
   "compare_yes": "Yes",
   "compare_no": "No",
-  
   "settings_title": "Settings",
   "settings_tab_general": "General",
   "settings_tab_backup": "Backup",
@@ -306,7 +278,6 @@
   "settings_saved": "Settings Saved",
   "settings_restart_required": "Some changes require restarting the application. Restart now?",
   "settings_saved_message": "Settings saved successfully.",
-  
   "python_dependencies": "Python Dependencies",
   "python_checking_dependencies": "✅ Checking Python dependencies...",
   "python_all_dependencies_installed": "✅ All dependencies are installed",
@@ -316,8 +287,15 @@
   "python_dependency_installation_failed": "❌ Error installing dependencies:",
   "quick_start_file": "QUICK_START.txt",
   "spanish_start_file": "INICIO_RAPIDO.txt",
-  
   "db_directory_title": "Database Directory",
   "db_directory_found": "An existing database was found at:\n{}\n\nDo you want to use this location?\n\nYes = Use this location\nNo = Select another location\nCancel = Exit",
-  "db_directory_select_title": "Select folder for databases"
+  "db_directory_select_title": "Select folder for databases",
+  "coa_title_new": "New CoA",
+  "coa_enter_name": "Enter CoA name (must be unique):",
+  "coa_enter_code": "Enter CK3 CoA code (optional):",
+  "coa_name_exists": "This CoA name already exists or is not valid.",
+  "coa_name_invalid": "The CoA name is empty or already used.",
+  "coa_created": "CoA '{name}' created",
+  "coa_deleted": "CoA '{name}' deleted",
+  "items_moved": "Moved {moved} of {total} item(s)."
 }

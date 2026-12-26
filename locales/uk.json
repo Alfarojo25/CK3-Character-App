@@ -1,19 +1,16 @@
-﻿{
+{
   "language": "Ukrainian",
   "language_code": "uk",
   "language_native": "Українська",
-  
   "app_title": "CK3 Менеджер - Персонажі та Герби",
   "app_title_characters": "CK3 Менеджер - Персонажі",
   "app_title_coa": "CK3 Менеджер - Герби",
-  
   "menu_database": "База даних",
   "menu_database_create": "Створити нову базу даних...",
   "menu_database_switch": "Перемкнути базу даних...",
   "menu_database_backup": "Резервна копія поточної бази даних...",
   "menu_database_manage": "Керування базами даних...",
   "menu_database_move": "Перемістити елементи...",
-  
   "menu_view": "Вигляд",
   "menu_view_character": "Режим персонажів",
   "menu_view_coa": "Режим гербів",
@@ -22,15 +19,12 @@
   "menu_view_theme_light": "Світла тема",
   "menu_view_statistics": "Статистика галереї",
   "menu_view_compare": "Порівняти персонажів",
-  
   "menu_language": "Мова",
-  
   "menu_help": "Довідка",
   "menu_help_shortcuts": "Гарячі клавіші",
   "menu_help_settings": "Налаштування...",
   "menu_help_credits": "Автори",
   "menu_help_about": "Про програму",
-  
   "btn_new": "➕ Новий",
   "btn_copy": "📋 Копіювати",
   "btn_edit": "✏️ Змінити",
@@ -42,7 +36,6 @@
   "btn_copy_dna": "📋 Копіювати ДНК",
   "btn_change_portrait": "📁 Змінити портрет",
   "btn_paste_clipboard": "📋 Вставити з буфера обміну",
-  
   "label_search": "Пошук:",
   "label_search_by_name": "За іменем",
   "label_search_by_tag": "За тегом",
@@ -51,7 +44,6 @@
   "label_tags": "Теги (через кому)",
   "label_character_dna": "ДНК персонажа",
   "label_coa_code": "Код герба",
-  
   "status_ready": "Готово",
   "status_saved": "Успішно збережено",
   "status_dna_duplicated": "ДНК успішно дубльовано",
@@ -62,7 +54,6 @@
   "status_database_switched": "Активна база даних: {name}",
   "status_backup_created": "Створено резервну копію: {name}",
   "status_items_moved": "Переміщено елементів: {count}",
-  
   "msg_no_dna": "Немає ДНК для {action}",
   "msg_dna_valid": "✓ Формат ДНК дійсний",
   "msg_dna_invalid": "✗ {error}",
@@ -83,7 +74,6 @@
   "msg_database_switch_success": "Перемкнено на базу даних '{name}'",
   "msg_database_switch_failed": "Не вдалося перемкнути базу даних.",
   "msg_items_moved_success": "Успішно переміщено {count} елемент(ів)!",
-  
   "dlg_create_db_title": "Створити нову базу даних",
   "dlg_create_db_name": "Назва бази даних:",
   "dlg_create_db_type": "Тип бази даних:",
@@ -96,12 +86,10 @@
   "dlg_create_db_error_empty": "Будь ласка, введіть назву бази даних.",
   "dlg_create_db_error_exists": "База даних з такою назвою вже існує.",
   "dlg_create_db_error_invalid": "Назва бази даних може містити тільки літери, цифри, дефіси та підкреслення.",
-  
   "dlg_select_db_title": "Вибрати базу даних {type}",
   "dlg_select_db_current": "Виберіть базу даних (Поточна: {current}):",
   "dlg_select_db_btn_select": "Вибрати",
   "dlg_select_db_no_selection": "Будь ласка, виберіть базу даних.",
-  
   "dlg_move_title": "Перемістити {type}",
   "dlg_move_info": "Перемістити вибрані елементи з '{from}' в іншу базу даних:",
   "dlg_move_select_items": "Виберіть елементи для переміщення:",
@@ -113,7 +101,6 @@
   "dlg_move_target_desc": "Опис: {desc}",
   "dlg_move_target_created": "Створено: {date}",
   "dlg_move_no_db": "Немає доступних баз даних",
-  
   "dlg_manage_title": "Керування базами даних",
   "dlg_manage_header": "Керування базами даних",
   "dlg_manage_col_name": "Назва бази даних",
@@ -130,13 +117,10 @@
   "dlg_manage_confirm_delete": "Ви впевнені, що хочете видалити базу даних '{name}'?\n\nЦе назавжди видалить всі дані і не може бути скасовано.",
   "dlg_manage_delete_success": "Базу даних '{name}' видалено.",
   "dlg_manage_delete_failed": "Не вдалося видалити базу даних.",
-  
   "dlg_shortcuts_title": "Гарячі клавіші",
   "dlg_shortcuts_content": "\nГарячі клавіші:\n\nCtrl+S - Зберегти поточного персонажа/герб\nCtrl+N - Створити нового персонажа/герб\nCtrl+C - Копіювати персонажа/герб\nCtrl+D - Дублювати ДНК (тільки в режимі персонажів)\nCtrl+V - Вставити портрет з буфера обміну\nCtrl+F - Фокус на полі пошуку\nDelete - Видалити вибраного персонажа/герб\n        ",
-  
   "dlg_about_title": "Про програму",
   "dlg_about_content": "\nМенеджер персонажів і гербів CK3\nВерсія 2.0\n\nУніверсальний інструмент для керування персонажами та гербами Crusader Kings III.\n\nМожливості:\n• Керування ДНК персонажів з дублюванням\n• Система галереї гербів\n• Підтримка кількох баз даних\n• Можливості імпорту/експорту\n• Переміщення елементів між базами даних\n• Багатомовна підтримка\n\nСтворено для спільноти моддінгу CK3.\n        ",
-  
   "dlg_credits_title": "Автори",
   "dlg_credits_header": "CK3 Менеджер - Автори",
   "dlg_credits_developed_by": "Розробник: Alfarojo",
@@ -153,17 +137,14 @@
   "dlg_credits_dna_duplicator_reddit": "Reddit: r/CKTinder - Для ентузіастів ДНК",
   "dlg_credits_thanks": "Особлива подяка оригінальним творцям та спільноті моддінгу CK3!",
   "dlg_credits_btn_close": "Закрити",
-  
   "backup_select_location": "Вибрати розташування резервної копії",
   "backup_default_name": "{db_name}_backup_{timestamp}.zip",
-  
   "error": "Помилка",
   "warning": "Попередження",
   "info": "Інформація",
   "success": "Успіх",
   "confirm": "Підтвердити",
   "cancel": "Скасувати",
-  
   "search": "Пошук",
   "clear": "Очистити",
   "by_name": "За іменем",
@@ -185,7 +166,6 @@
   "rename": "Перейменувати",
   "export": "Експорт",
   "import": "Імпорт",
-  
   "rename_gallery": "Перейменувати галерею",
   "delete_gallery": "Видалити галерею",
   "export_gallery": "Експортувати галерею",
@@ -206,10 +186,8 @@
   "gallery_imported": "Галерею '{name}' імпортовано",
   "gallery_imported_status": "Галерею імпортовано",
   "failed_import_gallery": "Не вдалося імпортувати галерею. Перевірте структуру папки.",
-  
   "unsaved_changes": "Незбережені зміни",
   "unsaved_changes_message": "У вас є незбережені зміни. Зберегти перед закриттям?",
-  
   "select_gallery_first": "Будь ласка, спочатку виберіть галерею",
   "new_character": "Новий персонаж",
   "enter_character_name": "Введіть ім'я персонажа:",
@@ -228,14 +206,12 @@
   "character_name_empty": "Ім'я персонажа не може бути порожнім",
   "character_saved": "Персонажа збережено",
   "failed_save_character": "Не вдалося зберегти персонажа",
-  
   "select_character_first": "Будь ласка, спочатку виберіть персонажа",
   "select_portrait_image": "Виберіть зображення портрета",
   "image_files": "Файли зображень",
   "all_files": "Всі файли",
   "portrait_updated": "Портрет оновлено",
   "failed_process_image": "Не вдалося обробити зображення",
-  
   "no_dna_to_duplicate": "Немає ДНК для дублювання",
   "dna_duplicated_successfully": "ДНК успішно дубльовано",
   "no_dna_to_validate": "Немає ДНК для перевірки",
@@ -247,10 +223,8 @@
   "no_dna_to_copy": "Немає ДНК для копіювання",
   "dna_copied_to_clipboard": "ДНК скопійовано в буфер обміну",
   "failed_copy_to_clipboard": "Не вдалося скопіювати в буфер обміну",
-  
   "theme_changed": "Тему змінено",
   "theme_changed_restart": "Налаштування теми збережено. Перезапустити програму зараз?",
-  
   "statistics_title": "Статистика галереї",
   "statistics_gallery": "Галерея:",
   "statistics_total_characters": "Всього персонажів:",
@@ -262,7 +236,6 @@
   "statistics_tag": "Тег",
   "statistics_count": "Кількість",
   "statistics_close": "Закрити",
-  
   "compare_title": "Порівняти персонажів",
   "compare_select_characters": "Виберіть двох персонажів для порівняння:",
   "compare_character_1": "Персонаж 1:",
@@ -278,7 +251,6 @@
   "compare_select_two": "Будь ласка, виберіть двох різних персонажів",
   "compare_yes": "Так",
   "compare_no": "Ні",
-  
   "settings_title": "Налаштування",
   "settings_tab_general": "Загальні",
   "settings_tab_backup": "Резервне копіювання",
@@ -304,7 +276,6 @@
   "settings_saved": "Налаштування збережено",
   "settings_restart_required": "Деякі зміни вимагають перезапуску програми. Перезапустити зараз?",
   "settings_saved_message": "Налаштування успішно збережено.",
-  
   "python_dependencies": "Залежності Python",
   "python_checking_dependencies": "✅ Перевірка залежностей Python...",
   "python_all_dependencies_installed": "✅ Усі залежності встановлені",
@@ -314,8 +285,15 @@
   "python_dependency_installation_failed": "❌ Помилка при встановленні залежностей:",
   "quick_start_file": "QUICK_START.txt",
   "spanish_start_file": "INICIO_RAPIDO.txt",
-  
   "db_directory_title": "Каталог бази даних",
   "db_directory_found": "Знайдена існуюча база даних в:\n{}\n\nВи хочете використовувати це місцезнаходження?\n\nТак = Використовувати це місцезнаходження\nНі = Вибрати інше місцезнаходження\nСкасувати = Вихід",
-  "db_directory_select_title": "Виберіть папку для баз даних"
+  "db_directory_select_title": "Виберіть папку для баз даних",
+  "coa_title_new": "Новий герб",
+  "coa_enter_name": "Введіть назву герба (унікальну):",
+  "coa_enter_code": "Код герба CK3 (необов'язково):",
+  "coa_name_exists": "Герб з такою назвою вже є або назва некоректна.",
+  "coa_name_invalid": "Назва герба порожня або вже використовується.",
+  "coa_created": "Герб '{name}' створено",
+  "coa_deleted": "Герб '{name}' видалено",
+  "items_moved": "Переміщено {moved} з {total} елемент(ів)."
 }
