@@ -71,6 +71,7 @@ class CK3CharacterApp(tk.Tk):
         # Set window title using translation
         self.title(self.i18n.t("app_title"))
         self.geometry("1600x900")
+        self.minsize(1180, 760)
         
         # Apply theme colors
         theme = self.theme_manager.get_theme()

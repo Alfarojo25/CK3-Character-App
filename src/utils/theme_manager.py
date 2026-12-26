@@ -297,7 +297,7 @@ class ThemeManager:
                     "bordercolor": theme.get_color("bg_secondary"),
                     "lightcolor": theme.get_color("bg_secondary"),
                     "darkcolor": theme.get_color("bg_secondary"),
-                    "padding": (16, 7)
+                    "padding": (10, 6)
                 },
                 "map": {
                     "background": [("selected", theme.get_color("bg_tertiary")), ("active", theme.get_color("button_hover"))],
