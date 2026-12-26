@@ -191,7 +191,7 @@ class SelectDatabaseDialog(tk.Toplevel):
         """Browse for a database folder."""
         folder = filedialog.askdirectory(
             parent=self,
-            title="Select Database Folder",
+            title=t("db_folder_title"),
             mustexist=True
         )
         
@@ -245,7 +245,7 @@ class MoveItemsDialog(tk.Toplevel):
         self.current_db = current_db
         self.item_type = item_type
         
-        type_name = "Characters" if item_type == "character" else "Coats of Arms"
+        type_name = t("mw_mode_characters") if item_type == "character" else t("mw_mode_coas")
         self.title(t("dlg_move_title", type=type_name))
         self.geometry("700x500")
         self.transient(parent)
