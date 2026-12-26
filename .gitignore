@@ -83,3 +83,4 @@ requirements-test.txt
 
 # Test files
 tests/
+installer_output/
