@@ -30,6 +30,10 @@ jobs:
       - name: Build installer (Inno Setup)
         run: '"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" packaging\installer.iss'
 
+      - name: Test installer on a clean machine
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File packaging\test_installer.ps1 -Installer (Get-ChildItem installer_output\*.exe | Select-Object -First 1).FullName
+
       - uses: actions/upload-artifact@v4
         with:
           name: CK3CharacterManager-Windows

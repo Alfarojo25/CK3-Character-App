@@ -1,4 +1,4 @@
-﻿"""
+"""
 Main Application Window
 Unified CK3 Character Manager with Gallery and DNA Duplicator.
 """
@@ -23,6 +23,7 @@ from utils.theme_manager import ThemeManager
 from utils.auto_backup import AutoBackupManager
 from ui.image_cropper import ImageCropper
 from ui.tag_autocomplete import TagAutocomplete
+from utils.i18n import t
 from paths import DEFAULT_DB_DIR
 from ui.database_dialogs import (
     CreateDatabaseDialog, SelectDatabaseDialog, 
@@ -184,7 +185,7 @@ class CK3CharacterApp(tk.Tk):
         
         # Update window title with active database
         mode_name = "Character" if self.current_mode == "character" else "CoA"
-        self.title(f"CK3 Manager - {mode_name} - Database: {self.current_db_name}")
+        self.title(t("mw_window_title", mode=mode_name, db=self.current_db_name))
         
         # Load first gallery
         galleries = self.gallery_manager.get_gallery_names()
@@ -207,7 +208,7 @@ class CK3CharacterApp(tk.Tk):
         
         # Show error to user
         error_msg = f"{exc_type.__name__}: {exc_value}"
-        messagebox.showerror("Error", f"An error occurred:\n\n{error_msg}\n\nCheck log/log.txt for details.")
+        messagebox.showerror(t("error"), t("mw_error_generic", error=error_msg))
     
     def setup_menu_bar(self):
         """Setup the menu bar."""
@@ -575,7 +576,7 @@ class CK3CharacterApp(tk.Tk):
     
     def create_new_gallery(self):
         """Create a new gallery in the current mode."""
-        name = simpledialog.askstring("New Gallery", "Enter gallery name:", parent=self)
+        name = simpledialog.askstring(t("mw_gallery_new_title"), t("mw_gallery_new_prompt"), parent=self)
         if name:
             if self._mgr().create_gallery(name):
                 self.gallery_box["values"] = self._mgr().get_gallery_names() + [self._new_gallery_label()]
@@ -1176,9 +1177,9 @@ class CK3CharacterApp(tk.Tk):
                     except Exception:
                         pass
             else:
-                messagebox.showinfo("Info", "No image found in clipboard")
+                messagebox.showinfo(t("info"), t("mw_no_clipboard_image"))
         except Exception as e:
-            messagebox.showerror("Error", f"Failed to paste from clipboard: {str(e)}")
+            messagebox.showerror(t("error"), t("mw_paste_failed", error=str(e)))
 
     def _process_portrait_image(self, image_path: str):
         """Crop the image and save it as the portrait of the selected character or CoA."""
@@ -1315,10 +1316,10 @@ class CK3CharacterApp(tk.Tk):
         
         if dialog.result:
             if self.db_manager.create_database(**dialog.result):
-                messagebox.showinfo("Success", f"Database '{dialog.result['name']}' created successfully!")
-                self.set_status(f"Created database: {dialog.result['name']}")
+                messagebox.showinfo(t("success"), t("mw_db_created", name=dialog.result["name"]))
+                self.set_status(t("mw_status_db_created", name=dialog.result["name"]))
             else:
-                messagebox.showerror("Error", "Failed to create database.")
+                messagebox.showerror(t("error"), t("mw_db_create_failed"))
     
     def switch_database(self):
         """Switch to a different database."""
@@ -1380,11 +1381,11 @@ class CK3CharacterApp(tk.Tk):
                 
                 # Reload UI with new database
                 self.refresh_gallery_list()
-                messagebox.showinfo("Success", f"Switched to database '{dialog.result}'")
-                self.set_status(f"Active database: {dialog.result}")
+                messagebox.showinfo(t("success"), t("mw_db_switched", name=dialog.result))
+                self.set_status(t("mw_status_db_active", name=dialog.result))
                 logger.info(f"Database switched successfully to '{dialog.result}'")
             else:
-                messagebox.showerror("Error", "Failed to switch database.")
+                messagebox.showerror(t("error"), t("mw_db_switch_failed"))
                 logger.error(f"Failed to switch database to '{dialog.result}'")
     
     def backup_database(self):
@@ -1399,10 +1400,10 @@ class CK3CharacterApp(tk.Tk):
         default_filename = f"Database_{timestamp}_CK3_Character_App_{db_name}.zip"
         
         backup_path = filedialog.asksaveasfilename(
-            title="Select Backup Location",
+            title=t("mw_backup_folder_title"),
             defaultextension=".zip",
             initialfile=default_filename,
-            filetypes=[("ZIP files", "*.zip"), ("All files", "*.*")]
+            filetypes=[(t("mw_filetype_zip"), "*.zip"), (t("mw_filetype_all"), "*.*")]
         )
         
         if backup_path:
@@ -1424,10 +1425,10 @@ class CK3CharacterApp(tk.Tk):
                             zipf.write(file_path, os.path.join(zip_folder_name, arcname))
                 
                 backup_size = os.path.getsize(backup_path) / (1024 * 1024)  # MB
-                messagebox.showinfo("Success", f"Backup created:\n{backup_path}\n\nSize: {backup_size:.2f} MB")
-                self.set_status(f"Backup created successfully")
+                messagebox.showinfo(t("success"), t("mw_backup_done", path=backup_path, size=f"{backup_size:.2f}"))
+                self.set_status(t("mw_backup_status_ok"))
             except Exception as e:
-                messagebox.showerror("Error", f"Failed to create backup:\n{str(e)}")
+                messagebox.showerror(t("error"), t("mw_backup_failed", error=str(e)))
     
     def manage_databases(self):
         """Open database management dialog."""
@@ -1453,7 +1454,7 @@ class CK3CharacterApp(tk.Tk):
         gallery = self._mgr().get_gallery(self.current_gallery_name)
         entries = gallery.get(key, []) if gallery else []
         if not entries:
-            messagebox.showinfo("Info", "No items in current gallery to move.")
+            messagebox.showinfo(t("info"), t("mw_no_items_move"))
             return
         
         # Labels shown in the dialog; duplicated names get a short id suffix
@@ -1485,7 +1486,7 @@ class CK3CharacterApp(tk.Tk):
         self.current_character = None
         self.current_coa = None
         self.load_gallery(self.current_gallery_name)
-        messagebox.showinfo("Success", self.i18n.t("items_moved", moved=moved, total=len(selected)))
+        messagebox.showinfo(t("success"), self.i18n.t("items_moved", moved=moved, total=len(selected)))
         self.set_status(f"Moved {moved} items")
 
     def switch_mode(self, mode: str):
@@ -1496,8 +1497,8 @@ class CK3CharacterApp(tk.Tk):
         # Check for unsaved changes
         if self.dirty:
             response = messagebox.askyesnocancel(
-                "Unsaved Changes",
-                "You have unsaved changes. Save before switching modes?"
+                t("mw_unsaved_title"),
+                t("mw_unsaved_msg")
             )
             if response is None:  # Cancel
                 self.view_mode_var.set(self.current_mode)
@@ -1508,8 +1509,8 @@ class CK3CharacterApp(tk.Tk):
         self.current_mode = mode
         
         # Update title with database name
-        mode_name = "Characters" if mode == "character" else "Coats of Arms"
-        self.title(f"CK3 Manager - {mode_name} - Database: {self.current_db_name}")
+        mode_name = t("mw_mode_characters") if mode == "character" else t("mw_mode_coas")
+        self.title(t("mw_window_title", mode=mode_name, db=self.current_db_name))
         
         # Hide/Show DNA panel
         if mode == "coa":
@@ -1601,7 +1602,7 @@ class CK3CharacterApp(tk.Tk):
         """Edit the currently selected character/CoA."""
         selection = self.char_listbox.curselection()
         if not selection:
-            messagebox.showinfo("Info", "Please select an item to edit.")
+            messagebox.showinfo(t("info"), t("mw_select_item_edit"))
             return
         
         # Focus on the name entry field
@@ -1610,18 +1611,8 @@ class CK3CharacterApp(tk.Tk):
     
     def show_shortcuts(self):
         """Show keyboard shortcuts help."""
-        shortcuts = """
-Keyboard Shortcuts:
-
-Ctrl+S - Save current character/CoA
-Ctrl+N - Create new character/CoA
-Ctrl+C - Copy character/CoA
-Ctrl+D - Make persistent heritable DNA (Character mode only)
-Ctrl+V - Paste portrait from clipboard
-Ctrl+F - Focus search box
-Delete - Delete selected character/CoA
-        """
-        messagebox.showinfo("Keyboard Shortcuts", shortcuts)
+        shortcuts = t("mw_shortcuts_body")
+        messagebox.showinfo(t("mw_shortcuts_title"), shortcuts)
     
     def show_settings(self):
         """Show settings dialog."""
