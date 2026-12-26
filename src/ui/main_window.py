@@ -29,6 +29,7 @@ from ui.database_dialogs import (
     MoveItemsDialog, DatabaseInfoDialog
 )
 from ui.credits_dialog import CreditsDialog
+from .style import ui_font, style_window
 
 # Setup logging
 setup_logging()
@@ -380,7 +381,7 @@ class CK3CharacterApp(tk.Tk):
         
         self.char_listbox = tk.Listbox(
             list_container, bg="#16181c", fg="#e6e9ef",
-            font=(self.ui_family, 10), selectmode="single",
+            font=ui_font(10), selectmode="single",
             yscrollcommand=scrollbar.set, highlightthickness=0
         )
         self.char_listbox.pack(side="left", fill="both", expand=True)
@@ -418,7 +419,7 @@ class CK3CharacterApp(tk.Tk):
         portrait_frame.pack(side="left", fill="y", padx=10)
         portrait_frame.pack_propagate(False)
         
-        ttk.Label(portrait_frame, text=self.i18n.t("character_portrait"), font=(self.ui_family, 12, "bold")).pack(pady=5)
+        ttk.Label(portrait_frame, text=self.i18n.t("character_portrait"), font=ui_font(12, "bold")).pack(pady=5)
         
         # Portrait canvas
         self.portrait_canvas = tk.Canvas(
@@ -435,17 +436,17 @@ class CK3CharacterApp(tk.Tk):
         ttk.Button(portrait_btn_frame, text=f"{self.i18n.t('paste_from_clipboard')}", command=self.paste_portrait).pack(side="left", padx=2)
         
         # Character name
-        ttk.Label(portrait_frame, text=self.i18n.t("character_name"), font=(self.ui_family, 10, "bold")).pack(pady=(15, 5))
+        ttk.Label(portrait_frame, text=self.i18n.t("character_name"), font=ui_font(10, "bold")).pack(pady=(15, 5))
         self.name_var = tk.StringVar()
-        self.name_entry = ttk.Entry(portrait_frame, textvariable=self.name_var, font=(self.ui_family, 11))
+        self.name_entry = ttk.Entry(portrait_frame, textvariable=self.name_var, font=ui_font(11))
         self.name_entry.pack(fill="x", padx=10)
         self.name_var.trace_add("write", lambda *args: self.on_data_change())
         
         # Tags section
-        ttk.Label(portrait_frame, text=self.i18n.t("tags_comma_separated"), font=(self.ui_family, 10, "bold")).pack(pady=(15, 5))
+        ttk.Label(portrait_frame, text=self.i18n.t("tags_comma_separated"), font=ui_font(10, "bold")).pack(pady=(15, 5))
         self.tags_text = tk.Text(
             portrait_frame, wrap="word", bg="#16181c", fg="#e6e9ef",
-            font=(self.ui_family, 10), insertbackground="white", height=3
+            font=ui_font(10), insertbackground="white", height=3
         )
         self.tags_text.pack(fill="x", padx=10, pady=5)
         self.tags_text.bind("<KeyRelease>", lambda e: self.on_data_change())
@@ -456,7 +457,7 @@ class CK3CharacterApp(tk.Tk):
         dna_frame = tk.Frame(parent, bg="#1f2227")
         dna_frame.pack(side="right", fill="both", expand=True)
         
-        ttk.Label(dna_frame, text=self.i18n.t("character_dna"), font=(self.ui_family, 12, "bold")).pack(pady=5)
+        ttk.Label(dna_frame, text=self.i18n.t("character_dna"), font=ui_font(12, "bold")).pack(pady=5)
         
         # DNA text editor
         text_container = tk.Frame(dna_frame, bg="#1f2227")
@@ -538,7 +539,7 @@ class CK3CharacterApp(tk.Tk):
         self.bind_all("<Control-c>", lambda e: None if self._is_typing() else self.copy_character())
         self.bind_all("<Delete>", lambda e: None if self._is_typing() else self.delete_character())
 
-    def set_status(self, message: str, color: str = "#00FF00"):
+    def set_status(self, message: str, color: str = "#66bb6a"):
         """Set status bar message."""
         self.status_label.config(text=message, fg=color)
         self.after(5000, lambda: self.status_label.config(text="Ready", fg="#8b94a3"))
@@ -1289,7 +1290,7 @@ class CK3CharacterApp(tk.Tk):
             self.set_status(self.i18n.t("dna_is_valid"))
         else:
             messagebox.showerror(self.i18n.t("validation_error"), f"✗ {error_msg}")
-            self.set_status(self.i18n.t("dna_validation_failed"), "#FF0000")
+            self.set_status(self.i18n.t("dna_validation_failed"), "#ef5350")
     
     def copy_dna(self):
         """Copy the DNA of the open tab to clipboard."""

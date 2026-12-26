@@ -9,6 +9,7 @@ import os
 from typing import Optional, Tuple
 
 from paths import DEFAULT_DB_DIR
+from .style import ui_font, style_window
 
 
 class WelcomeDialog(tk.Toplevel):
@@ -24,6 +25,7 @@ class WelcomeDialog(tk.Toplevel):
             default_lang: Default language code
         """
         super().__init__(parent)
+        style_window(self)
         
         self.title("Welcome / Bienvenido - CK3 Character Manager")
         self.geometry("600x400")
@@ -60,7 +62,7 @@ class WelcomeDialog(tk.Toplevel):
         title_label = ttk.Label(
             main_frame,
             text="Welcome to CK3 Character Manager\nBienvenido a CK3 Character Manager",
-            font=("Segoe UI", 14, "bold"),
+            font=ui_font(14, "bold"),
             justify=tk.CENTER
         )
         title_label.pack(pady=(0, 20))

@@ -8,6 +8,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from PIL import Image, ImageTk
 import os
+from .style import ui_font, style_window
 
 
 class CompareCharactersDialog(tk.Toplevel):
@@ -24,6 +25,7 @@ class CompareCharactersDialog(tk.Toplevel):
             i18n: Internationalization instance
         """
         super().__init__(parent)
+        style_window(self)
         
         self.gallery_manager = gallery_manager
         self.gallery_name = gallery_name
@@ -31,7 +33,7 @@ class CompareCharactersDialog(tk.Toplevel):
         
         self.title(self.i18n.t("compare_title"))
         self.geometry("1000x800")
-        self.configure(bg="#2e2e2e")
+        self.configure(bg="#1f2227")
         
         # Make dialog modal
         self.transient(parent)
@@ -48,46 +50,46 @@ class CompareCharactersDialog(tk.Toplevel):
     def setup_ui(self):
         """Setup the dialog UI."""
         # Main container
-        main_frame = tk.Frame(self, bg="#2e2e2e", padx=20, pady=20)
+        main_frame = tk.Frame(self, bg="#1f2227", padx=20, pady=20)
         main_frame.pack(fill="both", expand=True)
         
         # Title
         title_label = tk.Label(
             main_frame,
             text=self.i18n.t("compare_title"),
-            font=("Arial", 16, "bold"),
-            bg="#2e2e2e",
-            fg="#eeeeee"
+            font=ui_font(16, "bold"),
+            bg="#1f2227",
+            fg="#e6e9ef"
         )
         title_label.pack(pady=(0, 15))
         
         # Selection frame
-        selection_frame = tk.Frame(main_frame, bg="#2e2e2e")
+        selection_frame = tk.Frame(main_frame, bg="#1f2227")
         selection_frame.pack(fill="x", pady=(0, 15))
         
         # Instructions
         tk.Label(
             selection_frame,
             text=self.i18n.t("compare_select_characters"),
-            font=("Arial", 11),
-            bg="#2e2e2e",
-            fg="#eeeeee"
+            font=ui_font(11),
+            bg="#1f2227",
+            fg="#e6e9ef"
         ).pack(pady=(0, 10))
         
         # Character selectors
-        selector_row = tk.Frame(selection_frame, bg="#2e2e2e")
+        selector_row = tk.Frame(selection_frame, bg="#1f2227")
         selector_row.pack(fill="x")
         
         # Character 1 selector
-        char1_frame = tk.Frame(selector_row, bg="#2e2e2e")
+        char1_frame = tk.Frame(selector_row, bg="#1f2227")
         char1_frame.pack(side="left", fill="x", expand=True, padx=(0, 10))
         
         tk.Label(
             char1_frame,
             text=self.i18n.t("compare_character_1"),
-            font=("Arial", 10),
-            bg="#2e2e2e",
-            fg="#cccccc"
+            font=ui_font(10),
+            bg="#1f2227",
+            fg="#b8bfcc"
         ).pack(anchor="w")
         
         self.char1_var = tk.StringVar()
@@ -95,20 +97,20 @@ class CompareCharactersDialog(tk.Toplevel):
             char1_frame,
             textvariable=self.char1_var,
             state="readonly",
-            font=("Arial", 10)
+            font=ui_font(10)
         )
         self.char1_combo.pack(fill="x")
         
         # Character 2 selector
-        char2_frame = tk.Frame(selector_row, bg="#2e2e2e")
+        char2_frame = tk.Frame(selector_row, bg="#1f2227")
         char2_frame.pack(side="left", fill="x", expand=True, padx=(10, 0))
         
         tk.Label(
             char2_frame,
             text=self.i18n.t("compare_character_2"),
-            font=("Arial", 10),
-            bg="#2e2e2e",
-            fg="#cccccc"
+            font=ui_font(10),
+            bg="#1f2227",
+            fg="#b8bfcc"
         ).pack(anchor="w")
         
         self.char2_var = tk.StringVar()
@@ -116,7 +118,7 @@ class CompareCharactersDialog(tk.Toplevel):
             char2_frame,
             textvariable=self.char2_var,
             state="readonly",
-            font=("Arial", 10)
+            font=ui_font(10)
         )
         self.char2_combo.pack(fill="x")
         
@@ -132,11 +134,11 @@ class CompareCharactersDialog(tk.Toplevel):
         ).pack(pady=(10, 0))
         
         # Comparison frame (will be populated after comparison)
-        self.comparison_frame = tk.Frame(main_frame, bg="#2e2e2e")
+        self.comparison_frame = tk.Frame(main_frame, bg="#1f2227")
         self.comparison_frame.pack(fill="both", expand=True, pady=(15, 0))
         
         # Close button
-        btn_frame = tk.Frame(main_frame, bg="#2e2e2e")
+        btn_frame = tk.Frame(main_frame, bg="#1f2227")
         btn_frame.pack(pady=(15, 0))
         
         ttk.Button(
@@ -194,10 +196,10 @@ class CompareCharactersDialog(tk.Toplevel):
     def create_comparison_view(self):
         """Create the comparison view."""
         # Create two columns
-        col1 = tk.Frame(self.comparison_frame, bg="#1e1e1e", relief="ridge", borderwidth=2)
+        col1 = tk.Frame(self.comparison_frame, bg="#16181c", relief="ridge", borderwidth=2)
         col1.pack(side="left", fill="both", expand=True, padx=(0, 5))
         
-        col2 = tk.Frame(self.comparison_frame, bg="#1e1e1e", relief="ridge", borderwidth=2)
+        col2 = tk.Frame(self.comparison_frame, bg="#16181c", relief="ridge", borderwidth=2)
         col2.pack(side="right", fill="both", expand=True, padx=(5, 0))
         
         # Populate columns
@@ -217,15 +219,15 @@ class CompareCharactersDialog(tk.Toplevel):
         name_label = tk.Label(
             parent,
             text=name,
-            font=("Arial", 14, "bold"),
-            bg="#1e1e1e",
-            fg="#14ffec",
+            font=ui_font(14, "bold"),
+            bg="#16181c",
+            fg="#7fb0ff",
             pady=10
         )
         name_label.pack()
         
         # Portrait
-        portrait_frame = tk.Frame(parent, bg="#1e1e1e")
+        portrait_frame = tk.Frame(parent, bg="#16181c")
         portrait_frame.pack(pady=10)
         
         image_path = character.get("image")
@@ -245,7 +247,7 @@ class CompareCharactersDialog(tk.Toplevel):
                     portrait_frame,
                     width=200,
                     height=200,
-                    bg="#252526",
+                    bg="#16181c",
                     highlightthickness=0
                 )
                 canvas.pack()
@@ -254,21 +256,21 @@ class CompareCharactersDialog(tk.Toplevel):
                 tk.Label(
                     portrait_frame,
                     text="[No Portrait]",
-                    font=("Arial", 10),
-                    bg="#1e1e1e",
-                    fg="#666666"
+                    font=ui_font(10),
+                    bg="#16181c",
+                    fg="#3a3f49"
                 ).pack()
         else:
             tk.Label(
                 portrait_frame,
                 text="[No Portrait]",
-                font=("Arial", 10),
-                bg="#1e1e1e",
-                fg="#666666"
+                font=ui_font(10),
+                bg="#16181c",
+                fg="#3a3f49"
             ).pack()
         
         # Info container
-        info_frame = tk.Frame(parent, bg="#1e1e1e")
+        info_frame = tk.Frame(parent, bg="#16181c")
         info_frame.pack(fill="both", expand=True, padx=15, pady=10)
         
         # Tags
@@ -287,15 +289,15 @@ class CompareCharactersDialog(tk.Toplevel):
             self.add_info_row(info_frame, self.i18n.t("compare_dna_length"), str(len(dna)))
             
             # DNA preview
-            dna_frame = tk.Frame(info_frame, bg="#1e1e1e")
+            dna_frame = tk.Frame(info_frame, bg="#16181c")
             dna_frame.pack(fill="both", expand=True, pady=(5, 0))
             
             tk.Label(
                 dna_frame,
                 text=self.i18n.t("compare_dna") + ":",
-                font=("Arial", 9, "bold"),
-                bg="#1e1e1e",
-                fg="#cccccc",
+                font=ui_font(9, "bold"),
+                bg="#16181c",
+                fg="#b8bfcc",
                 anchor="w"
             ).pack(fill="x")
             
@@ -304,8 +306,8 @@ class CompareCharactersDialog(tk.Toplevel):
                 height=6,
                 width=40,
                 wrap="word",
-                bg="#252526",
-                fg="#eeeeee",
+                bg="#16181c",
+                fg="#e6e9ef",
                 font=("Consolas", 8),
                 relief="sunken",
                 borderwidth=1
@@ -323,15 +325,15 @@ class CompareCharactersDialog(tk.Toplevel):
             label: Label text
             value: Value text
         """
-        row = tk.Frame(parent, bg="#1e1e1e")
+        row = tk.Frame(parent, bg="#16181c")
         row.pack(fill="x", pady=3)
         
         tk.Label(
             row,
             text=f"{label}:",
-            font=("Arial", 9, "bold"),
-            bg="#1e1e1e",
-            fg="#cccccc",
+            font=ui_font(9, "bold"),
+            bg="#16181c",
+            fg="#b8bfcc",
             anchor="w",
             width=15
         ).pack(side="left")
@@ -339,9 +341,9 @@ class CompareCharactersDialog(tk.Toplevel):
         tk.Label(
             row,
             text=value,
-            font=("Arial", 9),
-            bg="#1e1e1e",
-            fg="#eeeeee",
+            font=ui_font(9),
+            bg="#16181c",
+            fg="#e6e9ef",
             anchor="w",
             wraplength=250
         ).pack(side="left", fill="x", expand=True)
