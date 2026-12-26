@@ -800,6 +800,36 @@ class CK3CharacterApp(tk.Tk):
         if idx >= 0:
             self._preview_job = self.after(350, lambda: self._show_preview(idx))
 
+    def _show_preview(self, idx: int):
+        """Show the portrait to the right of the names list. Called only while the mouse is over a name."""
+        self._preview_job = None
+        listed = getattr(self, "_listed", [])
+        if idx is None or idx < 0 or idx >= len(listed):
+            return
+        path = listed[idx].get("image")
+        if not path or not os.path.exists(path):
+            return
+        result = self._load_media_frames(path, 300)
+        if not result:
+            return
+        photos, durations, _ = result
+        lb = self.char_listbox
+        bbox = lb.bbox(idx)
+        row_y = bbox[1] if bbox else 0
+        top = tk.Toplevel(self)
+        top.overrideredirect(True)
+        top.attributes("-topmost", True)
+        top.configure(bg=S.BORDER)
+        label = tk.Label(top, bg=S.DEEP, bd=0)
+        label.pack(padx=2, pady=2)
+        label._frames = photos
+        media.start_animation(label, photos, durations, lambda p: label.configure(image=p))
+        x = lb.winfo_rootx() + lb.winfo_width() + 10
+        y = lb.winfo_rooty() + max(0, row_y)
+        top.geometry(f"+{x}+{y}")
+        self._preview_win = top
+        self._preview_label = label
+
     def _on_list_leave(self, event=None):
         """The mouse left the names list: hide the preview."""
         self._hover_idx = None
