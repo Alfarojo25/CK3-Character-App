@@ -380,5 +380,13 @@
   "db_folder_title": "Selecionar a pasta do banco de dados",
   "mw_filetype_zip": "Arquivos ZIP",
   "mw_filetype_all": "Todos os arquivos",
-  "view_refreshed": "Visualização atualizada"
+  "view_refreshed": "Visualização atualizada",
+  "dna_export": "Exportar DNA",
+  "dna_import": "Importar DNA",
+  "dna_file_export_title": "Salvar DNA como",
+  "dna_file_import_title": "Abrir arquivo de DNA",
+  "dna_import_error": "Não foi possível ler ou salvar o arquivo de DNA:\n{error}",
+  "dna_nothing_to_export": "Não há DNA para exportar.",
+  "dna_exported": "DNA exportado: {name}",
+  "dna_imported": "DNA importado: {name}"
 }

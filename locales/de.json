@@ -380,5 +380,13 @@
   "db_folder_title": "Datenbankordner auswählen",
   "mw_filetype_zip": "ZIP-Dateien",
   "mw_filetype_all": "Alle Dateien",
-  "view_refreshed": "Ansicht aktualisiert"
+  "view_refreshed": "Ansicht aktualisiert",
+  "dna_export": "ADN exportieren",
+  "dna_import": "ADN importieren",
+  "dna_file_export_title": "DNA speichern unter",
+  "dna_file_import_title": "DNA-Datei öffnen",
+  "dna_import_error": "Die DNA-Datei konnte nicht gelesen oder gespeichert werden:\n{error}",
+  "dna_nothing_to_export": "Es gibt keine DNA zum Exportieren.",
+  "dna_exported": "DNA exportiert: {name}",
+  "dna_imported": "DNA importiert: {name}"
 }
