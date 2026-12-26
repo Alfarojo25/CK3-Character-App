@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=CK3 Character Manager
+Comment=Manage characters and coats of arms for Crusader Kings III
+Exec=CK3CharacterManager
+Icon=ck3manager
+Terminal=false
+Categories=Utility;
