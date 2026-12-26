@@ -32,6 +32,12 @@ else:
 def _user_data_dir() -> Path:
     if not is_frozen():
         return RESOURCE_DIR
+    # The installer writes the folder chosen by the user next to the program
+    chosen = Path(sys.executable).resolve().parent / "data_location.txt"
+    if chosen.exists():
+        saved = chosen.read_text(encoding="utf-8").strip()
+        if saved:
+            return Path(saved)
     if sys.platform == "win32":
         base = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming")
     elif sys.platform == "darwin":

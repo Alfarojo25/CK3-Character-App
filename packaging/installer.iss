@@ -1,6 +1,6 @@
 ; Inno Setup script for CK3 Character Manager.
 ; Build the program first (dist\CK3CharacterManager), then compile this file
-; with Inno Setup (ISCC.exe). The installer is written to installer_output\.
+; with Inno Setup 6 (ISCC.exe). The installer is written to installer_output\.
 
 #define AppName "CK3 Character Manager"
 #define AppExe "CK3CharacterManager.exe"
@@ -23,6 +23,7 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequiredOverridesAllowed=dialog
+UninstallDisplayIcon={app}\{#AppExe}
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -33,6 +34,12 @@ english.DesktopIcon=Create a desktop shortcut
 spanish.DesktopIcon=Crear acceso directo en el escritorio
 english.OpenApp=Launch {#AppName}
 spanish.OpenApp=Abrir {#AppName}
+english.DataTitle=Data folder
+spanish.DataTitle=Carpeta de datos
+english.DataDesc=Where the databases and settings will be saved
+spanish.DataDesc=Donde se guardaran las bases de datos y la configuracion
+english.DataSub=Choose a folder. You can change it later in Settings.
+spanish.DataSub=Elige una carpeta. Puedes cambiarla despues en Ajustes.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -46,3 +53,30 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:OpenApp}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+var
+  DataDirPage: TInputDirWizardPage;
+
+procedure InitializeWizard;
+begin
+  { Page asking where the data (databases, settings, logs) will be stored }
+  DataDirPage := CreateInputDirPage(wpSelectDir,
+    CustomMessage('DataTitle'), CustomMessage('DataDesc'), CustomMessage('DataSub'),
+    True, 'CK3CharacterManager');
+  DataDirPage.Add('');
+  DataDirPage.Values[0] := ExpandConstant('{userdocs}\CK3CharacterManager');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  DataDir: String;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    DataDir := DataDirPage.Values[0];
+    ForceDirectories(DataDir);
+    { The program reads this file to know where to keep its data }
+    SaveStringToFile(ExpandConstant('{app}\data_location.txt'), DataDir, False);
+  end;
+end;

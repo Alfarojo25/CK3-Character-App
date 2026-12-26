@@ -305,6 +305,50 @@ class ThemeManager:
                     "expand": [("selected", (0, 0, 0, 0))]
                 }
             },
+            "Treeview": {
+                "configure": {
+                    "background": theme.get_color("bg_primary"),
+                    "fieldbackground": theme.get_color("bg_primary"),
+                    "foreground": theme.get_color("fg_primary"),
+                    "bordercolor": theme.get_color("border"),
+                    "rowheight": 26
+                },
+                "map": {
+                    "background": [("selected", theme.get_color("selection"))],
+                    "foreground": [("selected", theme.get_color("fg_primary"))]
+                }
+            },
+            "Treeview.Heading": {
+                "configure": {
+                    "background": theme.get_color("bg_tertiary"),
+                    "foreground": theme.get_color("fg_primary"),
+                    "bordercolor": theme.get_color("border"),
+                    "relief": "flat",
+                    "padding": (8, 5)
+                },
+                "map": {
+                    "background": [("active", theme.get_color("button_hover"))]
+                }
+            },
+            "TLabelframe": {
+                "configure": {
+                    "background": theme.get_color("bg_secondary"),
+                    "bordercolor": theme.get_color("border"),
+                    "lightcolor": theme.get_color("border"),
+                    "darkcolor": theme.get_color("border")
+                }
+            },
+            "TLabelframe.Label": {
+                "configure": {
+                    "background": theme.get_color("bg_secondary"),
+                    "foreground": theme.get_color("accent_primary")
+                }
+            },
+            "TSeparator": {
+                "configure": {
+                    "background": theme.get_color("border")
+                }
+            },
             "Vertical.TScrollbar": {
                 "configure": {
                     "background": theme.get_color("scrollbar_bg"),

@@ -7,6 +7,7 @@ import os
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from typing import Optional, List, Callable
+from .style import ui_font, style_window
 
 
 class CreateDatabaseDialog(tk.Toplevel):
@@ -14,6 +15,7 @@ class CreateDatabaseDialog(tk.Toplevel):
     
     def __init__(self, parent, existing_names: List[str]):
         super().__init__(parent)
+        style_window(self)
         
         self.result = None
         self.existing_names = existing_names
@@ -105,6 +107,7 @@ class SelectDatabaseDialog(tk.Toplevel):
     
     def __init__(self, parent, databases: List[dict], current_db: str, db_type: str = "character"):
         super().__init__(parent)
+        style_window(self)
         
         self.result = None
         self.databases = databases
@@ -233,6 +236,7 @@ class MoveItemsDialog(tk.Toplevel):
     def __init__(self, parent, items: List[str], databases: List[dict], 
                  current_db: str, item_type: str = "character"):
         super().__init__(parent)
+        style_window(self)
         
         self.result = None
         self.items = items
@@ -395,6 +399,7 @@ class DatabaseInfoDialog(tk.Toplevel):
     
     def __init__(self, parent, db_manager, on_delete_callback: Callable = None, on_switch_callback: Callable = None):
         super().__init__(parent)
+        style_window(self)
         
         self.db_manager = db_manager
         self.on_delete_callback = on_delete_callback
@@ -421,7 +426,7 @@ class DatabaseInfoDialog(tk.Toplevel):
         
         # Title
         ttk.Label(main_frame, text="Database Management", 
-                 font=("TkDefaultFont", 12, "bold")).pack(anchor="w", pady=(0, 15))
+                 font=ui_font(12, "bold")).pack(anchor="w", pady=(0, 15))
         
         # Database list with info
         list_frame = ttk.Frame(main_frame)

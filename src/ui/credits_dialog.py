@@ -8,6 +8,7 @@ import tkinter.font as tkfont
 import webbrowser
 
 from version import __version__
+from .style import ui_font, style_window
 
 # Dark palette (same as the main window)
 BG = "#1f2227"        # dialog background
@@ -25,6 +26,7 @@ class CreditsDialog(tk.Toplevel):
 
     def __init__(self, parent):
         super().__init__(parent)
+        style_window(self)
         self.configure(bg=BG)
 
         self.title("Credits")

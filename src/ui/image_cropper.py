@@ -6,6 +6,7 @@ Modal dialog for cropping/repositioning images with zoom selection.
 import tkinter as tk
 from tkinter import ttk
 from PIL import Image, ImageTk
+from .style import ui_font, style_window
 
 
 class ImageCropper(tk.Toplevel):
@@ -20,9 +21,10 @@ class ImageCropper(tk.Toplevel):
             image_path: Path to the image to crop
         """
         super().__init__(parent)
+        style_window(self)
         self.title("Adjust Image Position")
         self.geometry("700x800")
-        self.configure(bg="#2e2e2e")
+        self.configure(bg="#1f2227")
         self.transient(parent)
         self.grab_set()
 
@@ -43,7 +45,7 @@ class ImageCropper(tk.Toplevel):
         # Canvas for image
         self.canvas = tk.Canvas(
             self, width=self.display_size, height=self.display_size,
-            bg="#1e1e1e", highlightthickness=2, highlightbackground="#666666"
+            bg="#16181c", highlightthickness=2, highlightbackground="#3a3f49"
         )
         self.canvas.pack(pady=10)
 
@@ -63,12 +65,12 @@ class ImageCropper(tk.Toplevel):
         ttk.Label(
             self, 
             text="Drag the image to reposition, scroll to zoom. Red box shows visible area.",
-            background="#2e2e2e", 
-            foreground="#dddddd"
+            background="#1f2227", 
+            foreground="#e6e9ef"
         ).pack()
 
         # Buttons
-        btn_frame = tk.Frame(self, bg="#2e2e2e")
+        btn_frame = tk.Frame(self, bg="#1f2227")
         btn_frame.pack(pady=10)
         ttk.Button(btn_frame, text="OK", command=self.ok, width=10).pack(side="left", padx=5)
         ttk.Button(btn_frame, text="Cancel", command=self.cancel, width=10).pack(side="left", padx=5)
