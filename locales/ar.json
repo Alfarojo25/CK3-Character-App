@@ -295,5 +295,7 @@
   "coa_name_invalid": "اسم الشعار فارغ أو مستخدم بالفعل.",
   "coa_created": "تم إنشاء الشعار '{name}'",
   "coa_deleted": "تم حذف الشعار '{name}'",
-  "items_moved": "تم نقل {moved} من {total} عنصر."
+  "items_moved": "تم نقل {moved} من {total} عنصر.",
+  "dna_tab_default": "افتراضي",
+  "dna_tab_persistent": "دائم (قابل للتوريث)"
 }

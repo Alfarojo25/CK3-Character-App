@@ -295,5 +295,7 @@
   "coa_name_invalid": "紋章名が空か、既に使用されています。",
   "coa_created": "紋章 '{name}' を作成しました",
   "coa_deleted": "紋章 '{name}' を削除しました",
-  "items_moved": "{total} 件中 {moved} 件を移動しました。"
+  "items_moved": "{total} 件中 {moved} 件を移動しました。",
+  "dna_tab_default": "デフォルト",
+  "dna_tab_persistent": "永続（遺伝）"
 }

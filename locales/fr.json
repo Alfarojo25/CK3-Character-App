@@ -295,5 +295,7 @@
   "coa_name_invalid": "Le nom de l'armoirie est vide ou déjà utilisé.",
   "coa_created": "Armoirie '{name}' créée",
   "coa_deleted": "Armoirie '{name}' supprimée",
-  "items_moved": "{moved} élément(s) sur {total} déplacé(s)."
+  "items_moved": "{moved} élément(s) sur {total} déplacé(s).",
+  "dna_tab_default": "Par défaut",
+  "dna_tab_persistent": "Persistant (héréditaire)"
 }

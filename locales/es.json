@@ -297,5 +297,7 @@
   "coa_name_invalid": "El nombre del escudo está vacío o ya se usa.",
   "coa_created": "Escudo '{name}' creado",
   "coa_deleted": "Escudo '{name}' eliminado",
-  "items_moved": "Movidos {moved} de {total} elemento(s)."
+  "items_moved": "Movidos {moved} de {total} elemento(s).",
+  "dna_tab_default": "Por defecto",
+  "dna_tab_persistent": "Persistente (heredable)"
 }

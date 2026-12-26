@@ -295,5 +295,7 @@
   "coa_name_invalid": "Der Wappenname ist leer oder bereits vergeben.",
   "coa_created": "Wappen '{name}' erstellt",
   "coa_deleted": "Wappen '{name}' gelöscht",
-  "items_moved": "{moved} von {total} Element(en) verschoben."
+  "items_moved": "{moved} von {total} Element(en) verschoben.",
+  "dna_tab_default": "Standard",
+  "dna_tab_persistent": "Persistent (vererbbar)"
 }

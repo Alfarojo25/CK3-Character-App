@@ -1,4 +1,4 @@
-﻿"""
+"""
 CK3 Character Manager - Unified Application
 Main entry point for the application.
 """
@@ -16,6 +16,9 @@ REQUIREMENTS = [
     'Pillow>=10.0.0',
 ]
 
+# pip name -> module name, when they differ
+IMPORT_NAMES = {'pillow': 'PIL'}
+
 
 def check_requirement(package_name, import_name=None):
     """
@@ -29,7 +32,8 @@ def check_requirement(package_name, import_name=None):
         True si está instalado, False en caso contrario
     """
     if import_name is None:
-        import_name = package_name.lower().replace('-', '_')
+        # Some pip names differ from their import name (Pillow is imported as PIL)
+        import_name = IMPORT_NAMES.get(package_name.lower(), package_name.lower().replace('-', '_'))
     
     spec = importlib.util.find_spec(import_name)
     return spec is not None
@@ -78,7 +82,10 @@ def install_requirements():
 def verify_and_install_dependencies():
     """
     Verifica e instala automáticamente las dependencias faltantes.
+    A packaged build already contains its dependencies, so nothing is installed.
     """
+    if getattr(sys, 'frozen', False):
+        return True
     all_installed, missing = check_all_requirements()
     
     if all_installed:

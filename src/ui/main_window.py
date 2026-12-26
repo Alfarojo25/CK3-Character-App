@@ -23,6 +23,7 @@ from utils.theme_manager import ThemeManager
 from utils.auto_backup import AutoBackupManager
 from ui.image_cropper import ImageCropper
 from ui.tag_autocomplete import TagAutocomplete
+from paths import DEFAULT_DB_DIR
 from ui.database_dialogs import (
     CreateDatabaseDialog, SelectDatabaseDialog, 
     MoveItemsDialog, DatabaseInfoDialog
@@ -34,7 +35,7 @@ setup_logging()
 logger = get_logger(__name__)
 
 # Default database folder: "databases" next to the application
-PROJECT_DB_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "databases")
+PROJECT_DB_DIR = str(DEFAULT_DB_DIR)
 
 
 class CK3CharacterApp(tk.Tk):
@@ -118,7 +119,7 @@ class CK3CharacterApp(tk.Tk):
         # The change is made without a dialog, so the window never closes at startup.
         db_dir = self.app_config.get("database_directory", PROJECT_DB_DIR)
         if not os.path.isdir(db_dir):
-            logger.warning(f"Configured database folder not found, using {PROJECT_DB_DIR}")
+            logger.info(f"Configured database folder not found, using {PROJECT_DB_DIR}")
             db_dir = PROJECT_DB_DIR
             self.app_config.set("database_directory", db_dir)
         
@@ -461,17 +462,21 @@ class CK3CharacterApp(tk.Tk):
         text_container = tk.Frame(dna_frame, bg="#1f2227")
         text_container.pack(fill="both", expand=True)
         
-        self.dna_text = tk.Text(
-            text_container, wrap="none", bg="#16181c", fg="#e6e9ef",
-            font="TkFixedFont", insertbackground="white",
-            undo=True, maxundo=-1
-        )
-        self.dna_text.pack(side="left", fill="both", expand=True)
+        # Two tabs: the DNA as pasted, and its persistent (heritable) version
+        self.dna_notebook = ttk.Notebook(text_container)
+        self.dna_notebook.pack(fill="both", expand=True)
         
-        dna_scroll_y = ttk.Scrollbar(text_container, orient="vertical", command=self.dna_text.yview)
-        dna_scroll_y.pack(side="right", fill="y")
-        self.dna_text.config(yscrollcommand=dna_scroll_y.set)
-        self.dna_text.bind("<KeyRelease>", lambda e: self.on_data_change())
+        self.dna_default_frame = tk.Frame(self.dna_notebook, bg="#1f2227")
+        self.dna_persist_frame = tk.Frame(self.dna_notebook, bg="#1f2227")
+        self.dna_notebook.add(self.dna_default_frame, text=self.i18n.t("dna_tab_default"))
+        self.dna_notebook.add(self.dna_persist_frame, text=self.i18n.t("dna_tab_persistent"))
+        
+        self.dna_text = self._make_dna_text(self.dna_default_frame)
+        self.dna_text.bind("<KeyRelease>", lambda e: self._on_default_dna_changed())
+        self.dna_text.bind("<<Paste>>", lambda e: self.after_idle(self._on_default_dna_changed))
+        
+        self.dna_persist_text = self._make_dna_text(self.dna_persist_frame)
+        self.dna_persist_text.bind("<KeyRelease>", lambda e: self.on_data_change())
         
         # DNA action buttons
         btn_frame = tk.Frame(dna_frame, bg="#1f2227")
@@ -482,7 +487,7 @@ class CK3CharacterApp(tk.Tk):
         btn_row1.pack(fill="x", pady=(0, 8))
         ttk.Button(btn_row1, text=f"{self.i18n.t('duplicate_dna')}", command=self.duplicate_dna_action).pack(side="left", fill="x", expand=True, padx=(0, 6))
         ttk.Button(btn_row1, text=f"✓ {self.i18n.t('validate_dna')}", command=self.validate_dna_action).pack(side="left", fill="x", expand=True, padx=6)
-        ttk.Button(btn_row1, text=f"{self.i18n.t('clear')}", command=lambda: self.dna_text.delete("1.0", tk.END)).pack(side="left", fill="x", expand=True, padx=(6, 0))
+        ttk.Button(btn_row1, text=f"{self.i18n.t('clear')}", command=lambda: self._active_dna_text().delete("1.0", tk.END)).pack(side="left", fill="x", expand=True, padx=(6, 0))
         
         # Second row - Save and Copy
         btn_row2 = tk.Frame(btn_frame, bg="#1f2227")
@@ -887,9 +892,13 @@ class CK3CharacterApp(tk.Tk):
         else:
             self.clear_portrait()
         
-        # Load DNA
-        self.dna_text.delete("1.0", tk.END)
-        self.dna_text.insert("1.0", char.get("dna", ""))
+        # Load DNA (both tabs)
+        self._set_text(self.dna_text, char.get("dna", ""))
+        if "dna_persistent" in char:
+            self._set_text(self.dna_persist_text, char.get("dna_persistent", ""))
+        else:
+            self._sync_persistent_dna()
+        self.dna_notebook.tab(self.dna_persist_frame, state="normal")
         
         # Load tags
         self.tags_text.delete("1.0", tk.END)
@@ -902,7 +911,8 @@ class CK3CharacterApp(tk.Tk):
         """Clear all character data from UI."""
         self.name_var.set("")
         self.clear_portrait()
-        self.dna_text.delete("1.0", tk.END)
+        self._set_text(self.dna_text, "")
+        self._set_text(self.dna_persist_text, "")
         self.tags_text.delete("1.0", tk.END)
         self.dirty = False
     
@@ -911,9 +921,11 @@ class CK3CharacterApp(tk.Tk):
         # Load ID as name
         self.name_var.set(coa.get("id", ""))
         
-        # Load CoA code into DNA field
-        self.dna_text.delete("1.0", tk.END)
-        self.dna_text.insert("1.0", coa.get("code", ""))
+        # Load CoA code into DNA field (CoAs have no persistent tab)
+        self._set_text(self.dna_text, coa.get("code", ""))
+        self._set_text(self.dna_persist_text, "")
+        self.dna_notebook.select(self.dna_default_frame)
+        self.dna_notebook.tab(self.dna_persist_frame, state="hidden")
         
         # Load tags
         self.tags_text.delete("1.0", tk.END)
@@ -1045,10 +1057,11 @@ class CK3CharacterApp(tk.Tk):
             return
         
         dna = self.current_character.get("dna", "")
+        dna_persistent = self.current_character.get("dna_persistent", "")
         tags = self.current_character.get("tags", []).copy()
         image_path = self.current_character.get("image")
         
-        char_id = self.gallery_manager.add_character(self.current_gallery_name, new_name, dna, tags, image_path)
+        char_id = self.gallery_manager.add_character(self.current_gallery_name, new_name, dna, tags, image_path, dna_persistent)
         
         if char_id:
             self.update_tag_autocomplete()
@@ -1068,6 +1081,7 @@ class CK3CharacterApp(tk.Tk):
         
         name = self.name_var.get().strip()
         dna = self.dna_text.get("1.0", tk.END).strip()
+        dna_persistent = self.dna_persist_text.get("1.0", tk.END).strip()
         tags_str = self.tags_text.get("1.0", tk.END).strip()
         tags = [t.strip() for t in tags_str.split(",") if t.strip()]
         
@@ -1078,9 +1092,10 @@ class CK3CharacterApp(tk.Tk):
         
         char_id = self.current_character.get("id")
         logger.info(f"Saving character: {name} (ID: {char_id}) in gallery: {self.current_gallery_name}")
-        if self.gallery_manager.update_character(self.current_gallery_name, char_id, name, dna, tags):
+        if self.gallery_manager.update_character(self.current_gallery_name, char_id, name, dna, tags, dna_persistent):
             self.current_character["name"] = name
             self.current_character["dna"] = dna
+            self.current_character["dna_persistent"] = dna_persistent
             self.current_character["tags"] = tags
             self.update_tag_autocomplete()
             self.filter_characters()
@@ -1206,7 +1221,7 @@ class CK3CharacterApp(tk.Tk):
     # DNA Operations
     
     def duplicate_dna_action(self):
-        """Make persistent heritable DNA: copy the values so both sides of the genes match."""
+        """Regenerate the persistent (heritable) DNA from the default DNA and show it."""
         dna = self.dna_text.get("1.0", tk.END).strip()
         
         if not dna:
@@ -1218,14 +1233,53 @@ class CK3CharacterApp(tk.Tk):
         if result.startswith("Error:"):
             messagebox.showerror(self.i18n.t("error"), result)
         else:
-            self.dna_text.delete("1.0", tk.END)
-            self.dna_text.insert("1.0", result)
+            self._set_text(self.dna_persist_text, result)
+            self.dna_notebook.select(self.dna_persist_frame)
             self.dirty = True
             self.set_status(self.i18n.t("dna_duplicated_successfully"))
     
+    # DNA tab helpers
+    
+    def _make_dna_text(self, parent) -> tk.Text:
+        """Create a DNA text box with its scrollbar inside a tab."""
+        text = tk.Text(
+            parent, wrap="none", bg="#16181c", fg="#e6e9ef",
+            font="TkFixedFont", insertbackground="white",
+            undo=True, maxundo=-1
+        )
+        text.pack(side="left", fill="both", expand=True)
+        scroll = ttk.Scrollbar(parent, orient="vertical", command=text.yview)
+        scroll.pack(side="right", fill="y")
+        text.config(yscrollcommand=scroll.set)
+        return text
+    
+    @staticmethod
+    def _set_text(widget: tk.Text, value: str):
+        widget.delete("1.0", tk.END)
+        widget.insert("1.0", value or "")
+    
+    def _active_dna_text(self) -> tk.Text:
+        """The text box of the tab that is currently open."""
+        if self.dna_notebook.select() == str(self.dna_persist_frame):
+            return self.dna_persist_text
+        return self.dna_text
+    
+    def _sync_persistent_dna(self):
+        """Fill the persistent tab with the heritable version of the default DNA."""
+        source = self.dna_text.get("1.0", tk.END).strip()
+        result = duplicate_dna(source) if source else ""
+        if result.startswith("Error:"):
+            result = ""
+        self._set_text(self.dna_persist_text, result)
+    
+    def _on_default_dna_changed(self):
+        """Called when the default DNA is edited or pasted: update the persistent tab too."""
+        self._sync_persistent_dna()
+        self.on_data_change()
+    
     def validate_dna_action(self):
         """Validate DNA format."""
-        dna = self.dna_text.get("1.0", tk.END).strip()
+        dna = self._active_dna_text().get("1.0", tk.END).strip()
         
         if not dna:
             messagebox.showinfo(self.i18n.t("info"), self.i18n.t("no_dna_to_validate"))
@@ -1241,8 +1295,8 @@ class CK3CharacterApp(tk.Tk):
             self.set_status(self.i18n.t("dna_validation_failed"), "#FF0000")
     
     def copy_dna(self):
-        """Copy DNA to clipboard."""
-        dna = self.dna_text.get("1.0", tk.END).strip()
+        """Copy the DNA of the open tab to clipboard."""
+        dna = self._active_dna_text().get("1.0", tk.END).strip()
         
         if not dna:
             messagebox.showinfo(self.i18n.t("info"), self.i18n.t("no_dna_to_copy"))

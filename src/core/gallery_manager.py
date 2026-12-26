@@ -14,6 +14,8 @@ from typing import List, Dict, Optional, Any
 
 from utils.file_utils import atomic_write_json
 
+from paths import DEFAULT_DB_DIR
+
 logger = logging.getLogger(__name__)
 
 
@@ -34,7 +36,7 @@ class GalleryManager:
         # If empty after sanitization, use 'character'
         return sanitized if sanitized else 'character'
 
-    def __init__(self, data_dir: str = "character_data", base_dir: str = "databases", db_name: str = "Default"):
+    def __init__(self, data_dir: str = "character_data", base_dir: str = None, db_name: str = "Default"):
         """
         Initialize the gallery manager.
 
@@ -43,7 +45,7 @@ class GalleryManager:
             base_dir: Base directory for all databases
             db_name: Database name
         """
-        self.base_dir = base_dir
+        self.base_dir = base_dir or str(DEFAULT_DB_DIR)
         self.db_name = db_name
         self.db_folder = os.path.join(base_dir, f"Database_{db_name}")
         self.data_dir = os.path.join(self.db_folder, data_dir)
@@ -210,7 +212,8 @@ class GalleryManager:
         return True
 
     def add_character(self, gallery_name: str, name: str, dna: str = "",
-                     tags: List[str] = None, image_path: Optional[str] = None) -> Optional[str]:
+                     tags: List[str] = None, image_path: Optional[str] = None,
+                     dna_persistent: str = "") -> Optional[str]:
         """
         Add a new character to a gallery.
 
@@ -236,6 +239,7 @@ class GalleryManager:
                 'id': char_id,
                 'name': name,
                 'dna': dna,
+                'dna_persistent': dna_persistent,
                 'tags': tags or [],
                 'image': None,
                 'created': time.time(),
@@ -256,7 +260,8 @@ class GalleryManager:
 
     def update_character(self, gallery_name: str, char_id: str,
                         name: Optional[str] = None, dna: Optional[str] = None,
-                        tags: Optional[List[str]] = None) -> bool:
+                        tags: Optional[List[str]] = None,
+                        dna_persistent: Optional[str] = None) -> bool:
         """Update a character's information."""
         gallery = self.get_gallery(gallery_name)
         if not gallery:
@@ -279,6 +284,8 @@ class GalleryManager:
                     char["name"] = name
                 if dna is not None:
                     char["dna"] = dna
+                if dna_persistent is not None:
+                    char["dna_persistent"] = dna_persistent
                 if tags is not None:
                     char["tags"] = tags
                 char["modified"] = time.time()
