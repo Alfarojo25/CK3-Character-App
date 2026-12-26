@@ -6,6 +6,7 @@ Modal dialog for cropping/repositioning images with zoom selection.
 import tkinter as tk
 from tkinter import ttk
 from PIL import Image, ImageTk
+from . import style as S
 from .style import ui_font, style_window
 from utils.i18n import t
 
@@ -25,7 +26,7 @@ class ImageCropper(tk.Toplevel):
         style_window(self)
         self.title(t("dlg_adjust_title"))
         self.geometry("700x800")
-        self.configure(bg="#1f2227")
+        self.configure(bg=S.PANEL)
         self.transient(parent)
         self.grab_set()
 
@@ -46,7 +47,7 @@ class ImageCropper(tk.Toplevel):
         # Canvas for image
         self.canvas = tk.Canvas(
             self, width=self.display_size, height=self.display_size,
-            bg="#16181c", highlightthickness=2, highlightbackground="#3a3f49"
+            bg=S.DEEP, highlightthickness=2, highlightbackground=S.BORDER
         )
         self.canvas.pack(pady=10)
 
@@ -66,14 +67,15 @@ class ImageCropper(tk.Toplevel):
         ttk.Label(
             self, 
             text=t("dlg_crop_hint"),
-            background="#1f2227", 
-            foreground="#e6e9ef"
+            background=S.PANEL, 
+            foreground=S.TEXT
         ).pack()
 
         # Buttons
-        btn_frame = tk.Frame(self, bg="#1f2227")
+        btn_frame = tk.Frame(self, bg=S.PANEL)
         btn_frame.pack(pady=10)
         ttk.Button(btn_frame, text="OK", command=self.ok, width=10).pack(side="left", padx=5)
+        ttk.Button(btn_frame, text=t("dlg_use_full"), command=self.use_full, width=18).pack(side="left", padx=5)
         ttk.Button(btn_frame, text=t("cancel"), command=self.cancel, width=10).pack(side="left", padx=5)
 
         # Bind events
@@ -162,6 +164,11 @@ class ImageCropper(tk.Toplevel):
         bottom = orig_cy + orig_crop_size / 2
 
         self.result = (round(left), round(top), round(right), round(bottom))
+        self.destroy()
+
+    def use_full(self):
+        """Keep the whole picture, without cropping: it will be stored at its own proportions."""
+        self.result = "full"
         self.destroy()
 
     def cancel(self):

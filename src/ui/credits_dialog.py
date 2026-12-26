@@ -1,4 +1,4 @@
-﻿"""
+"""
 Credits Dialog
 Shows credits and links to original projects and authors.
 """
@@ -8,17 +8,9 @@ import tkinter.font as tkfont
 import webbrowser
 
 from version import __version__
+from . import style as S
 from .style import ui_font, style_window
 
-# Dark palette (same as the main window)
-BG = "#1f2227"        # dialog background
-CARD = "#2a2e36"      # section cards
-BORDER = "#3a3f49"
-TEXT = "#e6e9ef"
-MUTED = "#8b94a3"
-ACCENT = "#4f8cff"
-LINK = "#7fb0ff"
-LINK_HOVER = "#b5d1ff"
 
 
 class CreditsDialog(tk.Toplevel):
@@ -27,7 +19,7 @@ class CreditsDialog(tk.Toplevel):
     def __init__(self, parent):
         super().__init__(parent)
         style_window(self)
-        self.configure(bg=BG)
+        self.configure(bg=S.PANEL)
 
         self.title("Credits")
         self.resizable(False, False)
@@ -50,30 +42,30 @@ class CreditsDialog(tk.Toplevel):
 
     def _card(self, title: str) -> tk.Frame:
         """A rounded-looking section: accent title on a card background."""
-        outer = tk.Frame(self.body, bg=BG)
+        outer = tk.Frame(self.body, bg=S.PANEL)
         outer.pack(fill="x", pady=(0, 12))
-        card = tk.Frame(outer, bg=CARD, highlightthickness=1, highlightbackground=BORDER)
+        card = tk.Frame(outer, bg=S.CARD, highlightthickness=1, highlightbackground=S.BORDER)
         card.pack(fill="x")
-        tk.Label(card, text=title, bg=CARD, fg=ACCENT,
+        tk.Label(card, text=title, bg=S.CARD, fg=S.ACCENT,
                  font=(self.family, 10, "bold"), anchor="w").pack(fill="x", padx=16, pady=(12, 4))
-        inner = tk.Frame(card, bg=CARD)
+        inner = tk.Frame(card, bg=S.CARD)
         inner.pack(fill="x", padx=16, pady=(0, 14))
         return inner
 
     def _text(self, parent, text: str, muted: bool = False, italic: bool = False, size: int = 10):
         style = "italic" if italic else "normal"
-        tk.Label(parent, text=text, bg=parent.cget("bg"), fg=MUTED if muted else TEXT,
+        tk.Label(parent, text=text, bg=parent.cget("bg"), fg=S.MUTED if muted else S.TEXT,
                  font=(self.family, size, style), anchor="w", justify="left",
                  wraplength=500).pack(fill="x", pady=1)
 
     def create_link(self, parent, text, url):
         """Create a clickable link label."""
-        link = tk.Label(parent, text=text, bg=parent.cget("bg"), fg=LINK,
+        link = tk.Label(parent, text=text, bg=parent.cget("bg"), fg=S.LINK,
                         cursor="hand2", font=(self.family, 10, "underline"), anchor="w")
         link.pack(fill="x", pady=2)
         link.bind("<Button-1>", lambda e: webbrowser.open(url))
-        link.bind("<Enter>", lambda e: link.config(fg=LINK_HOVER))
-        link.bind("<Leave>", lambda e: link.config(fg=LINK))
+        link.bind("<Enter>", lambda e: link.config(fg=S.LINK_HOVER))
+        link.bind("<Leave>", lambda e: link.config(fg=S.LINK))
 
     # UI
 
@@ -82,18 +74,18 @@ class CreditsDialog(tk.Toplevel):
         # Real font family of the app (Tk font tuples need a family name, not a named font)
         self.family = tkfont.nametofont("TkDefaultFont").actual("family")
 
-        self.body = tk.Frame(self, bg=BG, padx=24, pady=20)
+        self.body = tk.Frame(self, bg=S.PANEL, padx=24, pady=20)
         self.body.pack(fill="both", expand=True)
 
         # Header
-        header = tk.Frame(self.body, bg=BG)
+        header = tk.Frame(self.body, bg=S.PANEL)
         header.pack(fill="x", pady=(0, 18))
-        tk.Frame(header, bg=ACCENT, width=4).pack(side="left", fill="y", padx=(0, 12))
-        titles = tk.Frame(header, bg=BG)
+        tk.Frame(header, bg=S.ACCENT, width=4).pack(side="left", fill="y", padx=(0, 12))
+        titles = tk.Frame(header, bg=S.PANEL)
         titles.pack(side="left", fill="x")
-        tk.Label(titles, text="CK3 Character & CoA Manager", bg=BG, fg=TEXT,
+        tk.Label(titles, text="CK3 Character & CoA Manager", bg=S.PANEL, fg=S.TEXT,
                  font=(self.family, 16, "bold"), anchor="w").pack(fill="x")
-        tk.Label(titles, text=f"Version {__version__}", bg=BG, fg=MUTED,
+        tk.Label(titles, text=f"Version {__version__}", bg=S.PANEL, fg=S.MUTED,
                  font=(self.family, 10), anchor="w").pack(fill="x")
 
         # Developed by
@@ -135,12 +127,12 @@ class CreditsDialog(tk.Toplevel):
 
         # Thanks + close
         tk.Label(self.body, text="Special thanks to the original creators\nand the CK3 modding community!",
-                 bg=BG, fg=MUTED, font=(self.family, 9, "italic"), justify="center").pack(pady=(4, 16))
+                 bg=S.PANEL, fg=S.MUTED, font=(self.family, 9, "italic"), justify="center").pack(pady=(4, 16))
 
-        footer = tk.Frame(self.body, bg=BG)
+        footer = tk.Frame(self.body, bg=S.PANEL)
         footer.pack(fill="x")
-        close = tk.Button(footer, text="Close", command=self.destroy, bg=ACCENT, fg="#ffffff",
-                          activebackground="#3a74e0", activeforeground="#ffffff",
+        close = tk.Button(footer, text="Close", command=self.destroy, bg=S.ACCENT, fg=S.ON_ACCENT,
+                          activebackground=S.ACCENT_HOVER, activeforeground=S.ON_ACCENT,
                           relief="flat", bd=0, padx=28, pady=7, cursor="hand2",
                           font=(self.family, 10, "bold"))
         close.pack(side="right")

@@ -389,5 +389,14 @@
   "dna_import_error": "No se pudo leer ni guardar el archivo de ADN:\n{error}",
   "dna_nothing_to_export": "No hay ADN para exportar.",
   "dna_exported": "ADN exportado: {name}",
-  "dna_imported": "ADN importado: {name}"
+  "dna_imported": "ADN importado: {name}",
+  "dlg_use_full": "Usar imagen completa",
+  "menu_help_bugs": "Reportar un error (GitHub)",
+  "menu_help_reddit": "Reportar un error (Reddit)",
+  "menu_help_dna_search": "Buscar ADN (r/CKTinder)",
+  "db_copy_question": "¿Copiar tus datos a la nueva carpeta?",
+  "db_copy_options": "Sí: copiar tus datos (recomendado)\nNo: usar la carpeta nueva vacía\nCancelar: volver",
+  "db_copy_failed": "Error al copiar",
+  "db_copy_mismatch": "La copia no coincide con el original (personajes o CoA distintos). No se ha cambiado nada.",
+  "db_copy_target_exists": "La carpeta nueva ya tiene una base de datos. Elige una carpeta vacía."
 }
