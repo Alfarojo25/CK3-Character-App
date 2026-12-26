@@ -8,6 +8,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from PIL import Image, ImageTk
 import os
+from . import style as S
 from .style import ui_font, style_window
 from utils.i18n import t
 
@@ -34,7 +35,7 @@ class CompareCharactersDialog(tk.Toplevel):
         
         self.title(self.i18n.t("compare_title"))
         self.geometry("1000x800")
-        self.configure(bg="#1f2227")
+        self.configure(bg=S.PANEL)
         
         # Make dialog modal
         self.transient(parent)
@@ -51,7 +52,7 @@ class CompareCharactersDialog(tk.Toplevel):
     def setup_ui(self):
         """Setup the dialog UI."""
         # Main container
-        main_frame = tk.Frame(self, bg="#1f2227", padx=20, pady=20)
+        main_frame = tk.Frame(self, bg=S.PANEL, padx=20, pady=20)
         main_frame.pack(fill="both", expand=True)
         
         # Title
@@ -59,13 +60,13 @@ class CompareCharactersDialog(tk.Toplevel):
             main_frame,
             text=self.i18n.t("compare_title"),
             font=ui_font(16, "bold"),
-            bg="#1f2227",
-            fg="#e6e9ef"
+            bg=S.PANEL,
+            fg=S.TEXT
         )
         title_label.pack(pady=(0, 15))
         
         # Selection frame
-        selection_frame = tk.Frame(main_frame, bg="#1f2227")
+        selection_frame = tk.Frame(main_frame, bg=S.PANEL)
         selection_frame.pack(fill="x", pady=(0, 15))
         
         # Instructions
@@ -73,24 +74,24 @@ class CompareCharactersDialog(tk.Toplevel):
             selection_frame,
             text=self.i18n.t("compare_select_characters"),
             font=ui_font(11),
-            bg="#1f2227",
-            fg="#e6e9ef"
+            bg=S.PANEL,
+            fg=S.TEXT
         ).pack(pady=(0, 10))
         
         # Character selectors
-        selector_row = tk.Frame(selection_frame, bg="#1f2227")
+        selector_row = tk.Frame(selection_frame, bg=S.PANEL)
         selector_row.pack(fill="x")
         
         # Character 1 selector
-        char1_frame = tk.Frame(selector_row, bg="#1f2227")
+        char1_frame = tk.Frame(selector_row, bg=S.PANEL)
         char1_frame.pack(side="left", fill="x", expand=True, padx=(0, 10))
         
         tk.Label(
             char1_frame,
             text=self.i18n.t("compare_character_1"),
             font=ui_font(10),
-            bg="#1f2227",
-            fg="#b8bfcc"
+            bg=S.PANEL,
+            fg=S.TEXT_2
         ).pack(anchor="w")
         
         self.char1_var = tk.StringVar()
@@ -103,15 +104,15 @@ class CompareCharactersDialog(tk.Toplevel):
         self.char1_combo.pack(fill="x")
         
         # Character 2 selector
-        char2_frame = tk.Frame(selector_row, bg="#1f2227")
+        char2_frame = tk.Frame(selector_row, bg=S.PANEL)
         char2_frame.pack(side="left", fill="x", expand=True, padx=(10, 0))
         
         tk.Label(
             char2_frame,
             text=self.i18n.t("compare_character_2"),
             font=ui_font(10),
-            bg="#1f2227",
-            fg="#b8bfcc"
+            bg=S.PANEL,
+            fg=S.TEXT_2
         ).pack(anchor="w")
         
         self.char2_var = tk.StringVar()
@@ -135,11 +136,11 @@ class CompareCharactersDialog(tk.Toplevel):
         ).pack(pady=(10, 0))
         
         # Comparison frame (will be populated after comparison)
-        self.comparison_frame = tk.Frame(main_frame, bg="#1f2227")
+        self.comparison_frame = tk.Frame(main_frame, bg=S.PANEL)
         self.comparison_frame.pack(fill="both", expand=True, pady=(15, 0))
         
         # Close button
-        btn_frame = tk.Frame(main_frame, bg="#1f2227")
+        btn_frame = tk.Frame(main_frame, bg=S.PANEL)
         btn_frame.pack(pady=(15, 0))
         
         ttk.Button(
@@ -197,10 +198,10 @@ class CompareCharactersDialog(tk.Toplevel):
     def create_comparison_view(self):
         """Create the comparison view."""
         # Create two columns
-        col1 = tk.Frame(self.comparison_frame, bg="#16181c", relief="ridge", borderwidth=2)
+        col1 = tk.Frame(self.comparison_frame, bg=S.DEEP, relief="ridge", borderwidth=2)
         col1.pack(side="left", fill="both", expand=True, padx=(0, 5))
         
-        col2 = tk.Frame(self.comparison_frame, bg="#16181c", relief="ridge", borderwidth=2)
+        col2 = tk.Frame(self.comparison_frame, bg=S.DEEP, relief="ridge", borderwidth=2)
         col2.pack(side="right", fill="both", expand=True, padx=(5, 0))
         
         # Populate columns
@@ -221,14 +222,14 @@ class CompareCharactersDialog(tk.Toplevel):
             parent,
             text=name,
             font=ui_font(14, "bold"),
-            bg="#16181c",
-            fg="#7fb0ff",
+            bg=S.DEEP,
+            fg=S.LINK,
             pady=10
         )
         name_label.pack()
         
         # Portrait
-        portrait_frame = tk.Frame(parent, bg="#16181c")
+        portrait_frame = tk.Frame(parent, bg=S.DEEP)
         portrait_frame.pack(pady=10)
         
         image_path = character.get("image")
@@ -248,7 +249,7 @@ class CompareCharactersDialog(tk.Toplevel):
                     portrait_frame,
                     width=200,
                     height=200,
-                    bg="#16181c",
+                    bg=S.DEEP,
                     highlightthickness=0
                 )
                 canvas.pack()
@@ -258,20 +259,20 @@ class CompareCharactersDialog(tk.Toplevel):
                     portrait_frame,
                     text=t("dlg_no_portrait"),
                     font=ui_font(10),
-                    bg="#16181c",
-                    fg="#3a3f49"
+                    bg=S.DEEP,
+                    fg=S.BORDER
                 ).pack()
         else:
             tk.Label(
                 portrait_frame,
                 text=t("dlg_no_portrait"),
                 font=ui_font(10),
-                bg="#16181c",
-                fg="#3a3f49"
+                bg=S.DEEP,
+                fg=S.BORDER
             ).pack()
         
         # Info container
-        info_frame = tk.Frame(parent, bg="#16181c")
+        info_frame = tk.Frame(parent, bg=S.DEEP)
         info_frame.pack(fill="both", expand=True, padx=15, pady=10)
         
         # Tags
@@ -290,15 +291,15 @@ class CompareCharactersDialog(tk.Toplevel):
             self.add_info_row(info_frame, self.i18n.t("compare_dna_length"), str(len(dna)))
             
             # DNA preview
-            dna_frame = tk.Frame(info_frame, bg="#16181c")
+            dna_frame = tk.Frame(info_frame, bg=S.DEEP)
             dna_frame.pack(fill="both", expand=True, pady=(5, 0))
             
             tk.Label(
                 dna_frame,
                 text=self.i18n.t("compare_dna") + ":",
                 font=ui_font(9, "bold"),
-                bg="#16181c",
-                fg="#b8bfcc",
+                bg=S.DEEP,
+                fg=S.TEXT_2,
                 anchor="w"
             ).pack(fill="x")
             
@@ -307,8 +308,8 @@ class CompareCharactersDialog(tk.Toplevel):
                 height=6,
                 width=40,
                 wrap="word",
-                bg="#16181c",
-                fg="#e6e9ef",
+                bg=S.DEEP,
+                fg=S.TEXT,
                 font=("Consolas", 8),
                 relief="sunken",
                 borderwidth=1
@@ -326,15 +327,15 @@ class CompareCharactersDialog(tk.Toplevel):
             label: Label text
             value: Value text
         """
-        row = tk.Frame(parent, bg="#16181c")
+        row = tk.Frame(parent, bg=S.DEEP)
         row.pack(fill="x", pady=3)
         
         tk.Label(
             row,
             text=f"{label}:",
             font=ui_font(9, "bold"),
-            bg="#16181c",
-            fg="#b8bfcc",
+            bg=S.DEEP,
+            fg=S.TEXT_2,
             anchor="w",
             width=15
         ).pack(side="left")
@@ -343,8 +344,8 @@ class CompareCharactersDialog(tk.Toplevel):
             row,
             text=value,
             font=ui_font(9),
-            bg="#16181c",
-            fg="#e6e9ef",
+            bg=S.DEEP,
+            fg=S.TEXT,
             anchor="w",
             wraplength=250
         ).pack(side="left", fill="x", expand=True)

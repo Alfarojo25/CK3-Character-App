@@ -388,5 +388,15 @@
   "dna_import_error": "تعذر قراءة ملف الحمض النووي أو حفظه:\n{error}",
   "dna_nothing_to_export": "لا يوجد حمض نووي للتصدير.",
   "dna_exported": "تم تصدير الحمض النووي: {name}",
-  "dna_imported": "تم استيراد الحمض النووي: {name}"
+  "dna_imported": "تم استيراد الحمض النووي: {name}",
+  "dlg_use_full": "استخدام الصورة كاملة",
+  "menu_help_bugs": "الإبلاغ عن خطأ (GitHub)",
+  "menu_help_reddit": "الإبلاغ عن خطأ (Reddit)",
+  "menu_help_dna_search": "البحث عن DNA (r/CKTinder)",
+  "db_copy_question": "هل تريد نسخ بياناتك إلى المجلد الجديد؟",
+  "db_copy_options": "نعم: نسخ البيانات (موصى به)\nلا: استخدام المجلد الجديد الفارغ\nإلغاء: رجوع",
+  "db_copy_failed": "فشل النسخ",
+  "db_copy_mismatch": "النسخة لا تطابق الأصل. لم يتغير شيء.",
+  "db_copy_target_exists": "المجلد الجديد يحتوي بالفعل على قاعدة بيانات. اختر مجلدا فارغا.",
+  "refresh": "تحديث"
 }

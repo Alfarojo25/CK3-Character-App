@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Theme Manager for CK3 Character Manager
 Handles dark/light theme switching and persistence
@@ -90,20 +90,20 @@ class LightTheme(Theme):
         super().__init__()
         self.colors = {
             # Main backgrounds
-            "bg_primary": "#ffffff",
-            "bg_secondary": "#f5f5f5",
-            "bg_tertiary": "#e0e0e0",
+            "bg_primary": "#f3f5f8",
+            "bg_secondary": "#dfe3ea",
+            "bg_tertiary": "#c9ced8",
             
             # Text colors
-            "fg_primary": "#000000",
-            "fg_secondary": "#333333",
-            "fg_tertiary": "#666666",
+            "fg_primary": "#1b1e24",
+            "fg_secondary": "#3d4452",
+            "fg_tertiary": "#5c6575",
             "fg_disabled": "#999999",
             
             # Accent colors
-            "accent_primary": "#0078d4",
-            "accent_secondary": "#106ebe",
-            "accent_hover": "#005a9e",
+            "accent_primary": "#2f6fe0",
+            "accent_secondary": "#1a5fc8",
+            "accent_hover": "#1f5bc4",
             
             # Status colors
             "success": "#107c10",
@@ -112,38 +112,38 @@ class LightTheme(Theme):
             "info": "#0078d4",
             
             # UI elements
-            "border": "#cccccc",
-            "selection": "#cce8ff",
+            "border": "#a9b0bd",
+            "selection": "#c4d8f7",
             "highlight": "#b3d9ff",
-            "canvas_bg": "#fafafa",
+            "canvas_bg": "#f3f5f8",
             
             # Button colors
-            "button_bg": "#f0f0f0",
-            "button_fg": "#000000",
-            "button_hover": "#e0e0e0",
-            "button_active": "#cce8ff",
+            "button_bg": "#c9ced8",
+            "button_fg": "#1b1e24",
+            "button_hover": "#b7beca",
+            "button_active": "#c4d8f7",
             
             # Entry/Input colors
-            "entry_bg": "#ffffff",
-            "entry_fg": "#000000",
-            "entry_border": "#cccccc",
+            "entry_bg": "#f3f5f8",
+            "entry_fg": "#1b1e24",
+            "entry_border": "#a9b0bd",
             "entry_focus": "#0078d4",
             
             # Listbox colors
-            "listbox_bg": "#ffffff",
-            "listbox_fg": "#000000",
-            "listbox_select_bg": "#cce8ff",
+            "listbox_bg": "#f3f5f8",
+            "listbox_fg": "#1b1e24",
+            "listbox_select_bg": "#c4d8f7",
             "listbox_select_fg": "#000000",
             
             # Menu colors
-            "menu_bg": "#f0f0f0",
-            "menu_fg": "#000000",
-            "menu_select_bg": "#cce8ff",
+            "menu_bg": "#dfe3ea",
+            "menu_fg": "#1b1e24",
+            "menu_select_bg": "#c4d8f7",
             "menu_select_fg": "#000000",
             
             # Scrollbar colors
-            "scrollbar_bg": "#f0f0f0",
-            "scrollbar_fg": "#cccccc",
+            "scrollbar_bg": "#dfe3ea",
+            "scrollbar_fg": "#a9b0bd",
             "scrollbar_active": "#999999",
         }
 

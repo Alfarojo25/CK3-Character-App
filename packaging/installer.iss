@@ -4,7 +4,7 @@
 
 #define AppName "CK3 Character Manager"
 #define AppExe "CK3CharacterManager.exe"
-#define AppVersion "2.4.0"
+#define AppVersion "2.5.0"
 #define AppPublisher "Alfarojo25"
 
 [Setup]
