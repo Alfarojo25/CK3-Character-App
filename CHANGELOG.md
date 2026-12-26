@@ -2,7 +2,7 @@
 
 All notable changes to CK3 Character & CoA Manager will be documented in this file.
 
-## [Unreleased]
+## [2.6.0] - 2026-12-26
 
 ### Added
 
@@ -11,6 +11,11 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 - Hover preview: move the mouse over a character to see its portrait
 - Animated GIF portraits are kept as they are (no crop, animation plays)
 - WebM portraits are accepted and kept as they are. The preview needs ffmpeg installed; without it a text notice is shown
+
+### Fixed
+
+- Base64 text wraps inside its box
+- Hover preview only appears over a character name and closes when the mouse leaves the list
 
 ## [2.5.0] - 2026-12-26
 
