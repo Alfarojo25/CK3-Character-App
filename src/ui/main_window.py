@@ -71,6 +71,7 @@ class CK3CharacterApp(tk.Tk):
         # Set window title using translation
         self.title(self.i18n.t("app_title"))
         self.geometry("1600x900")
+        self.after(200, self._dark_title_bar)
         self.minsize(1180, 760)
         
         # Apply theme colors
@@ -211,14 +212,42 @@ class CK3CharacterApp(tk.Tk):
         error_msg = f"{exc_type.__name__}: {exc_value}"
         messagebox.showerror(t("error"), t("mw_error_generic", error=error_msg))
     
+    def _dark_title_bar(self):
+        """Windows only: paint the title bar dark to match the app."""
+        if sys.platform != "win32":
+            return
+        try:
+            import ctypes
+            hwnd = ctypes.windll.user32.GetParent(self.winfo_id())
+            dark = ctypes.c_int(1)
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 20, ctypes.byref(dark), ctypes.sizeof(dark))
+            color = ctypes.c_int(0x001C1816)  # BGR of #16181c
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 35, ctypes.byref(color), ctypes.sizeof(color))
+        except Exception:
+            pass
+
+    def _add_menu_button(self, bar, label, menu):
+        """Add a dark menu-bar button that opens the given dropdown menu."""
+        btn = tk.Menubutton(
+            bar, text=label, menu=menu, bd=0, relief="flat", padx=10, pady=4,
+            bg=self.theme_manager.get_theme().get_color("bg_secondary"), fg=self.theme_manager.get_theme().get_color("fg_primary"),
+            activebackground=self.theme_manager.get_theme().get_color("bg_tertiary"),
+            activeforeground=self.theme_manager.get_theme().get_color("fg_primary"),
+            font=ui_font(10),
+        )
+        btn.pack(side="left")
+        return btn
+
     def setup_menu_bar(self):
         """Setup the menu bar."""
-        menubar = tk.Menu(self)
-        self.config(menu=menubar)
+        # Dark custom bar: the native Windows menu bar cannot be colored.
+        menubar = tk.Frame(self, bg=self.theme_manager.get_theme().get_color("bg_secondary"))
+        menubar.pack(side="top", fill="x")
+
         
         # Database Menu
         db_menu = tk.Menu(menubar, tearoff=0)
-        menubar.add_cascade(label=self.i18n.t("menu_database"), menu=db_menu)
+        self._add_menu_button(menubar, self.i18n.t("menu_database"), db_menu)
         
         db_menu.add_command(label=self.i18n.t("menu_database_create"), command=self.create_database)
         db_menu.add_command(label=self.i18n.t("menu_database_switch"), command=self.switch_database)
@@ -230,7 +259,7 @@ class CK3CharacterApp(tk.Tk):
         
         # View Menu
         view_menu = tk.Menu(menubar, tearoff=0)
-        menubar.add_cascade(label=self.i18n.t("menu_view"), menu=view_menu)
+        self._add_menu_button(menubar, self.i18n.t("menu_view"), view_menu)
         
         self.view_mode_var = tk.StringVar(value="character")
         view_menu.add_radiobutton(
@@ -272,7 +301,7 @@ class CK3CharacterApp(tk.Tk):
         
         # Language Menu
         lang_menu = tk.Menu(menubar, tearoff=0)
-        menubar.add_cascade(label=self.i18n.t("menu_language"), menu=lang_menu)
+        self._add_menu_button(menubar, self.i18n.t("menu_language"), lang_menu)
         
         # Add languages dynamically
         self.current_lang_var = tk.StringVar(value=self.i18n.current_lang)
@@ -286,7 +315,7 @@ class CK3CharacterApp(tk.Tk):
         
         # Help Menu
         help_menu = tk.Menu(menubar, tearoff=0)
-        menubar.add_cascade(label=self.i18n.t("menu_help"), menu=help_menu)
+        self._add_menu_button(menubar, self.i18n.t("menu_help"), help_menu)
         
         help_menu.add_command(label=self.i18n.t("menu_help_shortcuts"), command=self.show_shortcuts)
         help_menu.add_command(label=self.i18n.t("menu_help_settings"), command=self.show_settings)
