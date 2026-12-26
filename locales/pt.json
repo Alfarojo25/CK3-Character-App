@@ -398,5 +398,9 @@
   "db_copy_failed": "Falha na cópia",
   "db_copy_mismatch": "A cópia não corresponde ao original. Nada foi alterado.",
   "db_copy_target_exists": "A nova pasta já contém uma base de dados. Escolha uma pasta vazia.",
-  "refresh": "Atualizar"
+  "refresh": "Atualizar",
+  "fav_only": "Apenas favoritos",
+  "dna_tab_base64": "Base64",
+  "mw_webm_no_preview": "WebM: sem pré-visualização (instale o ffmpeg para ver)",
+  "mw_webm_coa_only": "Arquivos WebM são permitidos apenas para personagens."
 }

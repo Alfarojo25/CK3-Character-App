@@ -398,5 +398,9 @@
   "db_copy_failed": "Kopieren fehlgeschlagen",
   "db_copy_mismatch": "Die Kopie stimmt nicht mit dem Original überein. Es wurde nichts geändert.",
   "db_copy_target_exists": "Der neue Ordner enthält bereits eine Datenbank. Wähle einen leeren Ordner.",
-  "refresh": "Aktualisieren"
+  "refresh": "Aktualisieren",
+  "fav_only": "Nur Favoriten",
+  "dna_tab_base64": "Base64",
+  "mw_webm_no_preview": "WebM: keine Vorschau (ffmpeg installieren, um sie zu sehen)",
+  "mw_webm_coa_only": "WebM-Dateien sind nur für Charaktere erlaubt."
 }

@@ -2,6 +2,16 @@
 
 All notable changes to CK3 Character & CoA Manager will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- Base64 tab for DNA: a third tab with the Base64 version of the default DNA. Paste Base64 into it (or into the default tab) and it is decoded automatically
+- Favorites: click the star at the left of a character to mark it; "Favorites only" filters the list
+- Hover preview: move the mouse over a character to see its portrait
+- Animated GIF portraits are kept as they are (no crop, animation plays)
+- WebM portraits are accepted and kept as they are. The preview needs ffmpeg installed; without it a text notice is shown
+
 ## [2.5.0] - 2026-12-26
 
 ### Added

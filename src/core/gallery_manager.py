@@ -295,6 +295,19 @@ class GalleryManager:
                 return True
         return False
 
+    def set_favorite(self, gallery_name: str, char_id: str, value: bool) -> bool:
+        """Mark or unmark a character as favorite."""
+        gallery = self.get_gallery(gallery_name)
+        if not gallery:
+            return False
+        for char in gallery["characters"]:
+            if char["id"] == char_id:
+                char["favorite"] = bool(value)
+                char["modified"] = time.time()
+                self.save_galleries()
+                return True
+        return False
+
     def delete_character(self, gallery_name: str, char_id: str) -> bool:
         """Delete a character and its image."""
         try:
@@ -468,7 +481,7 @@ class GalleryManager:
                 continue
             old_id = str(char.get("id", ""))
             # Portrait: exported as <id>.png; older exports use the original file name
-            candidates = [f"{old_id}.webp", f"{old_id}.png"]
+            candidates = [f"{old_id}{e}" for e in (".webp", ".png", ".gif", ".webm")]
             if char.get("image"):
                 candidates.append(os.path.basename(str(char["image"])))
             src_img = next((os.path.join(images_folder, c) for c in candidates

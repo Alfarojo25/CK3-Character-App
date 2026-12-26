@@ -398,5 +398,9 @@
   "db_copy_failed": "コピーに失敗しました",
   "db_copy_mismatch": "コピーが元のデータと一致しません。何も変更されていません。",
   "db_copy_target_exists": "新しいフォルダにはすでにデータベースがあります。空のフォルダを選んでください。",
-  "refresh": "更新"
+  "refresh": "更新",
+  "fav_only": "お気に入りのみ",
+  "dna_tab_base64": "Base64",
+  "mw_webm_no_preview": "WebM: プレビューなし（表示するには ffmpeg をインストール）",
+  "mw_webm_coa_only": "WebM ファイルはキャラクターにのみ使用できます。"
 }
