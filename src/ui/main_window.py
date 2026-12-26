@@ -5,6 +5,7 @@ Unified CK3 Character Manager with Gallery and DNA Duplicator.
 
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
+from tkinter import font as tkfont
 from PIL import Image, ImageTk, ImageGrab
 import os
 import sys
@@ -773,87 +774,35 @@ class CK3CharacterApp(tk.Tk):
             self._select_in_list(char.get("name", ""))
         return "break"
 
+    def _over_name_text(self, event) -> int:
+        """Index of the character whose name is under the pointer, or -1 (empty area, star, gap)."""
+        lb = self.char_listbox
+        if self.current_mode != "character" or lb.size() == 0:
+            return -1
+        idx = lb.nearest(event.y)
+        bbox = lb.bbox(idx)
+        if not bbox or not (bbox[1] <= event.y < bbox[1] + bbox[3]):
+            return -1
+        name = self._row_name(idx)
+        text_left = 24  # the star occupies the first columns
+        text_width = tkfont.Font(font=lb.cget("font")).measure(name)
+        if text_left <= event.x <= text_left + text_width:
+            return idx
+        return -1
+
     def _on_list_motion(self, event):
-        """Hovering a character shows its portrait in a small preview after a short pause."""
-        if self.current_mode != "character":
-            return
-        idx = self.char_listbox.nearest(event.y)
-        self._preview_pos = (self.char_listbox.winfo_rootx() + self.char_listbox.winfo_width() + 10, event.y_root - 150)
+        """Hovering over a character's name shows its portrait after a short pause."""
+        idx = self._over_name_text(event)
         if idx == getattr(self, "_hover_idx", None):
             return
         self._hover_idx = idx
         self._hide_preview()
-        self._preview_job = self.after(350, lambda: self._show_preview(idx))
-
-    def _pointer_in_box(self) -> bool:
-        """True only when the mouse pointer is inside the character names box (or its preview)."""
-        try:
-            px, py = self.winfo_pointerxy()
-            lb = self.char_listbox
-            x0, y0 = lb.winfo_rootx(), lb.winfo_rooty()
-            if not (x0 <= px < x0 + lb.winfo_width() and y0 <= py < y0 + lb.winfo_height()):
-                return False
-            widget = self.winfo_containing(px, py)
-            if widget is None:
-                return False
-            if widget is lb:
-                return True
-            win = getattr(self, "_preview_win", None)
-            return win is not None and str(widget).startswith(str(win))
-        except Exception:
-            return False
-
-    def _watch_preview(self):
-        """While the preview is open, close it as soon as the pointer leaves the names box."""
-        self._watch_job = None
-        if getattr(self, "_preview_win", None) is None:
-            return
-        if not self._pointer_in_box():
-            self._hide_preview()
-            return
-        self._watch_job = self.after(150, self._watch_preview)
-
-    def _show_preview(self, idx: int):
-        self._preview_job = None
-        listed = getattr(self, "_listed", [])
-        if idx is None or idx < 0 or idx >= len(listed):
-            return
-        if not self._pointer_in_box():
-            return
-        path = listed[idx].get("image")
-        if not path or not os.path.exists(path):
-            return
-        lb = self.char_listbox
-        w, h = lb.winfo_width(), lb.winfo_height()
-        box = max(90, min(w, h) - 12)
-        result = self._load_media_frames(path, box)
-        if not result:
-            return
-        photos, durations, _ = result
-        top = tk.Toplevel(self)
-        top.overrideredirect(True)
-        top.attributes("-topmost", True)
-        top.configure(bg=S.BORDER)
-        label = tk.Label(top, bg=S.DEEP, bd=0)
-        label.pack(padx=2, pady=2)
-        label._frames = photos
-        media.start_animation(label, photos, durations, lambda p: label.configure(image=p))
-        # Bottom-right corner of the names box, so it covers only empty space below the names
-        x = lb.winfo_rootx() + w - box - 10
-        y = lb.winfo_rooty() + h - box - 10
-        top.geometry(f"+{x}+{y}")
-        self._preview_win = top
-        self._preview_label = label
-        self._watch_job = self.after(150, self._watch_preview)
+        if idx >= 0:
+            self._preview_job = self.after(350, lambda: self._show_preview(idx))
 
     def _on_list_leave(self, event=None):
-        """Leaving the list hides the preview, unless the pointer moved onto the preview itself."""
+        """The mouse left the names list: hide the preview."""
         self._hover_idx = None
-        if event is not None and getattr(self, "_preview_win", None) is not None:
-            lb = self.char_listbox
-            x0, y0 = lb.winfo_rootx(), lb.winfo_rooty()
-            if x0 <= event.x_root < x0 + lb.winfo_width() and y0 <= event.y_root < y0 + lb.winfo_height():
-                return
         self._hide_preview()
 
     def _hide_preview(self):
