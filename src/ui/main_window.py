@@ -500,17 +500,46 @@ class CK3CharacterApp(tk.Tk):
         ttk.Button(btn_row2, text=f"📋 {self.i18n.t('copy_dna')}", command=self.copy_dna).pack(side="left", fill="x", expand=True, padx=(0, 3))
         ttk.Button(btn_row2, text=f"💾 {self.i18n.t('save')}", command=self.save_character).pack(side="left", fill="x", expand=True, padx=(3, 0))
     
+    def _is_typing(self) -> bool:
+        """True when keyboard focus is in a text field."""
+        try:
+            widget = self.focus_get()
+        except (KeyError, tk.TclError):
+            return False
+        return isinstance(widget, (tk.Entry, tk.Text, tk.Spinbox, ttk.Entry, ttk.Combobox))
+
+    def _mgr(self):
+        """Return the data manager for the current mode (characters or CoAs)."""
+        return self.gallery_manager if self.current_mode == "character" else self.coa_manager
+
+    def _has_selection(self) -> bool:
+        """True when a character (or a CoA in CoA mode) is selected."""
+        if self.current_mode == "coa":
+            return self.current_coa is not None
+        return self.current_character is not None
+
+    def _select_in_list(self, name: str):
+        """Select an entry of the list by its text and show it."""
+        for i in range(self.char_listbox.size()):
+            if self.char_listbox.get(i) == name:
+                self.char_listbox.selection_clear(0, tk.END)
+                self.char_listbox.selection_set(i)
+                self.char_listbox.see(i)
+                self.on_character_select()
+                break
+
     def setup_hotkeys(self):
         """Setup keyboard shortcuts."""
         self.bind_all("<Control-s>", lambda e: self.save_character())
         self.bind_all("<Control-n>", lambda e: self.new_character())
-        self.bind_all("<Control-d>", lambda e: self.duplicate_dna_action())
+        self.bind_all("<Control-d>", lambda e: self.duplicate_dna_action() if self.current_mode == "character" else None)
         # Ctrl+Alt+V to paste portrait image from clipboard
         self.bind_all("<Control-Alt-v>", lambda e: self.paste_portrait())
         self.bind_all("<Control-f>", lambda e: self.search_entry.focus_set())
-        self.bind_all("<Control-c>", lambda e: self.copy_character())
-        self.bind_all("<Delete>", lambda e: self.delete_character())
-    
+        # Ctrl+C and Delete must keep their normal meaning inside text fields
+        self.bind_all("<Control-c>", lambda e: None if self._is_typing() else self.copy_character())
+        self.bind_all("<Delete>", lambda e: None if self._is_typing() else self.delete_character())
+
     def set_status(self, message: str, color: str = "#00FF00"):
         """Set status bar message."""
         self.status_label.config(text=message, fg=color)
@@ -546,11 +575,11 @@ class CK3CharacterApp(tk.Tk):
             self.load_gallery(name)
     
     def create_new_gallery(self):
-        """Create a new gallery."""
+        """Create a new gallery in the current mode."""
         name = simpledialog.askstring("New Gallery", "Enter gallery name:", parent=self)
         if name:
-            if self.gallery_manager.create_gallery(name):
-                self.gallery_box["values"] = self.gallery_manager.get_gallery_names() + ["➕ New Gallery..."]
+            if self._mgr().create_gallery(name):
+                self.gallery_box["values"] = self._mgr().get_gallery_names() + ["➕ New Gallery..."]
                 self.gallery_var.set(name)
                 self.load_gallery(name)
                 self.set_status(self.i18n.t("gallery_created", name=name))
@@ -560,31 +589,31 @@ class CK3CharacterApp(tk.Tk):
             # Reset to current gallery if cancelled
             if self.current_gallery_name:
                 self.gallery_var.set(self.current_gallery_name)
-    
+
     def rename_gallery(self):
-        """Rename current gallery."""
+        """Rename current gallery in the current mode."""
         if not self.current_gallery_name:
             return
-        new_name = simpledialog.askstring(self.i18n.t("rename_gallery"), 
-                                         self.i18n.t("enter_new_name", name=self.current_gallery_name), 
+        new_name = simpledialog.askstring(self.i18n.t("rename_gallery"),
+                                         self.i18n.t("enter_new_name", name=self.current_gallery_name),
                                          parent=self)
         if new_name:
-            if self.gallery_manager.rename_gallery(self.current_gallery_name, new_name):
+            if self._mgr().rename_gallery(self.current_gallery_name, new_name):
                 self.current_gallery_name = new_name
-                self.gallery_box["values"] = self.gallery_manager.get_gallery_names() + ["➕ New Gallery..."]
+                self.gallery_box["values"] = self._mgr().get_gallery_names() + ["➕ New Gallery..."]
                 self.gallery_var.set(new_name)
                 self.set_status(self.i18n.t("gallery_renamed", name=new_name))
             else:
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("gallery_name_exists"))
-    
+
     def delete_gallery(self):
-        """Delete current gallery."""
+        """Delete current gallery in the current mode."""
         if not self.current_gallery_name:
             return
-        if messagebox.askyesno(self.i18n.t("delete_gallery"), 
+        if messagebox.askyesno(self.i18n.t("delete_gallery"),
                               self.i18n.t("delete_gallery_confirm", name=self.current_gallery_name)):
-            if self.gallery_manager.delete_gallery(self.current_gallery_name):
-                galleries = self.gallery_manager.get_gallery_names()
+            if self._mgr().delete_gallery(self.current_gallery_name):
+                galleries = self._mgr().get_gallery_names()
                 self.gallery_box["values"] = galleries + ["➕ New Gallery..."]
                 if galleries:
                     self.current_gallery_name = galleries[0]
@@ -593,36 +622,38 @@ class CK3CharacterApp(tk.Tk):
                 self.set_status(self.i18n.t("gallery_deleted"))
             else:
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("cannot_delete_last_gallery"))
-    
+
     def export_gallery(self):
-        """Export current gallery."""
+        """Export current gallery (characters or CoAs)."""
         if not self.current_gallery_name:
             return
         databases_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "databases")
         folder = filedialog.askdirectory(title=self.i18n.t("select_export_folder"), initialdir=databases_dir)
         if folder:
-            if self.gallery_manager.export_gallery(self.current_gallery_name, folder):
+            if self._mgr().export_gallery(self.current_gallery_name, folder):
                 messagebox.showinfo(self.i18n.t("success"), self.i18n.t("gallery_exported_to", folder=folder))
                 self.set_status(self.i18n.t("gallery_exported"))
             else:
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_export_gallery"))
-    
+
     def import_gallery(self):
-        """Import a gallery."""
+        """Import a gallery folder (characters or CoAs) in the current mode."""
         databases_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "databases")
         folder = filedialog.askdirectory(title=self.i18n.t("select_gallery_folder"), initialdir=databases_dir)
-        if folder:
-            name = simpledialog.askstring(self.i18n.t("import_gallery"), self.i18n.t("enter_gallery_name"), parent=self)
-            if name:
-                if self.gallery_manager.import_gallery(folder, name):
-                    self.gallery_box["values"] = self.gallery_manager.get_gallery_names() + ["➕ New Gallery..."]
-                    self.gallery_var.set(name)
-                    self.load_gallery(name)
-                    messagebox.showinfo(self.i18n.t("success"), self.i18n.t("gallery_imported", name=name))
-                    self.set_status(self.i18n.t("gallery_imported_status"))
-                else:
-                    messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_import_gallery"))
-    
+        if not folder:
+            return
+        name = simpledialog.askstring(self.i18n.t("import_gallery"), self.i18n.t("enter_gallery_name"), parent=self)
+        if not name:
+            return
+        if self._mgr().import_gallery(folder, name.strip()):
+            self.gallery_box["values"] = self._mgr().get_gallery_names() + ["➕ New Gallery..."]
+            self.gallery_var.set(name.strip())
+            self.load_gallery(name.strip())
+            messagebox.showinfo(self.i18n.t("success"), self.i18n.t("gallery_imported", name=name.strip()))
+            self.set_status(self.i18n.t("gallery_imported_status"))
+        else:
+            messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_import_gallery"))
+
     def load_gallery(self, name: str):
         """Load a gallery and refresh character list."""
         self.current_gallery_name = name
@@ -914,7 +945,10 @@ class CK3CharacterApp(tk.Tk):
         self.portrait_photo = None
     
     def new_character(self):
-        """Create a new character."""
+        """Create a new character (or a new CoA in CoA mode)."""
+        if self.current_mode == "coa":
+            self.new_coa()
+            return
         if not self.current_gallery_name:
             messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("select_gallery_first"))
             return
@@ -926,22 +960,36 @@ class CK3CharacterApp(tk.Tk):
             if char_id:
                 self.update_tag_autocomplete()
                 self.filter_characters()
-                # Select the new character
-                for i in range(self.char_listbox.size()):
-                    if self.char_listbox.get(i) == name:
-                        self.char_listbox.selection_clear(0, tk.END)
-                        self.char_listbox.selection_set(i)
-                        self.char_listbox.see(i)
-                        self.on_character_select()
-                        break
+                self._select_in_list(name)
                 self.set_status(self.i18n.t("character_created", name=name))
                 logger.info(f"Character created successfully: {name} (ID: {char_id})")
             else:
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_create_character"))
                 logger.error(f"Failed to create character: {name}")
     
+    def new_coa(self):
+        """Add a new coat of arms to the current gallery."""
+        if not self.current_gallery_name:
+            messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("select_gallery_first"))
+            return
+        name = simpledialog.askstring("New CoA", "Enter CoA name (must be unique):", parent=self)
+        if not name or not name.strip():
+            return
+        name = name.strip()
+        code = (simpledialog.askstring("New CoA", "Enter CK3 CoA code (optional):", parent=self) or "").strip()
+        if not self.coa_manager.add_coa(self.current_gallery_name, name, code):
+            messagebox.showerror(self.i18n.t("error"), "This CoA name already exists or is not valid.")
+            return
+        self.update_tag_autocomplete()
+        self.filter_characters()
+        self._select_in_list(name)
+        self.set_status(f"CoA '{name}' created")
+
     def delete_character(self):
-        """Delete current character."""
+        """Delete current character (or current CoA in CoA mode)."""
+        if self.current_mode == "coa":
+            self.delete_coa_action()
+            return
         if not self.current_character:
             return
         
@@ -960,14 +1008,31 @@ class CK3CharacterApp(tk.Tk):
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_delete_character"))
                 logger.error(f"Failed to delete character: {name}")
     
+    def delete_coa_action(self):
+        """Delete the selected CoA."""
+        if not self.current_coa:
+            return
+        coa_id = self.current_coa.get("id", "")
+        if messagebox.askyesno(self.i18n.t("delete_character"), self.i18n.t("delete_character_confirm", name=coa_id)):
+            if self.coa_manager.delete_coa(self.current_gallery_name, coa_id):
+                self.current_coa = None
+                self.update_tag_autocomplete()
+                self.filter_characters()
+                self.clear_character_display()
+                self.set_status(f"CoA '{coa_id}' deleted")
+            else:
+                messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_delete_character"))
+
     def copy_character(self):
-        """Duplicate/Copy current character."""
+        """Duplicate/Copy current character (not available in CoA mode)."""
+        if self.current_mode == "coa":
+            return
         if not self.current_character:
             messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("select_character_to_copy"))
             return
         
         original_name = self.current_character.get("name", "")
-        new_name = simpledialog.askstring(self.i18n.t("copy_character"), 
+        new_name = simpledialog.askstring(self.i18n.t("copy_character"),
                                           self.i18n.t("enter_copy_name", name=original_name),
                                           initialvalue=self.i18n.t("copy_name_default", name=original_name),
                                           parent=self)
@@ -975,37 +1040,25 @@ class CK3CharacterApp(tk.Tk):
         if not new_name:
             return
         
-        # Get current character data
         dna = self.current_character.get("dna", "")
         tags = self.current_character.get("tags", []).copy()
         image_path = self.current_character.get("image")
         
-        # Create new character with copied data
-        char_id = self.gallery_manager.add_character(
-            self.current_gallery_name,
-            new_name,
-            dna,
-            tags,
-            image_path
-        )
+        char_id = self.gallery_manager.add_character(self.current_gallery_name, new_name, dna, tags, image_path)
         
         if char_id:
             self.update_tag_autocomplete()
             self.filter_characters()
-            # Select the new character
-            for i in range(self.char_listbox.size()):
-                if self.char_listbox.get(i) == new_name:
-                    self.char_listbox.selection_clear(0, tk.END)
-                    self.char_listbox.selection_set(i)
-                    self.char_listbox.see(i)
-                    self.on_character_select()
-                    break
+            self._select_in_list(new_name)
             self.set_status(self.i18n.t("character_copied", original=original_name, new=new_name))
         else:
             messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_copy_character"))
-    
+
     def save_character(self):
-        """Save current character data."""
+        """Save current character data (or current CoA in CoA mode)."""
+        if self.current_mode == "coa":
+            self.save_coa()
+            return
         if not self.current_character:
             return
         
@@ -1025,7 +1078,7 @@ class CK3CharacterApp(tk.Tk):
             self.current_character["name"] = name
             self.current_character["dna"] = dna
             self.current_character["tags"] = tags
-            self.update_tag_autocomplete()  # Actualizar autocompletado con nuevos tags
+            self.update_tag_autocomplete()
             self.filter_characters()
             self.dirty = False
             self.set_status(self.i18n.t("character_saved"))
@@ -1034,6 +1087,28 @@ class CK3CharacterApp(tk.Tk):
             messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_save_character"))
             logger.error(f"Failed to save character: {name}")
     
+    def save_coa(self):
+        """Save code and tags of the selected CoA."""
+        if not self.current_coa:
+            return
+        coa_id = self.current_coa.get("id", "")
+        if self.name_var.get().strip() != coa_id:
+            messagebox.showwarning(self.i18n.t("warning"),
+                                   "The CoA name cannot be changed here. Create a new CoA instead.")
+            self.name_var.set(coa_id)
+            return
+        code = self.dna_text.get("1.0", tk.END).strip()
+        tags = [t.strip() for t in self.tags_text.get("1.0", tk.END).split(",") if t.strip()]
+        if self.coa_manager.update_coa(self.current_gallery_name, coa_id, coa_code=code, tags=tags):
+            self.current_coa["code"] = code
+            self.current_coa["tags"] = tags
+            self.update_tag_autocomplete()
+            self.filter_characters()
+            self.dirty = False
+            self.set_status(self.i18n.t("character_saved"))
+        else:
+            messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_save_character"))
+
     def on_data_change(self):
         """Mark data as dirty when changed."""
         self.dirty = True
@@ -1041,8 +1116,8 @@ class CK3CharacterApp(tk.Tk):
     # Portrait Management Methods
     
     def change_portrait(self):
-        """Change character portrait from file."""
-        if not self.current_character:
+        """Change the portrait of the selected character or CoA."""
+        if not self._has_selection():
             messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("select_character_first"))
             return
         
@@ -1053,10 +1128,10 @@ class CK3CharacterApp(tk.Tk):
         
         if file_path:
             self._process_portrait_image(file_path)
-    
+
     def paste_portrait(self):
         """Paste portrait from clipboard."""
-        if not self.current_character:
+        if not self._has_selection():
             messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("select_character_first"))
             return
         
@@ -1065,17 +1140,16 @@ class CK3CharacterApp(tk.Tk):
             temp_path = None
             
             if isinstance(result, Image.Image):
-                temp_path = os.path.join(self.gallery_manager.data_dir, "temp_clipboard.png")
+                temp_path = os.path.join(self._mgr().data_dir, "temp_clipboard.png")
                 result.save(temp_path)
             elif isinstance(result, list) and result:
                 file_path = result[0]
                 ext = os.path.splitext(file_path)[1].lower()
-                if ext in [".png", ".jpg", ".jpeg", ".bmp", ".gif"]:
+                if ext in [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"]:
                     temp_path = file_path
             
             if temp_path:
                 self._process_portrait_image(temp_path)
-                # Clean up temp file
                 if temp_path.endswith("temp_clipboard.png"):
                     try:
                         os.remove(temp_path)
@@ -1085,43 +1159,45 @@ class CK3CharacterApp(tk.Tk):
                 messagebox.showinfo("Info", "No image found in clipboard")
         except Exception as e:
             messagebox.showerror("Error", f"Failed to paste from clipboard: {str(e)}")
-    
+
     def _process_portrait_image(self, image_path: str):
-        """Process and save portrait image with cropping."""
+        """Crop the image and save it as the portrait of the selected character or CoA."""
         cropper = ImageCropper(self, image_path)
         self.wait_window(cropper)
+        if not cropper.result:
+            return
         
-        if cropper.result:
-            char_id = self.current_character.get("id")
-            char_name = self.current_character.get("name", "")
-            
-            # Use character name for filename
-            safe_name = self.gallery_manager._sanitize_filename(char_name) or char_id
-            base_name = safe_name
-            counter = 1
-            dest_path = os.path.join(self.gallery_manager.images_dir, f"{base_name}.png")
-            
-            # If file exists and is not the current character's image, append counter
-            old_image = self.current_character.get("image")
-            while os.path.exists(dest_path) and dest_path != old_image:
-                dest_path = os.path.join(self.gallery_manager.images_dir, f"{base_name}_{counter}.png")
-                counter += 1
-            
-            if crop_image(image_path, dest_path, cropper.result, (450, 450)):
-                # Remove old image if different
-                if old_image and os.path.exists(old_image) and old_image != dest_path:
-                    try:
-                        os.remove(old_image)
-                    except OSError:
-                        pass
-                
-                self.current_character["image"] = dest_path
-                self.gallery_manager.save_galleries()
-                self.load_character(self.current_character)
+        if self.current_mode == "coa":
+            coa_id = self.current_coa.get("id", "")
+            dest_path = self.coa_manager.get_image_file(coa_id)
+            if crop_image(image_path, dest_path, cropper.result, (450, 450)) and \
+                    self.coa_manager.update_coa(self.current_gallery_name, coa_id, has_image=True):
+                self.load_coa(self.current_coa)
                 self.set_status(self.i18n.t("portrait_updated"))
             else:
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_process_image"))
-    
+            return
+        
+        char_name = self.current_character.get("name", "")
+        old_image = self.current_character.get("image")
+        dest_path = self.gallery_manager._unique_image_path(
+            self.gallery_manager._sanitize_filename(char_name) or self.current_character.get("id"),
+            exclude=old_image)
+        
+        if crop_image(image_path, dest_path, cropper.result, (450, 450)):
+            if old_image and os.path.exists(old_image) and old_image != dest_path:
+                try:
+                    os.remove(old_image)
+                except OSError:
+                    pass
+            
+            self.current_character["image"] = dest_path
+            self.gallery_manager.save_galleries()
+            self.load_character(self.current_character)
+            self.set_status(self.i18n.t("portrait_updated"))
+        else:
+            messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_process_image"))
+
     # DNA Operations
     
     def duplicate_dna_action(self):
@@ -1311,46 +1387,50 @@ class CK3CharacterApp(tk.Tk):
         self.refresh_gallery_list()
     
     def move_items(self):
-        """Move items between databases."""
-        if self.current_mode == "character":
-            # Get all characters from current gallery
-            gallery = self.gallery_manager.load_gallery(self.current_gallery_name)
-            if not gallery or not gallery.get("characters"):
-                messagebox.showinfo("Info", "No characters in current gallery to move.")
-                return
-            
-            items = [char["name"] for char in gallery["characters"]]
-        else:
-            # Get all CoAs from current gallery
-            gallery = self.coa_manager.load_gallery(self.coa_manager.current_gallery)
-            if not gallery or not gallery.get("coats_of_arms"):
-                messagebox.showinfo("Info", "No coats of arms in current gallery to move.")
-                return
-            
-            items = [coa["id"] for coa in gallery["coats_of_arms"]]
+        """Move the items of the current gallery to another database."""
+        if not self.current_gallery_name:
+            return
+        is_char = self.current_mode == "character"
+        key = "characters" if is_char else "coats_of_arms"
+        label_key = "name" if is_char else "id"
+        gallery = self._mgr().get_gallery(self.current_gallery_name)
+        entries = gallery.get(key, []) if gallery else []
+        if not entries:
+            messagebox.showinfo("Info", "No items in current gallery to move.")
+            return
         
-        current_db = self.db_manager.get_current_database(
-            "character" if self.current_mode == "character" else "coa"
-        )
-        databases = self.db_manager.get_database_list()
+        # Labels shown in the dialog; duplicated names get a short id suffix
+        raw_names = [e.get(label_key, "") for e in entries]
+        labels, label_to_id = [], {}
+        for e, name in zip(entries, raw_names):
+            label = f"{name} [{e['id'][:8]}]" if raw_names.count(name) > 1 else name
+            labels.append(label)
+            label_to_id[label] = e["id"]
         
-        dialog = MoveItemsDialog(self, items, databases, current_db,
-                                "character" if self.current_mode == "character" else "coa")
+        db_type = "character" if is_char else "coa"
+        current_db = self.db_manager.get_current_database(db_type)
+        dialog = MoveItemsDialog(self, labels, self.db_manager.get_database_list(), current_db, db_type)
         self.wait_window(dialog)
+        if not dialog.result:
+            return
         
-        if dialog.result:
-            success_count = 0
-            for item in dialog.result["items"]:
-                if self.db_manager.move_item(
-                    item, current_db, dialog.result["target"],
-                    "character" if self.current_mode == "character" else "coa"
-                ):
-                    success_count += 1
-            
-            messagebox.showinfo("Success", f"Moved {success_count} item(s) successfully!")
-            self.load_gallery(self.current_gallery_name)  # Reload current gallery
-            self.set_status(f"Moved {success_count} items")
-    
+        target = dialog.result["target"]
+        selected = dialog.result["items"]
+        moved = 0
+        for label in selected:
+            if self.db_manager.move_item(label_to_id[label], current_db, target, db_type,
+                                         self.current_gallery_name):
+                moved += 1
+        
+        # The moves were written by separate manager objects: reload our copy
+        self.gallery_manager.reload_from_disk()
+        self.coa_manager.reload_from_disk()
+        self.current_character = None
+        self.current_coa = None
+        self.load_gallery(self.current_gallery_name)
+        messagebox.showinfo("Success", f"Moved {moved} of {len(selected)} item(s).")
+        self.set_status(f"Moved {moved} items")
+
     def switch_mode(self, mode: str):
         """Switch between character and CoA mode."""
         if mode == self.current_mode:

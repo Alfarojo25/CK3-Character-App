@@ -59,11 +59,11 @@ CK3 Character & CoA Manager is a comprehensive desktop application that manages 
 
 - `Ctrl+S`: Save current character/CoA
 - `Ctrl+N`: New character/CoA
-- `Ctrl+C`: Copy character/CoA
+- `Ctrl+C`: Copy character (outside text fields)
 - `Ctrl+D`: Duplicate DNA (Character mode only)
 - `Ctrl+Alt+V`: Paste portrait from clipboard
 - `Ctrl+F`: Focus search box
-- `Delete`: Delete selected item
+- `Delete`: Delete selected character/CoA (outside text fields)
 
 #### 🌐 **Multi-Language Support**
 
