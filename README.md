@@ -377,7 +377,7 @@ This application combines, extends, and unifies features from two excellent tool
 - **Coat of Arms Support**: Extended functionality to include CoA management
 - **Cross-Database Operations**: Implemented item movement between databases
 - **Enhanced UI/UX**: Reorganized interface with menu system and improved workflows
-- **Multi-Language Support**: Added support for 12 languages including English, Spanish, Chinese, Japanese, Korean, French, Portuguese, German, Italian, Russian, Ukrainian, and Arabic
+- **Multi-Language Support**: Added support for 12 languages including English, Spanish, Chinese, Japanese, Korean, French, Portuguese, German, Italian, Russian, Ukrainian, and Arabic (non-English/Spanish translations generated with AI assistance)
 
 _Special thanks to huangfanglong and Deticaru for their excellent original work, and to the CK3 modding community for inspiration and feedback._
 
