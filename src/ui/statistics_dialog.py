@@ -34,7 +34,7 @@ class StatisticsDialog(tk.Toplevel):
         self.i18n = i18n
         
         self.title(self.i18n.t("statistics_title"))
-        self.geometry("600x700")
+        self.minsize(600, 700)
         self.configure(bg=S.PANEL)
         self.resizable(False, False)
         
