@@ -2,6 +2,24 @@
 
 All notable changes to CK3 Character & CoA Manager will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- `requirements.txt` with the dependencies (Pillow), needed by the README install steps
+- `src/utils/file_utils.py` with `atomic_write_json()` for safe saving
+
+### Changed
+
+- Log files now allow up to 50 MB each; when the next file fills, the oldest is deleted
+- Portrait paste shortcut documented as Ctrl+Alt+V in the README
+- Data files in `databases/` are no longer tracked by Git (they remain on disk)
+
+### Fixed
+
+- Saving JSON files no longer risks corruption if the program stops mid-save
+- Replaced bare `except:` clauses with `except Exception:`
+
 ## [2.3.0] - 2025-12-19
 
 ### Added

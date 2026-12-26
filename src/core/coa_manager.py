@@ -12,6 +12,8 @@ import uuid
 from typing import Dict, List, Optional, Any
 from PIL import Image
 
+from utils.file_utils import atomic_write_json
+
 logger = logging.getLogger(__name__)
 
 
@@ -57,8 +59,7 @@ class CoAManager:
         """Save galleries to JSON file."""
         try:
             logger.info(f"Saving CoA galleries to {self.data_file}")
-            with open(self.data_file, 'w', encoding='utf-8') as f:
-                json.dump(self.galleries, f, indent=2, ensure_ascii=False)
+            atomic_write_json(self.data_file, self.galleries)
             logger.info(f"Successfully saved {len(self.galleries)} CoA galleries")
         except Exception as e:
             logger.error(f"Error saving CoA galleries to {self.data_file}: {str(e)}", exc_info=True)
@@ -394,8 +395,7 @@ class CoAManager:
         if gallery is None:
             return False
         
-        with open(export_path, 'w', encoding='utf-8') as f:
-            json.dump(gallery, f, indent=2, ensure_ascii=False)
+        atomic_write_json(export_path, gallery)
         
         return True
     

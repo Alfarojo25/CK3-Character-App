@@ -10,6 +10,8 @@ from datetime import datetime
 from typing import List, Dict, Optional, Tuple
 import logging
 
+from utils.file_utils import atomic_write_json
+
 logger = logging.getLogger(__name__)
 
 
@@ -126,8 +128,7 @@ class DatabaseManager:
     
     def _save_config(self):
         """Save database configuration."""
-        with open(self.config_file, 'w', encoding='utf-8') as f:
-            json.dump(self.config, f, indent=2, ensure_ascii=False)
+        atomic_write_json(self.config_file, self.config)
     
     def get_database_list(self) -> List[Dict[str, str]]:
         """
@@ -384,9 +385,9 @@ class DatabaseManager:
                         for gallery in data:
                             if isinstance(gallery, dict) and "characters" in gallery:
                                 stats["character_count"] += len(gallery["characters"])
-            except:
+            except Exception:
                 pass
-        
+
         # Count CoAs from coats_of_arms.json
         coa_file = os.path.join(db_path, "coa_data", "coats_of_arms.json")
         if os.path.exists(coa_file):
@@ -397,7 +398,7 @@ class DatabaseManager:
                     for gallery_data in data.values():
                         if isinstance(gallery_data, dict) and "coas" in gallery_data:
                             stats["coa_count"] += len(gallery_data["coas"])
-            except:
+            except Exception:
                 pass
-        
+
         return stats

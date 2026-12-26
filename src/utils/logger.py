@@ -42,11 +42,12 @@ def setup_logging(log_file: str = None, level: int = logging.INFO):
     for handler in logger.handlers[:]:
         logger.removeHandler(handler)
     
-    # File handler with rotation (max 5MB, keep 3 backups)
+    # File handler with rotation: each file up to 50 MB; when the next one
+    # fills, the oldest is deleted (current file + 1 backup)
     file_handler = RotatingFileHandler(
         log_file,
-        maxBytes=5 * 1024 * 1024,  # 5MB
-        backupCount=3,
+        maxBytes=50 * 1024 * 1024,  # 50MB
+        backupCount=1,
         encoding='utf-8'
     )
     file_handler.setLevel(level)

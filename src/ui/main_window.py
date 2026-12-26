@@ -1079,7 +1079,7 @@ class CK3CharacterApp(tk.Tk):
                 if temp_path.endswith("temp_clipboard.png"):
                     try:
                         os.remove(temp_path)
-                    except:
+                    except Exception:
                         pass
             else:
                 messagebox.showinfo("Info", "No image found in clipboard")

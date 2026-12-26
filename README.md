@@ -52,7 +52,7 @@ CK3 Character & CoA Manager is a comprehensive desktop application that manages 
 #### 🎨 **Portrait Management**
 
 - Drag-to-reposition and scroll-to-zoom crop tool
-- Paste directly from clipboard (Ctrl+V)
+- Paste portrait from clipboard (Ctrl+Alt+V)
 - Support for multiple image formats (PNG, JPG, BMP, GIF, WEBP)
 
 #### ⌨️ **Keyboard Shortcuts**

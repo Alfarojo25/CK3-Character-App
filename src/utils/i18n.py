@@ -54,7 +54,7 @@ class I18n:
                     try:
                         with open(file_path, 'r', encoding='utf-8-sig') as f:
                             data = json.load(f)
-                    except:
+                    except Exception:
                         with open(file_path, 'r', encoding='utf-8') as f:
                             data = json.load(f)
                     

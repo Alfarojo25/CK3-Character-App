@@ -12,6 +12,8 @@ import re
 import logging
 from typing import List, Dict, Optional, Any
 
+from utils.file_utils import atomic_write_json
+
 logger = logging.getLogger(__name__)
 
 
@@ -70,8 +72,7 @@ class GalleryManager:
         """Save galleries to JSON file."""
         try:
             logger.info(f"Saving galleries to {self.data_file}")
-            with open(self.data_file, 'w', encoding='utf-8') as f:
-                json.dump(self.galleries, f, indent=2, ensure_ascii=False)
+            atomic_write_json(self.data_file, self.galleries)
             logger.info(f"Successfully saved {len(self.galleries)} galleries")
         except Exception as e:
             logger.error(f"Error saving galleries to {self.data_file}: {str(e)}", exc_info=True)
@@ -343,8 +344,7 @@ class GalleryManager:
         os.makedirs(out_dir, exist_ok=True)
         
         # Save characters JSON
-        with open(os.path.join(out_dir, "characters.json"), "w", encoding="utf-8") as f:
-            json.dump(gallery["characters"], f, indent=2, ensure_ascii=False)
+        atomic_write_json(os.path.join(out_dir, "characters.json"), gallery["characters"])
         
         # Copy images
         images_out = os.path.join(out_dir, "images")
