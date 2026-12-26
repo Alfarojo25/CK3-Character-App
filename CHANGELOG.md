@@ -2,7 +2,7 @@
 
 All notable changes to CK3 Character & CoA Manager will be documented in this file.
 
-## [Unreleased]
+## [2.7.0] - 2026-12-26
 
 ### Added
 
