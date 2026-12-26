@@ -1,4 +1,4 @@
-﻿"""
+"""
 Gallery Manager Module
 Handles character galleries, data persistence, and character management.
 """
@@ -127,18 +127,19 @@ class GalleryManager:
 
     # Image helpers
 
-    def _unique_image_path(self, base_name: str, exclude: Optional[str] = None) -> str:
-        """Return a free PNG path in images_dir based on base_name."""
-        dest = os.path.join(self.images_dir, f"{base_name}.png")
+    def _unique_image_path(self, base_name: str, exclude: Optional[str] = None, ext: str = ".webp") -> str:
+        """Return a free image path in images_dir based on base_name."""
+        dest = os.path.join(self.images_dir, f"{base_name}{ext}")
         counter = 1
         while os.path.exists(dest) and dest != exclude:
-            dest = os.path.join(self.images_dir, f"{base_name}_{counter}.png")
+            dest = os.path.join(self.images_dir, f"{base_name}_{counter}{ext}")
             counter += 1
         return dest
 
     def _store_image(self, name: str, src_path: str) -> Optional[str]:
         """Copy an image into images_dir, named after the character. Returns the new path."""
-        dest = self._unique_image_path(self._sanitize_filename(name))
+        ext = os.path.splitext(src_path)[1].lower() or ".png"
+        dest = self._unique_image_path(self._sanitize_filename(name), ext=ext)
         try:
             if os.path.abspath(dest) != os.path.abspath(src_path):
                 shutil.copy2(src_path, dest)
@@ -423,7 +424,8 @@ class GalleryManager:
             img_path = char.get("image")
             item["image"] = None
             if img_path and os.path.exists(img_path):
-                shutil.copy2(img_path, os.path.join(images_out, f"{char['id']}.png"))
+                ext = os.path.splitext(img_path)[1].lower() or ".png"
+                shutil.copy2(img_path, os.path.join(images_out, f"{char['id']}{ext}"))
             exported.append(item)
 
         atomic_write_json(os.path.join(out_dir, "characters.json"), exported)
@@ -466,7 +468,7 @@ class GalleryManager:
                 continue
             old_id = str(char.get("id", ""))
             # Portrait: exported as <id>.png; older exports use the original file name
-            candidates = [f"{old_id}.png"]
+            candidates = [f"{old_id}.webp", f"{old_id}.png"]
             if char.get("image"):
                 candidates.append(os.path.basename(str(char["image"])))
             src_img = next((os.path.join(images_folder, c) for c in candidates

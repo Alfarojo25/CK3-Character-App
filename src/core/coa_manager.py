@@ -1,4 +1,4 @@
-﻿"""
+"""
 Coat of Arms (CoA) Manager
 Manages CK3 coat of arms galleries, stored in coa_data/coats_of_arms.json.
 
@@ -165,7 +165,10 @@ class CoAManager:
 
     def get_image_file(self, coa_id: str) -> str:
         """Get path to CoA image file."""
-        return os.path.join(self.images_dir, f"{self._sanitize_filename(coa_id)}.png")
+        base = os.path.join(self.images_dir, self._sanitize_filename(coa_id))
+        webp, png = base + ".webp", base + ".png"
+        # Older CoA portraits are PNG; use them if no WebP exists yet
+        return png if not os.path.exists(webp) and os.path.exists(png) else webp
 
     def _remove_image(self, coa_id: str) -> None:
         path = self.get_image_file(coa_id)
