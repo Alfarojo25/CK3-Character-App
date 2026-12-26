@@ -1,4 +1,4 @@
-﻿# CK3 Character & CoA Manager
+# CK3 Character & CoA Manager
 
 <div align="center">
 
@@ -14,7 +14,7 @@
 
 ## Overview
 
-CK3 Character & CoA Manager is a comprehensive desktop application that manages both character galleries and coat of arms collections for Crusader Kings III. Features multiple database support, DNA duplication, cross-database operations, and multi-language support.
+CK3 Character & CoA Manager is a desktop application that manages character galleries and coat of arms collections for Crusader Kings III. It supports multiple databases, DNA duplication, moving data between databases, and 12 languages.
 
 ### Key Features
 
@@ -44,9 +44,11 @@ CK3 Character & CoA Manager is a comprehensive desktop application that manages 
 
 #### **DNA Duplicator** (Character Mode)
 
-- Make persistent heritable DNA: copies the values so both sides of the genes match
+- Two DNA tabs per character: **Default** and **Persistent/Heritable**
+- Pasting DNA in Default fills the Persistent tab automatically; both are saved with the character
 - Validate DNA format
-- Quick copy to clipboard
+- Copy DNA to clipboard
+- Export and import DNA as `.txt` files
 - Integrated with character gallery
 
 #### **Portrait Management**
@@ -54,13 +56,14 @@ CK3 Character & CoA Manager is a comprehensive desktop application that manages 
 - Drag-to-reposition and scroll-to-zoom crop tool
 - Paste portrait from clipboard (Ctrl+Alt+V)
 - Support for multiple image formats (PNG, JPG, BMP, GIF, WEBP)
+- New portraits are saved as WebP (much smaller than PNG); older PNG portraits keep working
 
-#### ⌨**Keyboard Shortcuts**
+#### **Keyboard Shortcuts**
 
 - `Ctrl+S`: Save current character/CoA
 - `Ctrl+N`: New character/CoA
 - `Ctrl+C`: Copy character (outside text fields)
-- `Ctrl+D`: Make persistent heritable DNA (Character mode only)
+- `Ctrl+D`: Create persistent heritable DNA (Character mode only)
 - `Ctrl+Alt+V`: Paste portrait from clipboard
 - `Ctrl+F`: Focus search box
 - `Delete`: Delete selected character/CoA (outside text fields)
@@ -149,45 +152,28 @@ See **[QUICK_START.txt](QUICK_START.txt)** for detailed step-by-step instruction
 
 ### Option 2: Use Compiled Executable (Recommended for Users)
 
-1. Download the latest `.exe` from the releases page
-2. Double-click to run (no installation needed)
-3. **Note**: Windows may show a warning on first run. Click "More info" → "Run anyway"
+Download the latest version from the [releases page](https://github.com/Alfarojo25/CK3-Character-App/releases):
+
+- **Installer** (`CK3CharacterManager-Setup-x.y.z.exe`): asks where to store your data (by default `Documents\CK3CharacterManager`) and creates an uninstaller.
+- **Portable** (`CK3CharacterManager-x.y.z-portable.zip`): extract it anywhere, including a USB drive, and run `CK3CharacterManager.exe`. All data is stored inside its `data` folder.
+
+**Note**: Windows may show a warning on first run. Click "More info" → "Run anyway".
 
 ---
 
 ## Building Executable
 
-### Using PyInstaller
+On Windows, the easiest way is the script in `packaging/`:
 
-```bash
-# Install PyInstaller
-pip install pyinstaller
-
-# Build executable
-pyinstaller --name "CK3 Character Manager" ^
-            --onefile ^
-            --windowed ^
-            --add-data "assets;assets" ^
-            --icon=assets/icon.ico ^
-            app.py
+```bat
+packaging\build_windows.bat
 ```
 
-The executable will be created in the `dist/` folder.
+It creates the virtual environment, installs the dependencies and runs PyInstaller. The program is created in `dist\CK3CharacterManager\`. If [Inno Setup](https://jrsoftware.org/isinfo.php) is installed, it also creates the installer in `installer_output\`.
 
-### Using Nuitka (Alternative - Better Performance)
+To build the portable version, copy the `dist\CK3CharacterManager` folder, add an empty file named `portable.txt` next to the `.exe`, and zip it.
 
-```bash
-# Install Nuitka
-pip install nuitka
-
-# Build executable
-python -m nuitka --standalone ^
-                 --onefile ^
-                 --windows-disable-console ^
-                 --output-filename="CK3-Character-Manager.exe" ^
-                 --windows-icon-from-ico=assets/icon.ico ^
-                 app.py
-```
+A GitHub Actions workflow (`.github/workflows/build-windows.yml`) builds the installer on Windows: open the **Actions** tab and run **Build Windows installer**.
 
 ---
 
@@ -208,10 +194,13 @@ DNA in CK3 has two values for each gene. When you customize a character, childre
 
 **Solution**: Use the DNA Duplicator!
 
-1. Paste DNA into the editor
-2. Click **"Make Persistent DNA (Heritable)"** or press `Ctrl+D`
+1. Paste DNA into the **Default** tab
+2. The **Persistent/Heritable** tab fills in automatically (you can also press `Ctrl+D`)
 3. The tool copies the first value to the second value
-4. Children will now consistently inherit your customizations
+4. Both DNA versions are saved with the character when you click **Save**
+5. Children will now consistently inherit your customizations
+
+**Export / Import**: use **Export DNA** to save the open tab as a `.txt` file, and **Import DNA** to load one into the open tab.
 
 **Example**:
 
@@ -267,45 +256,53 @@ Use the **View** menu to toggle modes:
 CK3-Character-App/
 ├── app.py                       # Application entry point
 ├── requirements.txt             # Python dependencies
+├── requirements-build.txt       # Dependencies for building the executable
 ├── LICENSE                      # MIT License
 ├── README.md                    # This file
+├── CHANGELOG.md                 # Version history
 ├── src/
-│   ├── core/                    # Core functionality
-│   │   ├── dna_duplicator.py    # DNA duplication logic
-│   │   ├── gallery_manager.py   # Character gallery management
-│   │   ├── coa_manager.py       # CoA gallery management
+│   ├── paths.py                 # Data and resource folders (source, installer, portable)
+│   ├── version.py               # Program version
+│   ├── core/                    # Core logic
+│   │   ├── dna_duplicator.py    # DNA duplication and validation
+│   │   ├── gallery_manager.py   # Character galleries and portraits
+│   │   ├── coa_manager.py       # CoA galleries and images
 │   │   └── database_manager.py  # Multi-database system
 │   ├── ui/                      # User interface
-│   │   ├── main_window.py       # Main application window
-│   │   ├── image_cropper.py     # Image crop dialog
-│   │   └── database_dialogs.py  # Database management dialogs
-│   └── utils/                   # Utility functions
-│       └── clipboard.py         # Clipboard operations
-├── assets/                      # Icons and resources
-├── build/                       # Build scripts and configs
-└── databases/                   # Application data (auto-created)
-    ├── db_config.json           # Database configuration
-    ├── default/                 # Default database
-    │   ├── character_data/      # Character galleries
-    │   ├── portraits/           # Character portraits
-    │   ├── coa_data/            # CoA galleries
-    │   └── coa_images/          # CoA images
-    └── backups/                 # Database backups
+│   │   ├── main_window.py       # Main window
+│   │   ├── image_cropper.py     # Portrait crop dialog
+│   │   ├── tag_autocomplete.py  # Tag suggestions
+│   │   ├── database_dialogs.py  # Database dialogs
+│   │   ├── style.py             # Shared colors and fonts
+│   │   └── credits_dialog.py    # Credits window
+│   └── utils/                   # Utilities (clipboard, config, i18n, theme, backups)
+├── locales/                     # Translations (12 languages)
+├── packaging/                   # Build files: PyInstaller spec, Inno Setup script, build scripts
+├── .github/workflows/           # GitHub Actions: Windows build
+└── databases/                   # Your data (not stored in Git)
 ```
 
 ---
 
 ## Data Storage
 
-- **Location**: `databases/` folder (created automatically)
-- **Database config**: Stored in `db_config.json`
-- **Multiple databases**: Each database has its own folder structure
-- **Character data**: Stored in `<database>/character_data/` as JSON files
-- **Character portraits**: Stored in `<database>/portraits/` as PNG files
-- **CoA data**: Stored in `<database>/coa_data/` as JSON files
-- **CoA images**: Stored in `<database>/coa_images/` as PNG files
-- **Backups**: Created in `databases/backups/` as ZIP files with timestamps
-- **Export**: Use gallery export to share specific collections
+Where your data is stored depends on how you run the program:
+
+| How you run it | Data folder |
+|---|---|
+| From source (`python app.py`) | `databases/` inside the project folder |
+| Installer | The folder chosen during installation (default `Documents\CK3CharacterManager`) |
+| Portable | `data\` inside the portable folder (used when `portable.txt` is next to the `.exe`) |
+
+Inside the data folder:
+
+- **Database config**: `db_config.json`
+- **Each database**: its own folder `Database_<name>/`
+- **Characters**: `character_data/characters.json`, with portraits in `character_data/images/` (WebP for new portraits, PNG for older ones)
+- **CoA**: `coa_data/coats_of_arms.json`, with images in `coa_data/images/`
+- **Backups**: `backups/` as ZIP files with timestamps
+- **Log**: `log/log.txt` (up to 50 MB; one previous copy is kept)
+- **Export**: use gallery export to share specific collections
 
 ---
 
