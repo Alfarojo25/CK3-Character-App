@@ -402,5 +402,8 @@
   "fav_only": "Apenas favoritos",
   "dna_tab_base64": "Base64",
   "mw_webm_no_preview": "WebM: sem pré-visualização (instale o ffmpeg para ver)",
-  "mw_webm_coa_only": "Arquivos WebM são permitidos apenas para personagens."
+  "mw_webm_coa_only": "Arquivos WebM são permitidos apenas para personagens.",
+  "quick_add": "Adicionar da área de transferência",
+  "quick_add_invalid": "A área de transferência não tem DNA válido (texto ou Base64).",
+  "quick_add_coa_only": "Adicionar da área de transferência é apenas para personagens."
 }

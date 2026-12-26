@@ -402,5 +402,8 @@
   "fav_only": "Solo favoritos",
   "dna_tab_base64": "Base64",
   "mw_webm_no_preview": "WebM: sin vista previa (instala ffmpeg para verla)",
-  "mw_webm_coa_only": "Los archivos WebM solo se permiten para personajes."
+  "mw_webm_coa_only": "Los archivos WebM solo se permiten para personajes.",
+  "quick_add": "Añadir desde portapapeles",
+  "quick_add_invalid": "El portapapeles no contiene ADN válido (normal o Base64).",
+  "quick_add_coa_only": "Añadir desde portapapeles solo sirve para personajes."
 }

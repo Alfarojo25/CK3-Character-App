@@ -621,6 +621,7 @@ class CK3CharacterApp(tk.Tk):
         
         self._button_grid(btn_grid, [
             [(self.i18n.t('new'), self.new_character), (self.i18n.t('copy'), self.copy_character)],
+            [(self.i18n.t('quick_add'), self.quick_add_from_clipboard)],
             [(self.i18n.t('delete'), self.delete_character)],
             [(self.i18n.t('refresh'), self.refresh_current_view)],
         ], bg=S.CARD)
@@ -1361,6 +1362,38 @@ class CK3CharacterApp(tk.Tk):
         self.portrait_photo = None
         self.portrait_canvas.configure(width=450, height=450)
     
+    def quick_add_from_clipboard(self):
+        """Create a character from DNA in the clipboard (plain or Base64), e.g. copied from CK3."""
+        if self.current_mode == "coa":
+            messagebox.showinfo(self.i18n.t("info"), self.i18n.t("quick_add_coa_only"))
+            return
+        if not self.current_gallery_name:
+            messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("select_gallery_first"))
+            return
+        try:
+            raw = self.clipboard_get().strip()
+        except tk.TclError:
+            raw = ""
+        dna = decode_dna(raw)
+        if not raw or not validate_dna(dna)[0]:
+            messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("quick_add_invalid"))
+            return
+        name = self._ask_text(self.i18n.t("quick_add"), self.i18n.t("enter_character_name"), parent=self)
+        if not name:
+            return
+        persistent = duplicate_dna(dna)
+        if persistent.startswith("Error:"):
+            persistent = ""
+        char_id = self.gallery_manager.add_character(self.current_gallery_name, name, dna=dna,
+                                                     dna_persistent=persistent)
+        if char_id:
+            self.update_tag_autocomplete()
+            self.filter_characters()
+            self._select_in_list(name)
+            self.set_status(self.i18n.t("character_created", name=name))
+        else:
+            messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_create_character"))
+
     def new_character(self):
         """Create a new character (or a new CoA in CoA mode)."""
         if self.current_mode == "coa":

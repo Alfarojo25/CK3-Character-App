@@ -402,5 +402,8 @@
   "fav_only": "仅显示收藏",
   "dna_tab_base64": "Base64",
   "mw_webm_no_preview": "WebM：无预览（安装 ffmpeg 后可查看）",
-  "mw_webm_coa_only": "WebM 文件仅可用于角色。"
+  "mw_webm_coa_only": "WebM 文件仅可用于角色。",
+  "quick_add": "从剪贴板添加",
+  "quick_add_invalid": "剪贴板中没有有效的 DNA（普通文本或 Base64）。",
+  "quick_add_coa_only": "从剪贴板添加仅适用于角色。"
 }

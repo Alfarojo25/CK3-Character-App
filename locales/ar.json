@@ -402,5 +402,8 @@
   "fav_only": "المفضلة فقط",
   "dna_tab_base64": "Base64",
   "mw_webm_no_preview": "WebM: لا توجد معاينة (ثبّت ffmpeg لعرضها)",
-  "mw_webm_coa_only": "ملفات WebM مسموحة للشخصيات فقط."
+  "mw_webm_coa_only": "ملفات WebM مسموحة للشخصيات فقط.",
+  "quick_add": "إضافة من الحافظة",
+  "quick_add_invalid": "الحافظة لا تحتوي على DNA صالح (نص عادي أو Base64).",
+  "quick_add_coa_only": "الإضافة من الحافظة للشخصيات فقط."
 }

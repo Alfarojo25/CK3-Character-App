@@ -2,6 +2,12 @@
 
 All notable changes to CK3 Character & CoA Manager will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- Add from clipboard: copy DNA (plain or Base64) and press the new button to create a character with it. The persistent DNA is generated automatically.
+
 ## [2.6.0] - 2026-12-26
 
 ### Added

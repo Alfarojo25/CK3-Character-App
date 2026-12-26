@@ -402,5 +402,8 @@
   "fav_only": "お気に入りのみ",
   "dna_tab_base64": "Base64",
   "mw_webm_no_preview": "WebM: プレビューなし（表示するには ffmpeg をインストール）",
-  "mw_webm_coa_only": "WebM ファイルはキャラクターにのみ使用できます。"
+  "mw_webm_coa_only": "WebM ファイルはキャラクターにのみ使用できます。",
+  "quick_add": "クリップボードから追加",
+  "quick_add_invalid": "クリップボードに有効なDNA（テキストまたはBase64）がありません。",
+  "quick_add_coa_only": "クリップボードからの追加はキャラクター専用です。"
 }

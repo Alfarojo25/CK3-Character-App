@@ -402,5 +402,8 @@
   "fav_only": "Favoris uniquement",
   "dna_tab_base64": "Base64",
   "mw_webm_no_preview": "WebM : pas d'aperçu (installez ffmpeg pour le voir)",
-  "mw_webm_coa_only": "Les fichiers WebM ne sont autorisés que pour les personnages."
+  "mw_webm_coa_only": "Les fichiers WebM ne sont autorisés que pour les personnages.",
+  "quick_add": "Ajouter depuis le presse-papiers",
+  "quick_add_invalid": "Le presse-papiers ne contient pas d'ADN valide (texte ou Base64).",
+  "quick_add_coa_only": "L'ajout depuis le presse-papiers ne concerne que les personnages."
 }
