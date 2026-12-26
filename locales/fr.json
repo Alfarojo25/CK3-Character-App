@@ -388,5 +388,15 @@
   "dna_import_error": "Impossible de lire ou d'enregistrer le fichier ADN :\n{error}",
   "dna_nothing_to_export": "Il n'y a aucun ADN à exporter.",
   "dna_exported": "ADN exporté : {name}",
-  "dna_imported": "ADN importé : {name}"
+  "dna_imported": "ADN importé : {name}",
+  "dlg_use_full": "Utiliser l'image entière",
+  "menu_help_bugs": "Signaler un bug (GitHub)",
+  "menu_help_reddit": "Signaler un bug (Reddit)",
+  "menu_help_dna_search": "Chercher de l'ADN (r/CKTinder)",
+  "db_copy_question": "Copier vos données dans le nouveau dossier ?",
+  "db_copy_options": "Oui : copier les données (recommandé)\nNon : utiliser le nouveau dossier vide\nAnnuler : retour",
+  "db_copy_failed": "Échec de la copie",
+  "db_copy_mismatch": "La copie ne correspond pas à l'original. Rien n'a été modifié.",
+  "db_copy_target_exists": "Le nouveau dossier contient déjà une base. Choisis un dossier vide.",
+  "refresh": "Actualiser"
 }

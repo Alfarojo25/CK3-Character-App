@@ -4,6 +4,7 @@ Shows a small list of already used tags while typing in a comma-separated tag bo
 """
 
 import tkinter as tk
+from . import style as S
 from typing import Callable, List
 
 
@@ -13,7 +14,7 @@ class TagAutocomplete:
     MAX_SUGGESTIONS = 8
 
     def __init__(self, text_widget: tk.Text, get_known_tags: Callable[[], List[str]],
-                 bg: str = "#16181c", fg: str = "#e6e9ef", select_bg: str = "#2d4a7a"):
+                 bg: str = S.DEEP, fg: str = S.TEXT, select_bg: str = S.SELECT):
         self.text = text_widget
         self.get_known_tags = get_known_tags
         self.colors = (bg, fg, select_bg)
@@ -100,8 +101,8 @@ class TagAutocomplete:
             self.popup.wm_overrideredirect(True)
             bg, fg, sel = self.colors
             self.listbox = tk.Listbox(self.popup, bg=bg, fg=fg, selectbackground=sel,
-                                      selectforeground="#ffffff", activestyle="none",
-                                      highlightthickness=1, highlightbackground="#3a3f49",
+                                      selectforeground=S.ON_ACCENT, activestyle="none",
+                                      highlightthickness=1, highlightbackground=S.BORDER,
                                       borderwidth=0, exportselection=False)
             self.listbox.pack(fill="both", expand=True)
             self.listbox.bind("<ButtonRelease-1>", self._on_click)

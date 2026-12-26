@@ -388,5 +388,15 @@
   "dna_import_error": "DNA 파일을 읽거나 저장할 수 없습니다:\n{error}",
   "dna_nothing_to_export": "내보낼 DNA가 없습니다.",
   "dna_exported": "DNA를 내보냈습니다: {name}",
-  "dna_imported": "DNA를 가져왔습니다: {name}"
+  "dna_imported": "DNA를 가져왔습니다: {name}",
+  "dlg_use_full": "전체 이미지 사용",
+  "menu_help_bugs": "버그 신고 (GitHub)",
+  "menu_help_reddit": "버그 신고 (Reddit)",
+  "menu_help_dna_search": "DNA 찾기 (r/CKTinder)",
+  "db_copy_question": "데이터를 새 폴더로 복사할까요?",
+  "db_copy_options": "예: 데이터 복사 (권장)\n아니요: 빈 새 폴더 사용\n취소: 돌아가기",
+  "db_copy_failed": "복사 실패",
+  "db_copy_mismatch": "복사본이 원본과 일치하지 않습니다. 아무것도 변경되지 않았습니다.",
+  "db_copy_target_exists": "새 폴더에 이미 데이터베이스가 있습니다. 빈 폴더를 선택하세요.",
+  "refresh": "새로 고침"
 }

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Settings Dialog
 Application settings and preferences.
@@ -7,7 +7,23 @@ Application settings and preferences.
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 import os
+from . import style as S
 from .style import ui_font, style_window
+
+
+def _count_items(base_dir: str) -> tuple:
+    """(characters, coats of arms) stored in every database under base_dir."""
+    import json, glob as _glob
+    characters = coas = 0
+    for path in _glob.glob(os.path.join(base_dir, "Database_*", "character_data", "characters.json")):
+        with open(path, encoding="utf-8-sig") as f:
+            characters += sum(len(g.get("characters", [])) for g in json.load(f))
+    for path in _glob.glob(os.path.join(base_dir, "Database_*", "coa_data", "coats_of_arms.json")):
+        with open(path, encoding="utf-8-sig") as f:
+            data = json.load(f)
+        galleries = data if isinstance(data, list) else [data]
+        coas += sum(len(g.get("coats_of_arms", [])) for g in galleries if isinstance(g, dict))
+    return characters, coas
 
 
 class SettingsDialog(tk.Toplevel):
@@ -33,7 +49,7 @@ class SettingsDialog(tk.Toplevel):
         
         self.title(self.i18n.t("settings_title"))
         self.geometry("600x500")
-        self.configure(bg="#1f2227")
+        self.configure(bg=S.PANEL)
         self.resizable(False, False)
         
         # Make dialog modal
@@ -46,7 +62,7 @@ class SettingsDialog(tk.Toplevel):
     def setup_ui(self):
         """Setup the dialog UI."""
         # Main container
-        main_frame = tk.Frame(self, bg="#1f2227", padx=20, pady=20)
+        main_frame = tk.Frame(self, bg=S.PANEL, padx=20, pady=20)
         main_frame.pack(fill="both", expand=True)
         
         # Title
@@ -54,8 +70,8 @@ class SettingsDialog(tk.Toplevel):
             main_frame,
             text=self.i18n.t("settings_title"),
             font=ui_font(16, "bold"),
-            bg="#1f2227",
-            fg="#e6e9ef"
+            bg=S.PANEL,
+            fg=S.TEXT
         )
         title_label.pack(pady=(0, 20))
         
@@ -64,22 +80,22 @@ class SettingsDialog(tk.Toplevel):
         notebook.pack(fill="both", expand=True)
         
         # General tab
-        general_tab = tk.Frame(notebook, bg="#1f2227")
+        general_tab = tk.Frame(notebook, bg=S.PANEL)
         notebook.add(general_tab, text=self.i18n.t("settings_tab_general"))
         self.setup_general_tab(general_tab)
         
         # Backup tab
-        backup_tab = tk.Frame(notebook, bg="#1f2227")
+        backup_tab = tk.Frame(notebook, bg=S.PANEL)
         notebook.add(backup_tab, text=self.i18n.t("settings_tab_backup"))
         self.setup_backup_tab(backup_tab)
         
         # Sorting tab
-        sorting_tab = tk.Frame(notebook, bg="#1f2227")
+        sorting_tab = tk.Frame(notebook, bg=S.PANEL)
         notebook.add(sorting_tab, text=self.i18n.t("settings_tab_sorting"))
         self.setup_sorting_tab(sorting_tab)
         
         # Buttons
-        btn_frame = tk.Frame(main_frame, bg="#1f2227")
+        btn_frame = tk.Frame(main_frame, bg=S.PANEL)
         btn_frame.pack(pady=(15, 0))
         
         ttk.Button(
@@ -98,7 +114,7 @@ class SettingsDialog(tk.Toplevel):
     
     def setup_general_tab(self, parent):
         """Setup general settings tab."""
-        container = tk.Frame(parent, bg="#1f2227", padx=20, pady=20)
+        container = tk.Frame(parent, bg=S.PANEL, padx=20, pady=20)
         container.pack(fill="both", expand=True)
         
         # Database directory
@@ -106,11 +122,11 @@ class SettingsDialog(tk.Toplevel):
             container,
             text=self.i18n.t("settings_database_directory"),
             font=ui_font(11, "bold"),
-            bg="#1f2227",
-            fg="#e6e9ef"
+            bg=S.PANEL,
+            fg=S.TEXT
         ).pack(anchor="w", pady=(0, 5))
         
-        dir_frame = tk.Frame(container, bg="#1f2227")
+        dir_frame = tk.Frame(container, bg=S.PANEL)
         dir_frame.pack(fill="x", pady=(0, 15))
         
         self.db_dir_var = tk.StringVar()
@@ -118,11 +134,19 @@ class SettingsDialog(tk.Toplevel):
             dir_frame,
             textvariable=self.db_dir_var,
             font=ui_font(10),
-            bg="#16181c",
-            fg="#e6e9ef",
-            insertbackground="white",
+            width=60,
+            bg=S.DEEP,
+            fg=S.TEXT,
+            readonlybackground=S.DEEP,
+            disabledforeground=S.TEXT,
+            selectbackground=S.ACCENT,
+            selectforeground=S.ON_ACCENT,
+            highlightthickness=1,
+            highlightbackground=S.CARD,
+            relief="flat",
+            insertbackground=S.TEXT,
             state="readonly"
-        ).pack(side="left", fill="x", expand=True, padx=(0, 5))
+        ).pack(side="left", fill="x", expand=True, padx=(0, 5), ipady=4)
         
         ttk.Button(
             dir_frame,
@@ -136,12 +160,12 @@ class SettingsDialog(tk.Toplevel):
             container,
             text=self.i18n.t("settings_theme"),
             font=ui_font(11, "bold"),
-            bg="#1f2227",
-            fg="#e6e9ef"
+            bg=S.PANEL,
+            fg=S.TEXT
         ).pack(anchor="w", pady=(0, 5))
         
         self.theme_var = tk.StringVar()
-        theme_frame = tk.Frame(container, bg="#1f2227")
+        theme_frame = tk.Frame(container, bg=S.PANEL)
         theme_frame.pack(fill="x", pady=(0, 15))
         
         ttk.Radiobutton(
@@ -160,7 +184,7 @@ class SettingsDialog(tk.Toplevel):
     
     def setup_backup_tab(self, parent):
         """Setup backup settings tab."""
-        container = tk.Frame(parent, bg="#1f2227", padx=20, pady=20)
+        container = tk.Frame(parent, bg=S.PANEL, padx=20, pady=20)
         container.pack(fill="both", expand=True)
         
         # Auto backup enabled
@@ -170,24 +194,24 @@ class SettingsDialog(tk.Toplevel):
             text=self.i18n.t("settings_auto_backup_enabled"),
             variable=self.auto_backup_var,
             font=ui_font(11, "bold"),
-            bg="#1f2227",
-            fg="#e6e9ef",
-            selectcolor="#16181c",
-            activebackground="#1f2227",
-            activeforeground="#e6e9ef",
+            bg=S.PANEL,
+            fg=S.TEXT,
+            selectcolor=S.DEEP,
+            activebackground=S.PANEL,
+            activeforeground=S.TEXT,
             command=self.toggle_backup_options
         ).pack(anchor="w", pady=(0, 15))
         
         # Backup interval
-        interval_frame = tk.Frame(container, bg="#1f2227")
+        interval_frame = tk.Frame(container, bg=S.PANEL)
         interval_frame.pack(fill="x", pady=(0, 15))
         
         tk.Label(
             interval_frame,
             text=self.i18n.t("settings_backup_interval"),
             font=ui_font(10),
-            bg="#1f2227",
-            fg="#b8bfcc"
+            bg=S.PANEL,
+            fg=S.TEXT_2
         ).pack(side="left", padx=(0, 10))
         
         self.interval_var = tk.StringVar()
@@ -201,15 +225,15 @@ class SettingsDialog(tk.Toplevel):
         self.interval_combo.pack(side="left")
         
         # Max backups
-        max_frame = tk.Frame(container, bg="#1f2227")
+        max_frame = tk.Frame(container, bg=S.PANEL)
         max_frame.pack(fill="x", pady=(0, 15))
         
         tk.Label(
             max_frame,
             text=self.i18n.t("settings_max_backups"),
             font=ui_font(10),
-            bg="#1f2227",
-            fg="#b8bfcc"
+            bg=S.PANEL,
+            fg=S.TEXT_2
         ).pack(side="left", padx=(0, 10))
         
         self.max_backups_var = tk.IntVar()
@@ -220,22 +244,22 @@ class SettingsDialog(tk.Toplevel):
             textvariable=self.max_backups_var,
             width=10,
             font=ui_font(10),
-            bg="#16181c",
-            fg="#e6e9ef",
-            insertbackground="white",
-            buttonbackground="#1f2227"
+            bg=S.DEEP,
+            fg=S.TEXT,
+            insertbackground=S.TEXT,
+            buttonbackground=S.PANEL
         ).pack(side="left")
         
         # Backup info
-        info_frame = tk.Frame(container, bg="#16181c", relief="ridge", borderwidth=1)
+        info_frame = tk.Frame(container, bg=S.DEEP, relief="ridge", borderwidth=1)
         info_frame.pack(fill="both", expand=True, pady=(15, 0))
         
         tk.Label(
             info_frame,
             text=self.i18n.t("settings_backup_info"),
             font=ui_font(9),
-            bg="#16181c",
-            fg="#b8bfcc",
+            bg=S.DEEP,
+            fg=S.TEXT_2,
             justify="left",
             anchor="w",
             wraplength=500
@@ -243,7 +267,7 @@ class SettingsDialog(tk.Toplevel):
     
     def setup_sorting_tab(self, parent):
         """Setup sorting settings tab."""
-        container = tk.Frame(parent, bg="#1f2227", padx=20, pady=20)
+        container = tk.Frame(parent, bg=S.PANEL, padx=20, pady=20)
         container.pack(fill="both", expand=True)
         
         # Sort by
@@ -251,8 +275,8 @@ class SettingsDialog(tk.Toplevel):
             container,
             text=self.i18n.t("settings_sort_by"),
             font=ui_font(11, "bold"),
-            bg="#1f2227",
-            fg="#e6e9ef"
+            bg=S.PANEL,
+            fg=S.TEXT
         ).pack(anchor="w", pady=(0, 10))
         
         self.sort_by_var = tk.StringVar()
@@ -277,8 +301,8 @@ class SettingsDialog(tk.Toplevel):
             container,
             text=self.i18n.t("settings_sort_order"),
             font=ui_font(11, "bold"),
-            bg="#1f2227",
-            fg="#e6e9ef"
+            bg=S.PANEL,
+            fg=S.TEXT
         ).pack(anchor="w", pady=(20, 10))
         
         self.sort_order_var = tk.StringVar()
@@ -329,18 +353,41 @@ class SettingsDialog(tk.Toplevel):
         if directory:
             self.db_dir_var.set(directory)
     
+    def _move_database_folder(self, old_dir: str, new_dir: str) -> bool:
+        """Ask, copy the databases and verify the copy. Returns False if the user cancelled or it failed."""
+        import shutil, glob as _glob
+        if not old_dir or not os.path.isdir(old_dir):
+            return True  # nothing to copy: just use the new folder
+        choice = messagebox.askyesnocancel(self.i18n.t("db_copy_question"), self.i18n.t("db_copy_options"))
+        if choice is None:
+            return False
+        if choice:
+            if os.path.exists(new_dir) and _glob.glob(os.path.join(new_dir, "Database_*")):
+                messagebox.showerror(self.i18n.t("error"), self.i18n.t("db_copy_target_exists"))
+                return False
+            try:
+                shutil.copytree(old_dir, new_dir, dirs_exist_ok=True,
+                                ignore=shutil.ignore_patterns("log"))
+            except Exception as exc:
+                messagebox.showerror(self.i18n.t("error"), f"{self.i18n.t('db_copy_failed')}: {exc}")
+                return False
+            if _count_items(old_dir) != _count_items(new_dir):
+                messagebox.showerror(self.i18n.t("error"), self.i18n.t("db_copy_mismatch"))
+                return False
+        self.parent.switch_database_directory(new_dir)
+        return True
+
     def save_settings(self):
         """Save settings and close dialog."""
         # Check if any settings changed that require restart
         restart_needed = False
         
-        # Check theme change
-        if self.theme_var.get() != self.app_config.get("theme"):
-            restart_needed = True
-        
-        # Check database directory change
-        if self.db_dir_var.get() != self.app_config.get("database_directory"):
-            restart_needed = True
+        # Database folder change: copy the data first, then switch without restarting
+        old_dir = self.app_config.get("database_directory")
+        new_dir = self.db_dir_var.get().strip()
+        if new_dir and new_dir != old_dir:
+            if not self._move_database_folder(old_dir, new_dir):
+                return
         
         # Save all settings
         self.app_config.set("database_directory", self.db_dir_var.get())
@@ -351,6 +398,10 @@ class SettingsDialog(tk.Toplevel):
         self.app_config.set("sort_by", self.sort_by_var.get())
         self.app_config.set("sort_order", self.sort_order_var.get())
         self.app_config.save()
+        
+        # Theme applies right away, without restart
+        if self.theme_var.get() != self.parent.theme_manager.get_theme_name():
+            self.parent.switch_theme(self.theme_var.get())
         
         # Update auto backup settings
         if self.auto_backup_var.get():

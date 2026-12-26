@@ -388,5 +388,15 @@
   "dna_import_error": "DNAファイルの読み書きに失敗しました:\n{error}",
   "dna_nothing_to_export": "書き出すDNAがありません。",
   "dna_exported": "DNAを書き出しました: {name}",
-  "dna_imported": "DNAを読み込みました: {name}"
+  "dna_imported": "DNAを読み込みました: {name}",
+  "dlg_use_full": "画像全体を使用",
+  "menu_help_bugs": "バグを報告 (GitHub)",
+  "menu_help_reddit": "バグを報告 (Reddit)",
+  "menu_help_dna_search": "DNAを探す (r/CKTinder)",
+  "db_copy_question": "データを新しいフォルダにコピーしますか？",
+  "db_copy_options": "はい：データをコピー（推奨）\nいいえ：空の新しいフォルダを使用\nキャンセル：戻る",
+  "db_copy_failed": "コピーに失敗しました",
+  "db_copy_mismatch": "コピーが元のデータと一致しません。何も変更されていません。",
+  "db_copy_target_exists": "新しいフォルダにはすでにデータベースがあります。空のフォルダを選んでください。",
+  "refresh": "更新"
 }

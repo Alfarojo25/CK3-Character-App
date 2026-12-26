@@ -389,5 +389,14 @@
   "dna_import_error": "Could not read or write the DNA file:\n{error}",
   "dna_nothing_to_export": "There is no DNA to export.",
   "dna_exported": "DNA exported: {name}",
-  "dna_imported": "DNA imported: {name}"
+  "dna_imported": "DNA imported: {name}",
+  "dlg_use_full": "Use full image",
+  "menu_help_bugs": "Report a bug (GitHub)",
+  "menu_help_reddit": "Report a bug (Reddit)",
+  "menu_help_dna_search": "Find DNA (r/CKTinder)",
+  "db_copy_question": "Copy your data to the new folder?",
+  "db_copy_options": "Yes: copy your data (recommended)\nNo: use the new folder empty\nCancel: go back",
+  "db_copy_failed": "Data copy failed",
+  "db_copy_mismatch": "The copy does not match the original (characters or CoAs differ). Nothing was changed.",
+  "db_copy_target_exists": "The new folder already contains a database. Choose an empty folder."
 }

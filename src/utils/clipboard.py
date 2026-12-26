@@ -86,6 +86,33 @@ def get_from_clipboard() -> Optional[str]:
         return None
 
 
+def fit_image(img, size: tuple = (450, 450), background=None):
+    """
+    Fit any image (square, horizontal or vertical) inside size without distorting it.
+    Keeps the whole picture, centered, with empty bands where it does not fill the frame.
+    background=None keeps the bands transparent (used when saving).
+    """
+    img = img.convert("RGBA")
+    scale = min(size[0] / img.width, size[1] / img.height)
+    new_w = max(1, round(img.width * scale))
+    new_h = max(1, round(img.height * scale))
+    resized = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGBA", size, (0, 0, 0, 0) if background is None else background)
+    canvas.paste(resized, ((size[0] - new_w) // 2, (size[1] - new_h) // 2), resized)
+    return canvas
+
+
+def save_full_image(image_path: str, output_path: str, max_size: int = 450) -> bool:
+    """Save the whole picture, keeping its proportions (square, wide or tall), without cropping."""
+    try:
+        img = Image.open(image_path).convert("RGBA")
+        img.thumbnail((max_size, max_size), Image.Resampling.LANCZOS)
+        img.save(output_path, "WEBP", quality=85, method=6)
+        return True
+    except Exception:
+        return False
+
+
 def resize_image(image_path: str, output_path: str, size: tuple = (450, 450)) -> bool:
     """
     Resize an image to specified dimensions.
@@ -100,7 +127,7 @@ def resize_image(image_path: str, output_path: str, size: tuple = (450, 450)) ->
     """
     try:
         img = Image.open(image_path)
-        img_resized = img.convert("RGBA").resize(size, Image.Resampling.LANCZOS)
+        img_resized = fit_image(img, size)
         img_resized.save(output_path, "WEBP", quality=85, method=6)
         return True
     except Exception:
@@ -124,7 +151,7 @@ def crop_image(image_path: str, output_path: str, crop_box: tuple, size: tuple =
         with Image.open(image_path) as img:
             # RGBA works for every source mode (CMYK, palette, grayscale...) and for PNG output
             cropped = img.convert("RGBA").crop(crop_box)
-        cropped_resized = cropped.resize(size, Image.Resampling.LANCZOS)
+        cropped_resized = fit_image(cropped, size)
         cropped_resized.save(output_path, "WEBP", quality=85, method=6)
         return True
     except Exception:
