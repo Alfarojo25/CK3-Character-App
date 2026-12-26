@@ -61,17 +61,17 @@ def install_requirements():
     Returns:
         True si la instalación fue exitosa, False en caso contrario
     """
-    print("📦 Instalando dependencias faltantes...")
+    print("Instalando dependencias faltantes...")
     try:
         subprocess.check_call(
             [sys.executable, '-m', 'pip', 'install'] + REQUIREMENTS,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL
         )
-        print("✅ Dependencias instaladas correctamente")
+        print("Dependencias instaladas correctamente")
         return True
     except subprocess.CalledProcessError as e:
-        print(f"❌ Error al instalar dependencias: {e}")
+        print(f"Error al instalar dependencias: {e}")
         return False
 
 
@@ -82,11 +82,11 @@ def verify_and_install_dependencies():
     all_installed, missing = check_all_requirements()
     
     if all_installed:
-        print("✅ Todas las dependencias están instaladas")
+        print("Todas las dependencias están instaladas")
         return True
     
     if missing:
-        print(f"⚠️ Paquetes faltantes: {', '.join(missing)}")
+        print(f"Paquetes faltantes: {', '.join(missing)}")
         return install_requirements()
     
     return False

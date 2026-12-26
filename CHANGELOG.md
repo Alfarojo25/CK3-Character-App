@@ -50,13 +50,13 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 
 ### Added
 
-- 🐍 **Automatic Python Installation & Verification**
+- **Automatic Python Installation & Verification**
   - Created `install_python.bat` script for automatic Python installation
   - Supports Windows Package Manager (winget) and Chocolatey package managers
   - Automatic Python download and installation if managers not available
   - Integrated dependency verification in `app.py` main entry point
   - REQUIREMENTS list in app.py for easy dependency management
-- 📖 **Quick Start Guides**
+- **Quick Start Guides**
   - Added `INICIO_RAPIDO.txt` (Spanish) - Step-by-step setup instructions
   - Added `QUICK_START.txt` (English) - English version of quick start guide
   - Comprehensive troubleshooting sections
@@ -64,13 +64,13 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 
 ### Fixed
 
-- 🛡️ **CoA Mode Data Loading**
+- **CoA Mode Data Loading**
   - Fixed TypeError in `CoAManager.get_gallery_names()` when loading single object JSON
   - Added automatic JSON structure normalization for single object vs array handling
   - Improved `reload_from_disk()` functionality in CoA mode
   - Gallery list now properly reloads when switching databases in CoA mode
 
-- 🎨 **UI Improvements**
+- **UI Improvements**
   - Fixed character list display in CoA mode (now shows CoAs instead of characters)
   - Implemented mode-aware `filter_characters()` function for proper content filtering
   - Enhanced `on_character_select()` to handle both character and CoA selections
@@ -79,12 +79,12 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 
 ### Changed
 
-- 📝 **File Naming**
+- **File Naming**
   - Renamed `main.py` to `app.py` for clarity
   - Renamed `verify_python.bat` to `install_python.bat`
   - Updated all references in `main.spec`, `README.md`, and configuration files
 
-- 🔄 **Dependency Management**
+- **Dependency Management**
   - Moved from `requirements.txt` to inline REQUIREMENTS list in `app.py`
   - Automatic dependency installation on startup if missing
   - Reduced file clutter with fewer configuration files
@@ -99,17 +99,17 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 
 ### Added
 
-- 📝 **Comprehensive Logging System**
+- **Comprehensive Logging System**
   - Automatic logging to `log/log.txt` with rotation (5MB max, 3 backups)
   - All operations logged: character CRUD, database operations, image handling
   - Detailed logging in core modules (GalleryManager, CoAManager, DatabaseManager)
   - Operation tracking with timestamps, success/failure status, and context
-- 🛡️ **Error Handling & Exception Management**
+- **Error Handling & Exception Management**
   - Global Python exception handler (`sys.excepthook`) for uncaught errors
   - Tkinter exception handler (`report_callback_exception`) for GUI errors
   - Full stack traces logged for all exceptions
   - User-friendly error dialogs with technical details logged
-- 🔍 **Operation Tracking**
+- **Operation Tracking**
   - Character operations: create, save, update, delete
   - Gallery operations: create, save, reload
   - CoA operations: add, delete, image handling
@@ -131,7 +131,7 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 
 ### Added
 
-- 🌐 **Multi-Language Support**
+- **Multi-Language Support**
   - Added support for 12 languages
   - English (en) - Default
   - Spanish (es) - Español
@@ -145,17 +145,17 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
   - Russian (ru) - Русский (AI-translated)
   - Ukrainian (uk) - Українська (AI-translated)
   - Arabic (ar) - العربية (AI-translated)
-- 🔤 **Language Menu**
+- **Language Menu**
   - Easy language switching from the menu bar
   - Native language names displayed
   - Persistent language preference
-- 📝 **Translation Note**
+- **Translation Note**
   - Non-English/Spanish translations generated using AI assistance
   - Native speakers welcome to contribute improvements
 
 ### Changed
 
-- 📝 **Full UI Translation**
+- **Full UI Translation**
   - All menus, buttons, and labels translated
   - Dialog boxes and messages in all languages
   - Help text and tooltips localized
@@ -172,44 +172,44 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 
 ### Added
 
-- 🗄️ **Multiple Database System**
+- **Multiple Database System**
   - Create and manage multiple databases
   - Switch between databases on the fly
   - Database backup functionality
   - Support for character-only, CoA-only, or combined databases
   - Database management dialog with statistics
-- 🛡️ **Coat of Arms (CoA) Mode**
+- **Coat of Arms (CoA) Mode**
   - Complete CoA gallery system
   - Parse and display CK3 coat of arms codes
   - Tag-based organization for CoAs
   - Import/Export CoA galleries
   - Automatic mode switching (Character ↔ CoA)
-- 🔄 **Cross-Database Operations**
+- **Cross-Database Operations**
   - Move characters between databases
   - Move CoAs between databases
   - Bulk move operations with selection dialog
-- 📋 **Enhanced Menu System**
+- **Enhanced Menu System**
   - Database menu with full management options
   - View menu for mode switching
   - Help menu with shortcuts and about info
-- ✨ **Improved UI Organization**
+- **Improved UI Organization**
   - Reorganized buttons in 2x2 grid layout
   - Added Edit button for quick access
   - Better button spacing and alignment
   - Width-constrained buttons for consistency
-- 🔍 **Enhanced Search**
+- **Enhanced Search**
   - Context-aware autocomplete (tags/names/CoA IDs)
   - Mode-specific search functionality
   - Clear button for quick filter reset
 
 ### Changed
 
-- 🏗️ **Architecture Improvements**
+- **Architecture Improvements**
   - New `DatabaseManager` for multi-database support
   - New `CoAManager` for coat of arms handling
   - Separated database dialogs into dedicated module
   - Enhanced modular structure
-- 🎨 **UI/UX Improvements**
+- **UI/UX Improvements**
   - DNA editor auto-hides in CoA mode
   - Dynamic title updates based on active mode
   - Better visual organization of controls
@@ -228,31 +228,31 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 
 ### Added
 
-- ✨ Initial release of unified CK3 Character Manager
-- 📁 Character Gallery Management
+- Initial release of unified CK3 Character Manager
+- Character Gallery Management
   - Create, rename, and delete galleries
   - Add, edit, and delete character entries
   - Tag-based organization and search
   - Import/Export gallery functionality
-- 🧬 DNA Duplicator
+- DNA Duplicator
   - Duplicate DNA values for consistent inheritance
   - Validate DNA format
   - Quick copy to clipboard
-- 🎨 Portrait Management
+- Portrait Management
   - Interactive crop tool with drag and zoom
   - Paste from clipboard support
   - Multiple image format support (PNG, JPG, BMP, GIF)
-- ⌨️ Keyboard Shortcuts
+- ⌨Keyboard Shortcuts
   - Ctrl+S: Save character
   - Ctrl+N: New character
   - Ctrl+D: Duplicate DNA
   - Ctrl+V: Paste portrait
   - Ctrl+F: Focus search
   - Delete: Delete character
-- 💾 Persistent Data Storage
+- Persistent Data Storage
   - JSON-based gallery database
   - Automatic image management
-- 🔧 Build System
+- Build System
   - PyInstaller build script
   - Nuitka build script
   - Cross-platform support

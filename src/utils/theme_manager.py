@@ -226,6 +226,28 @@ class ThemeManager:
                     ]
                 }
             },
+            "TRadiobutton": {
+                "configure": {
+                    "background": theme.get_color("bg_secondary"),
+                    "foreground": theme.get_color("fg_primary"),
+                    "indicatorbackground": theme.get_color("entry_bg"),
+                    "indicatorforeground": theme.get_color("fg_primary")
+                },
+                "map": {
+                    "background": [("active", theme.get_color("bg_tertiary"))]
+                }
+            },
+            "TMenubutton": {
+                "configure": {
+                    "background": theme.get_color("button_bg"),
+                    "foreground": theme.get_color("button_fg"),
+                    "arrowcolor": theme.get_color("fg_primary"),
+                    "bordercolor": theme.get_color("entry_border")
+                },
+                "map": {
+                    "background": [("active", theme.get_color("button_hover"))]
+                }
+            },
             "TEntry": {
                 "configure": {
                     "fieldbackground": theme.get_color("entry_bg"),

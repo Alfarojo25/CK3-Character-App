@@ -72,8 +72,34 @@ class CK3CharacterApp(tk.Tk):
         theme = self.theme_manager.get_theme()
         self.configure(bg=theme.get_color("bg_secondary"))
         
+        # Menus and the dropdown lists use the theme colours too
+        menu_opts = {
+            "*Menu.background": "menu_bg", "*Menu.foreground": "menu_fg",
+            "*Menu.activeBackground": "menu_select_bg", "*Menu.activeForeground": "menu_select_fg",
+            "*TCombobox*Listbox.background": "entry_bg", "*TCombobox*Listbox.foreground": "entry_fg",
+            "*TCombobox*Listbox.selectBackground": "listbox_select_bg",
+            "*TCombobox*Listbox.selectForeground": "listbox_select_fg",
+        }
+        for option, color in menu_opts.items():
+            self.option_add(option, theme.get_color(color))
+        self.option_add("*Menu.borderWidth", 0)
+        
+        # Fonts: one family for the whole interface
+        from tkinter import font as tkfont
+        families = set(tkfont.families(self))
+        self.ui_family = next((f for f in ["Segoe UI", "Noto Sans", "Ubuntu", "Cantarell",
+                                           "DejaVu Sans", "Helvetica", "Arial"] if f in families), "Helvetica")
+        for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont",
+                     "TkCaptionFont", "TkSmallCaptionFont", "TkTooltipFont"):
+            tkfont.nametofont(name).configure(family=self.ui_family, size=10)
+        mono = next((f for f in ["Consolas", "DejaVu Sans Mono", "Liberation Mono", "Courier New"]
+                     if f in families), None)
+        if mono:
+            tkfont.nametofont("TkFixedFont").configure(family=mono, size=10)
+        
         # Configure ttk styles
         style = ttk.Style(self)
+        style.theme_use("clam")  # clam honours the colours below on Windows and Linux
         style_config = self.theme_manager.get_style_config()
         for widget_style, config in style_config.items():
             if "configure" in config:
@@ -260,11 +286,6 @@ class CK3CharacterApp(tk.Tk):
     
     def setup_ui(self):
         """Setup the user interface."""
-        style = ttk.Style()
-        style.theme_use('clam')
-        style.configure("TButton", foreground="#ffffff", background="#555555")
-        style.configure("TLabel", foreground="#dddddd", background="#2e2e2e")
-        
         main_frame = tk.Frame(self, bg="#2e2e2e")
         main_frame.pack(fill="both", expand=True, padx=10, pady=10)
         
@@ -280,7 +301,7 @@ class CK3CharacterApp(tk.Tk):
         # Status bar at bottom
         self.status_label = tk.Label(
             self, text=self.i18n.t("status_ready"), bg="#2e2e2e", fg="#888888",
-            font=("TkDefaultFont", 8)
+            font="TkDefaultFont"
         )
         self.status_label.pack(side="bottom", fill="x", padx=5, pady=1)
     
@@ -297,7 +318,7 @@ class CK3CharacterApp(tk.Tk):
         self.gallery_var = tk.StringVar()
         self.gallery_box = ttk.Combobox(
             top_frame, textvariable=self.gallery_var,
-            values=self.gallery_manager.get_gallery_names() + [f"➕ {self.i18n.t('new_gallery')}"],
+            values=self.gallery_manager.get_gallery_names() + [self._new_gallery_label()],
             state="readonly"
         )
         self.gallery_box.pack(side="left", fill="x", expand=True, padx=(5, 0))
@@ -341,7 +362,7 @@ class CK3CharacterApp(tk.Tk):
         self.search_combobox.bind('<Return>', lambda e: self.filter_characters())
         self.search_entry = self.search_combobox  # Mantener compatibilidad con código existente
         
-        ttk.Button(search_box_frame, text="✕", command=self.clear_search, width=2).pack(side="left")
+        ttk.Button(search_box_frame, text="×", command=self.clear_search, width=2).pack(side="left")
         
         # Character listbox
         list_container = tk.Frame(list_frame, bg="#3a3a3a")
@@ -352,7 +373,7 @@ class CK3CharacterApp(tk.Tk):
         
         self.char_listbox = tk.Listbox(
             list_container, bg="#1e1e1e", fg="#eeeeee",
-            font=("Arial", 10), selectmode="single",
+            font=(self.ui_family, 10), selectmode="single",
             yscrollcommand=scrollbar.set, highlightthickness=0
         )
         self.char_listbox.pack(side="left", fill="both", expand=True)
@@ -370,19 +391,19 @@ class CK3CharacterApp(tk.Tk):
         # Row 1
         btn_row1 = tk.Frame(btn_grid, bg="#3a3a3a")
         btn_row1.pack(fill="x", pady=(0, 5))
-        ttk.Button(btn_row1, text=f"➕ {self.i18n.t('new')}", command=self.new_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 5))
-        ttk.Button(btn_row1, text=f"📋 {self.i18n.t('copy')}", command=self.copy_character, width=10).pack(side="left", fill="x", expand=True)
+        ttk.Button(btn_row1, text=f"{self.i18n.t('new')}", command=self.new_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 5))
+        ttk.Button(btn_row1, text=f"{self.i18n.t('copy')}", command=self.copy_character, width=10).pack(side="left", fill="x", expand=True)
         
         # Row 2
         btn_row2 = tk.Frame(btn_grid, bg="#3a3a3a")
         btn_row2.pack(fill="x", pady=(0, 5))
-        ttk.Button(btn_row2, text=f"✏️ {self.i18n.t('edit')}", command=self.edit_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 5))
-        ttk.Button(btn_row2, text=f"🗑️ {self.i18n.t('delete')}", command=self.delete_character, width=10).pack(side="left", fill="x", expand=True)
+        ttk.Button(btn_row2, text=f"{self.i18n.t('edit')}", command=self.edit_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 5))
+        ttk.Button(btn_row2, text=f"{self.i18n.t('delete')}", command=self.delete_character, width=10).pack(side="left", fill="x", expand=True)
         
         # Row 3 - Refresh button
         btn_row3 = tk.Frame(btn_grid, bg="#3a3a3a")
         btn_row3.pack(fill="x")
-        ttk.Button(btn_row3, text=f"🔄 {self.i18n.t('refresh')}", command=self.refresh_current_view).pack(fill="x", expand=True)
+        ttk.Button(btn_row3, text=f"{self.i18n.t('refresh')}", command=self.refresh_current_view).pack(fill="x", expand=True)
     
     def setup_middle_panel(self, parent):
         """Setup middle panel with portrait and tags."""
@@ -390,7 +411,7 @@ class CK3CharacterApp(tk.Tk):
         portrait_frame.pack(side="left", fill="y", padx=10)
         portrait_frame.pack_propagate(False)
         
-        ttk.Label(portrait_frame, text=self.i18n.t("character_portrait"), font=("Arial", 12, "bold")).pack(pady=5)
+        ttk.Label(portrait_frame, text=self.i18n.t("character_portrait"), font=(self.ui_family, 12, "bold")).pack(pady=5)
         
         # Portrait canvas
         self.portrait_canvas = tk.Canvas(
@@ -403,21 +424,21 @@ class CK3CharacterApp(tk.Tk):
         # Portrait buttons
         portrait_btn_frame = tk.Frame(portrait_frame, bg="#2e2e2e")
         portrait_btn_frame.pack(pady=5)
-        ttk.Button(portrait_btn_frame, text=f"📁 {self.i18n.t('change_portrait')}", command=self.change_portrait).pack(side="left", padx=2)
-        ttk.Button(portrait_btn_frame, text=f"📋 {self.i18n.t('paste_from_clipboard')}", command=self.paste_portrait).pack(side="left", padx=2)
+        ttk.Button(portrait_btn_frame, text=f"{self.i18n.t('change_portrait')}", command=self.change_portrait).pack(side="left", padx=2)
+        ttk.Button(portrait_btn_frame, text=f"{self.i18n.t('paste_from_clipboard')}", command=self.paste_portrait).pack(side="left", padx=2)
         
         # Character name
-        ttk.Label(portrait_frame, text=self.i18n.t("character_name"), font=("Arial", 10, "bold")).pack(pady=(15, 5))
+        ttk.Label(portrait_frame, text=self.i18n.t("character_name"), font=(self.ui_family, 10, "bold")).pack(pady=(15, 5))
         self.name_var = tk.StringVar()
-        self.name_entry = ttk.Entry(portrait_frame, textvariable=self.name_var, font=("Arial", 11))
+        self.name_entry = ttk.Entry(portrait_frame, textvariable=self.name_var, font=(self.ui_family, 11))
         self.name_entry.pack(fill="x", padx=10)
         self.name_var.trace_add("write", lambda *args: self.on_data_change())
         
         # Tags section
-        ttk.Label(portrait_frame, text=self.i18n.t("tags_comma_separated"), font=("Arial", 10, "bold")).pack(pady=(15, 5))
+        ttk.Label(portrait_frame, text=self.i18n.t("tags_comma_separated"), font=(self.ui_family, 10, "bold")).pack(pady=(15, 5))
         self.tags_text = tk.Text(
             portrait_frame, wrap="word", bg="#1e1e1e", fg="#eeeeee",
-            font=("Arial", 10), insertbackground="white", height=3
+            font=(self.ui_family, 10), insertbackground="white", height=3
         )
         self.tags_text.pack(fill="x", padx=10, pady=5)
         self.tags_text.bind("<KeyRelease>", lambda e: self.on_data_change())
@@ -427,7 +448,7 @@ class CK3CharacterApp(tk.Tk):
         dna_frame = tk.Frame(parent, bg="#2e2e2e")
         dna_frame.pack(side="right", fill="both", expand=True)
         
-        ttk.Label(dna_frame, text=self.i18n.t("character_dna"), font=("Arial", 12, "bold")).pack(pady=5)
+        ttk.Label(dna_frame, text=self.i18n.t("character_dna"), font=(self.ui_family, 12, "bold")).pack(pady=5)
         
         # DNA text editor
         text_container = tk.Frame(dna_frame, bg="#2e2e2e")
@@ -435,7 +456,7 @@ class CK3CharacterApp(tk.Tk):
         
         self.dna_text = tk.Text(
             text_container, wrap="none", bg="#1e1e1e", fg="#eeeeee",
-            font=("Consolas", 10), insertbackground="white",
+            font="TkFixedFont", insertbackground="white",
             undo=True, maxundo=-1
         )
         self.dna_text.pack(side="left", fill="both", expand=True)
@@ -452,15 +473,19 @@ class CK3CharacterApp(tk.Tk):
         # First row - Main actions
         btn_row1 = tk.Frame(btn_frame, bg="#2e2e2e")
         btn_row1.pack(fill="x", pady=(0, 5))
-        ttk.Button(btn_row1, text=f"🧬 {self.i18n.t('duplicate_dna')}", command=self.duplicate_dna_action).pack(side="left", fill="x", expand=True, padx=(0, 3))
-        ttk.Button(btn_row1, text=f"✓ {self.i18n.t('validate_dna')}", command=self.validate_dna_action).pack(side="left", fill="x", expand=True, padx=3)
-        ttk.Button(btn_row1, text=f"🗑️ {self.i18n.t('clear')}", command=lambda: self.dna_text.delete("1.0", tk.END)).pack(side="left", fill="x", expand=True, padx=(3, 0))
+        ttk.Button(btn_row1, text=f"{self.i18n.t('duplicate_dna')}", command=self.duplicate_dna_action).pack(side="left", fill="x", expand=True, padx=(0, 3))
+        ttk.Button(btn_row1, text=f"{self.i18n.t('validate_dna')}", command=self.validate_dna_action).pack(side="left", fill="x", expand=True, padx=3)
+        ttk.Button(btn_row1, text=f"{self.i18n.t('clear')}", command=lambda: self.dna_text.delete("1.0", tk.END)).pack(side="left", fill="x", expand=True, padx=(3, 0))
         
         # Second row - Save and Copy
         btn_row2 = tk.Frame(btn_frame, bg="#2e2e2e")
         btn_row2.pack(fill="x")
-        ttk.Button(btn_row2, text=f"📋 {self.i18n.t('copy_dna')}", command=self.copy_dna).pack(side="left", fill="x", expand=True, padx=(0, 3))
-        ttk.Button(btn_row2, text=f"💾 {self.i18n.t('save')}", command=self.save_character).pack(side="left", fill="x", expand=True, padx=(3, 0))
+        ttk.Button(btn_row2, text=f"{self.i18n.t('copy_dna')}", command=self.copy_dna).pack(side="left", fill="x", expand=True, padx=(0, 3))
+        ttk.Button(btn_row2, text=f"{self.i18n.t('save')}", command=self.save_character).pack(side="left", fill="x", expand=True, padx=(3, 0))
+    
+    def _new_gallery_label(self) -> str:
+        """Text of the 'new gallery' entry in the gallery list (translated)."""
+        return f"+ {self.i18n.t('new_gallery')}"
     
     def _is_typing(self) -> bool:
         """True when keyboard focus is in a text field."""
@@ -531,7 +556,7 @@ class CK3CharacterApp(tk.Tk):
     def on_gallery_change(self, event=None):
         """Handle gallery selection change."""
         name = self.gallery_var.get()
-        if name == "➕ New Gallery...":
+        if name == self._new_gallery_label():
             self.create_new_gallery()
         else:
             self.load_gallery(name)
@@ -541,7 +566,7 @@ class CK3CharacterApp(tk.Tk):
         name = simpledialog.askstring("New Gallery", "Enter gallery name:", parent=self)
         if name:
             if self._mgr().create_gallery(name):
-                self.gallery_box["values"] = self._mgr().get_gallery_names() + ["➕ New Gallery..."]
+                self.gallery_box["values"] = self._mgr().get_gallery_names() + [self._new_gallery_label()]
                 self.gallery_var.set(name)
                 self.load_gallery(name)
                 self.set_status(self.i18n.t("gallery_created", name=name))
@@ -562,7 +587,7 @@ class CK3CharacterApp(tk.Tk):
         if new_name:
             if self._mgr().rename_gallery(self.current_gallery_name, new_name):
                 self.current_gallery_name = new_name
-                self.gallery_box["values"] = self._mgr().get_gallery_names() + ["➕ New Gallery..."]
+                self.gallery_box["values"] = self._mgr().get_gallery_names() + [self._new_gallery_label()]
                 self.gallery_var.set(new_name)
                 self.set_status(self.i18n.t("gallery_renamed", name=new_name))
             else:
@@ -576,7 +601,7 @@ class CK3CharacterApp(tk.Tk):
                               self.i18n.t("delete_gallery_confirm", name=self.current_gallery_name)):
             if self._mgr().delete_gallery(self.current_gallery_name):
                 galleries = self._mgr().get_gallery_names()
-                self.gallery_box["values"] = galleries + ["➕ New Gallery..."]
+                self.gallery_box["values"] = galleries + [self._new_gallery_label()]
                 if galleries:
                     self.current_gallery_name = galleries[0]
                     self.gallery_var.set(galleries[0])
@@ -608,7 +633,7 @@ class CK3CharacterApp(tk.Tk):
         if not name:
             return
         if self._mgr().import_gallery(folder, name.strip()):
-            self.gallery_box["values"] = self._mgr().get_gallery_names() + ["➕ New Gallery..."]
+            self.gallery_box["values"] = self._mgr().get_gallery_names() + [self._new_gallery_label()]
             self.gallery_var.set(name.strip())
             self.load_gallery(name.strip())
             messagebox.showinfo(self.i18n.t("success"), self.i18n.t("gallery_imported", name=name.strip()))
@@ -1195,7 +1220,7 @@ class CK3CharacterApp(tk.Tk):
             messagebox.showinfo(self.i18n.t("validation"), self.i18n.t("dna_valid"))
             self.set_status(self.i18n.t("dna_is_valid"))
         else:
-            messagebox.showerror(self.i18n.t("validation_error"), f"✗ {error_msg}")
+            messagebox.showerror(self.i18n.t("validation_error"), f"{error_msg}")
             self.set_status(self.i18n.t("dna_validation_failed"), "#FF0000")
     
     def copy_dna(self):
@@ -1440,7 +1465,7 @@ class CK3CharacterApp(tk.Tk):
             self.coa_manager.reload_from_disk()
             galleries = self.coa_manager.get_gallery_names()
         
-        self.gallery_box['values'] = galleries + ["➕ New Gallery..."]
+        self.gallery_box['values'] = galleries + [self._new_gallery_label()]
         
         if galleries:
             self.gallery_var.set(galleries[0])
