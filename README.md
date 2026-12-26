@@ -322,7 +322,6 @@ Inside the data folder:
   sudo apt install xclip
   ```
 
-```
 
 - **macOS**: Built-in support via `pbcopy`
 
@@ -400,4 +399,3 @@ For issues, questions, or suggestions:
 **Made for the CK3 modding community**
 
 </div>
-```
