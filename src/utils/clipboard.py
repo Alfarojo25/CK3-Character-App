@@ -1,4 +1,4 @@
-﻿"""
+"""
 Utility functions for clipboard operations and image handling.
 """
 
@@ -100,8 +100,8 @@ def resize_image(image_path: str, output_path: str, size: tuple = (450, 450)) ->
     """
     try:
         img = Image.open(image_path)
-        img_resized = img.resize(size, Image.Resampling.LANCZOS)
-        img_resized.save(output_path)
+        img_resized = img.convert("RGBA").resize(size, Image.Resampling.LANCZOS)
+        img_resized.save(output_path, "WEBP", quality=85, method=6)
         return True
     except Exception:
         return False
@@ -125,7 +125,7 @@ def crop_image(image_path: str, output_path: str, crop_box: tuple, size: tuple =
             # RGBA works for every source mode (CMYK, palette, grayscale...) and for PNG output
             cropped = img.convert("RGBA").crop(crop_box)
         cropped_resized = cropped.resize(size, Image.Resampling.LANCZOS)
-        cropped_resized.save(output_path)
+        cropped_resized.save(output_path, "WEBP", quality=85, method=6)
         return True
     except Exception:
         return False
