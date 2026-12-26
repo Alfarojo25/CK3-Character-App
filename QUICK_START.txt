@@ -40,13 +40,18 @@ Option B (Using Terminal):
 
 4. Press Enter and wait for the application to start
 
+Option C (No Python needed - Windows installer or portable version):
+1. Download the Windows installer or the portable .zip from the Releases page on GitHub
+2. Run the installer, or extract the .zip and open CK3CharacterManager.exe
+3. On Linux, use the .run installer, the AppImage or the portable .tar.gz from the same page
+
 
 KEYBOARD SHORTCUTS
 ─────────────────────────────────────────────────────────────────────────────
 
 Ctrl+S       - Save current character/CoA
 Ctrl+N       - New character/CoA
-Ctrl+D       - Duplicate DNA (Character mode only)
+Ctrl+D       - Create persistent heritable DNA (Character mode only)
 Ctrl+Alt+V   - Paste portrait image from clipboard
 Ctrl+C       - Copy character/CoA
 Ctrl+F       - Focus search box
@@ -62,7 +67,9 @@ Error: "Python not found"
 
 Error: "No module named PIL"
    → Open a terminal as administrator
-   → Run: pip install Pillow
+   → Create the environment once: python -m venv .venv
+   → Activate it: .venv\Scripts\activate
+   → Install: pip install -r requirements.txt
    → Try again: python app.py
 
 Error: "Access denied" when running install_python.bat
@@ -88,7 +95,11 @@ MAIN FEATURES
 ✓ Create and manage CK3 characters
 ✓ Manage coats of arms (CoA)
 ✓ Edit character DNA
+✓ Automatic persistent (heritable) DNA tab
+✓ Import and export DNA as .txt
 ✓ Copy and duplicate characters
+✓ Automatic saving
+✓ Change language and theme without restarting
 ✓ Manage multiple databases
 ✓ Export and import data
 ✓ Multi-language support
@@ -101,6 +112,7 @@ install_python.bat      - Script to install Python
 app.py                  - Main application file
 README.md               - Complete documentation
 config.json             - Application configuration
+portable.txt            - Present only in the portable version: keeps data inside its folder
 databases/              - Database folder
 log/                    - Log files
 
@@ -150,13 +162,18 @@ Opción B (Usando terminal):
 
 4. Presiona Enter y espera a que la aplicación inicie
 
+Opción C (sin instalar Python - instalador o versión portable de Windows):
+1. Descarga el instalador de Windows o el .zip portable desde la página de Releases en GitHub
+2. Ejecuta el instalador, o descomprime el .zip y abre CK3CharacterManager.exe
+3. En Linux, usa el instalador .run, el AppImage o el .tar.gz portable de la misma página
+
 
 ATAJOS DE TECLADO
 ─────────────────────────────────────────────────────────────────────────────
 
 Ctrl+S       - Guardar personaje/CoA actual
 Ctrl+N       - Nuevo personaje/CoA
-Ctrl+D       - Duplicar DNA (solo en modo de personaje)
+Ctrl+D       - Crear DNA persistente heredable (solo en modo de personaje)
 Ctrl+Alt+V   - Pegar imagen de retrato desde portapapeles
 Ctrl+C       - Copiar personaje/CoA
 Ctrl+F       - Enfocar cuadro de búsqueda
@@ -172,7 +189,9 @@ Error: "Python no se encuentra"
 
 Error: "No se encontró el módulo PIL"
    → Abre una terminal como administrador
-   → Ejecuta: pip install Pillow
+   → Crea el entorno una vez: python -m venv .venv
+   → Actívalo: .venv\Scripts\activate
+   → Instala: pip install -r requirements.txt
    → Intenta de nuevo: python app.py
 
 Error: "Acceso denegado" en install_python.bat
@@ -198,7 +217,11 @@ FUNCIONES PRINCIPALES
 ✓ Crear y gestionar personajes de CK3
 ✓ Gestionar escudos de armas (CoA)
 ✓ Editar DNA de personajes
+✓ Pestaña de DNA persistente heredable automática
+✓ Importar y exportar DNA en .txt
 ✓ Copiar y duplicar personajes
+✓ Guardado automático
+✓ Cambiar idioma y tema sin reiniciar
 ✓ Gestionar múltiples bases de datos
 ✓ Exportar e importar datos
 ✓ Soporte multiidioma
@@ -211,6 +234,7 @@ install_python.bat      - Script para instalar Python
 app.py                  - Archivo principal de la aplicación
 README.md               - Documentación completa
 config.json             - Configuración de la aplicación
+portable.txt            - Solo en la versión portable: guarda los datos dentro de su carpeta
 databases/              - Carpeta de bases de datos
 log/                    - Archivos de registro
 
