@@ -1,4 +1,4 @@
-﻿"""
+"""
 Database Management Dialogs
 UI dialogs for managing databases, moving characters, and backups.
 """
@@ -7,6 +7,8 @@ import os
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from typing import Optional, List, Callable
+from .style import ui_font, style_window
+from utils.i18n import t
 
 
 class CreateDatabaseDialog(tk.Toplevel):
@@ -14,11 +16,12 @@ class CreateDatabaseDialog(tk.Toplevel):
     
     def __init__(self, parent, existing_names: List[str]):
         super().__init__(parent)
+        style_window(self)
         
         self.result = None
         self.existing_names = existing_names
         
-        self.title("Create New Database")
+        self.title(t("dlg_db_create_title"))
         self.geometry("450x280")
         self.resizable(False, False)
         self.transient(parent)
@@ -38,28 +41,28 @@ class CreateDatabaseDialog(tk.Toplevel):
         main_frame.pack(fill="both", expand=True)
         
         # Name
-        ttk.Label(main_frame, text="Database Name:").pack(anchor="w", pady=(0, 5))
+        ttk.Label(main_frame, text=t("dlg_db_name")).pack(anchor="w", pady=(0, 5))
         self.name_var = tk.StringVar()
         name_entry = ttk.Entry(main_frame, textvariable=self.name_var, width=40)
         name_entry.pack(fill="x", pady=(0, 15))
         name_entry.focus()
         
         # Type
-        ttk.Label(main_frame, text="Database Type:").pack(anchor="w", pady=(0, 5))
+        ttk.Label(main_frame, text=t("dlg_db_type")).pack(anchor="w", pady=(0, 5))
         self.type_var = tk.StringVar(value="both")
         
         type_frame = ttk.Frame(main_frame)
         type_frame.pack(fill="x", pady=(0, 15))
         
-        ttk.Radiobutton(type_frame, text="Both (Characters & CoAs)", 
+        ttk.Radiobutton(type_frame, text=t("dlg_type_both"), 
                        variable=self.type_var, value="both").pack(anchor="w")
-        ttk.Radiobutton(type_frame, text="Characters Only", 
+        ttk.Radiobutton(type_frame, text=t("dlg_type_characters"), 
                        variable=self.type_var, value="character").pack(anchor="w")
-        ttk.Radiobutton(type_frame, text="Coats of Arms Only", 
+        ttk.Radiobutton(type_frame, text=t("dlg_type_coas"), 
                        variable=self.type_var, value="coa").pack(anchor="w")
         
         # Description
-        ttk.Label(main_frame, text="Description (optional):").pack(anchor="w", pady=(0, 5))
+        ttk.Label(main_frame, text=t("dlg_description")).pack(anchor="w", pady=(0, 5))
         self.desc_var = tk.StringVar()
         desc_entry = ttk.Entry(main_frame, textvariable=self.desc_var, width=40)
         desc_entry.pack(fill="x", pady=(0, 20))
@@ -68,8 +71,8 @@ class CreateDatabaseDialog(tk.Toplevel):
         btn_frame = ttk.Frame(main_frame)
         btn_frame.pack(fill="x")
         
-        ttk.Button(btn_frame, text="Create", command=self.on_create).pack(side="right", padx=(5, 0))
-        ttk.Button(btn_frame, text="Cancel", command=self.destroy).pack(side="right")
+        ttk.Button(btn_frame, text=t("dlg_create"), command=self.on_create).pack(side="right", padx=(5, 0))
+        ttk.Button(btn_frame, text=t("cancel"), command=self.destroy).pack(side="right")
         
         self.bind('<Return>', lambda e: self.on_create())
         self.bind('<Escape>', lambda e: self.destroy())
@@ -79,16 +82,16 @@ class CreateDatabaseDialog(tk.Toplevel):
         name = self.name_var.get().strip()
         
         if not name:
-            messagebox.showerror("Error", "Please enter a database name.", parent=self)
+            messagebox.showerror(t("error"), t("dlg_err_name_empty"), parent=self)
             return
         
         if name in self.existing_names:
-            messagebox.showerror("Error", "A database with this name already exists.", parent=self)
+            messagebox.showerror(t("error"), t("dlg_err_name_exists"), parent=self)
             return
         
         # Validate name (alphanumeric and underscores only)
         if not name.replace('_', '').replace('-', '').isalnum():
-            messagebox.showerror("Error", "Database name can only contain letters, numbers, hyphens, and underscores.", parent=self)
+            messagebox.showerror(t("error"), t("dlg_err_name_chars"), parent=self)
             return
         
         self.result = {
@@ -105,6 +108,7 @@ class SelectDatabaseDialog(tk.Toplevel):
     
     def __init__(self, parent, databases: List[dict], current_db: str, db_type: str = "character"):
         super().__init__(parent)
+        style_window(self)
         
         self.result = None
         self.databases = databases
@@ -112,7 +116,7 @@ class SelectDatabaseDialog(tk.Toplevel):
         self.db_type = db_type
         
         type_name = "Character" if db_type == "character" else "CoA"
-        self.title(f"Select {type_name} Database")
+        self.title(t("dlg_select_title", type=type_name))
         self.geometry("600x400")
         self.transient(parent)
         self.grab_set()
@@ -176,9 +180,9 @@ class SelectDatabaseDialog(tk.Toplevel):
         btn_frame = ttk.Frame(main_frame)
         btn_frame.pack(fill="x")
         
-        ttk.Button(btn_frame, text="Browse...", command=self.browse_folder).pack(side="left")
-        ttk.Button(btn_frame, text="Select", command=self.on_select).pack(side="right", padx=(5, 0))
-        ttk.Button(btn_frame, text="Cancel", command=self.destroy).pack(side="right")
+        ttk.Button(btn_frame, text=t("dlg_browse"), command=self.browse_folder).pack(side="left")
+        ttk.Button(btn_frame, text=t("dlg_select"), command=self.on_select).pack(side="right", padx=(5, 0))
+        ttk.Button(btn_frame, text=t("cancel"), command=self.destroy).pack(side="right")
         
         self.bind('<Return>', lambda e: self.on_select())
         self.bind('<Escape>', lambda e: self.destroy())
@@ -187,7 +191,7 @@ class SelectDatabaseDialog(tk.Toplevel):
         """Browse for a database folder."""
         folder = filedialog.askdirectory(
             parent=self,
-            title="Select Database Folder",
+            title=t("db_folder_title"),
             mustexist=True
         )
         
@@ -198,8 +202,8 @@ class SelectDatabaseDialog(tk.Toplevel):
             # Check if it's the backups folder
             if folder_name.lower() == "backups" or "backup" in folder_name.lower():
                 messagebox.showwarning(
-                    "Invalid Selection",
-                    "Cannot use the backups folder as a database.",
+                    t("dlg_invalid_backups"),
+                    t("dlg_backups_folder"),
                     parent=self
                 )
                 return
@@ -217,7 +221,7 @@ class SelectDatabaseDialog(tk.Toplevel):
         """Handle select button."""
         selection = self.db_listbox.curselection()
         if not selection:
-            messagebox.showwarning("No Selection", "Please select a database.", parent=self)
+            messagebox.showwarning(t("dlg_no_selection"), t("dlg_sel_db"), parent=self)
             return
         
         selected_text = self.db_listbox.get(selection[0])
@@ -233,6 +237,7 @@ class MoveItemsDialog(tk.Toplevel):
     def __init__(self, parent, items: List[str], databases: List[dict], 
                  current_db: str, item_type: str = "character"):
         super().__init__(parent)
+        style_window(self)
         
         self.result = None
         self.items = items
@@ -240,8 +245,8 @@ class MoveItemsDialog(tk.Toplevel):
         self.current_db = current_db
         self.item_type = item_type
         
-        type_name = "Characters" if item_type == "character" else "Coats of Arms"
-        self.title(f"Move {type_name}")
+        type_name = t("mw_mode_characters") if item_type == "character" else t("mw_mode_coas")
+        self.title(t("dlg_move_title", type=type_name))
         self.geometry("700x500")
         self.transient(parent)
         self.grab_set()
@@ -271,7 +276,7 @@ class MoveItemsDialog(tk.Toplevel):
         left_frame = ttk.Frame(content_frame)
         left_frame.pack(side="left", fill="both", expand=True, padx=(0, 10))
         
-        ttk.Label(left_frame, text="Select items to move:").pack(anchor="w", pady=(0, 5))
+        ttk.Label(left_frame, text=t("dlg_select_items")).pack(anchor="w", pady=(0, 5))
         
         list_frame = ttk.Frame(left_frame)
         list_frame.pack(fill="both", expand=True)
@@ -287,13 +292,13 @@ class MoveItemsDialog(tk.Toplevel):
             self.items_listbox.insert("end", item)
         
         # Select all button
-        ttk.Button(left_frame, text="Select All", command=self.select_all).pack(fill="x", pady=(5, 0))
+        ttk.Button(left_frame, text=t("dlg_select_all"), command=self.select_all).pack(fill="x", pady=(5, 0))
         
         # Right: Target database
         right_frame = ttk.Frame(content_frame)
         right_frame.pack(side="left", fill="both", expand=True)
         
-        ttk.Label(right_frame, text="Destination database:").pack(anchor="w", pady=(0, 5))
+        ttk.Label(right_frame, text=t("dlg_destination")).pack(anchor="w", pady=(0, 5))
         
         # Filter databases by type
         valid_databases = []
@@ -323,7 +328,7 @@ class MoveItemsDialog(tk.Toplevel):
         target_combo.pack(fill="x")
         
         # Info about target
-        info_frame = ttk.LabelFrame(right_frame, text="Target Database Info", padding=10)
+        info_frame = ttk.LabelFrame(right_frame, text=t("dlg_target_info"), padding=10)
         info_frame.pack(fill="both", expand=True, pady=(10, 0))
         
         self.info_label = ttk.Label(info_frame, text="", justify="left")
@@ -336,8 +341,8 @@ class MoveItemsDialog(tk.Toplevel):
         btn_frame = ttk.Frame(main_frame)
         btn_frame.pack(fill="x")
         
-        ttk.Button(btn_frame, text="Move", command=self.on_move).pack(side="right", padx=(5, 0))
-        ttk.Button(btn_frame, text="Cancel", command=self.destroy).pack(side="right")
+        ttk.Button(btn_frame, text=t("dlg_move"), command=self.on_move).pack(side="right", padx=(5, 0))
+        ttk.Button(btn_frame, text=t("cancel"), command=self.destroy).pack(side="right")
         
         self.bind('<Escape>', lambda e: self.destroy())
     
@@ -349,7 +354,7 @@ class MoveItemsDialog(tk.Toplevel):
         """Update target database info."""
         target = self.target_var.get()
         if not target:
-            self.info_label.config(text="No databases available")
+            self.info_label.config(text=t("dlg_no_dbs"))
             return
         
         for db in self.databases:
@@ -365,20 +370,19 @@ class MoveItemsDialog(tk.Toplevel):
         """Handle move button."""
         selection = self.items_listbox.curselection()
         if not selection:
-            messagebox.showwarning("No Selection", "Please select at least one item to move.", parent=self)
+            messagebox.showwarning(t("dlg_no_selection"), t("dlg_sel_items"), parent=self)
             return
         
         target = self.target_var.get()
         if not target:
-            messagebox.showerror("Error", "No target database available.", parent=self)
+            messagebox.showerror(t("error"), t("dlg_no_target"), parent=self)
             return
         
         selected_items = [self.items[i] for i in selection]
         
         confirm = messagebox.askyesno(
-            "Confirm Move",
-            f"Move {len(selected_items)} item(s) from '{self.current_db}' to '{target}'?\n\n"
-            "This action cannot be undone.",
+            t("dlg_confirm_move"),
+            t("dlg_confirm_move_msg", n=len(selected_items), src=self.current_db, dst=target),
             parent=self
         )
         
@@ -395,13 +399,14 @@ class DatabaseInfoDialog(tk.Toplevel):
     
     def __init__(self, parent, db_manager, on_delete_callback: Callable = None, on_switch_callback: Callable = None):
         super().__init__(parent)
+        style_window(self)
         
         self.db_manager = db_manager
         self.on_delete_callback = on_delete_callback
         self.on_switch_callback = on_switch_callback
         self.result = None
         
-        self.title("Database Management")
+        self.title(t("dlg_manage_title"))
         self.geometry("700x500")
         self.transient(parent)
         self.grab_set()
@@ -420,8 +425,8 @@ class DatabaseInfoDialog(tk.Toplevel):
         main_frame.pack(fill="both", expand=True)
         
         # Title
-        ttk.Label(main_frame, text="Database Management", 
-                 font=("TkDefaultFont", 12, "bold")).pack(anchor="w", pady=(0, 15))
+        ttk.Label(main_frame, text=t("dlg_manage_title"), 
+                 font=ui_font(12, "bold")).pack(anchor="w", pady=(0, 15))
         
         # Database list with info
         list_frame = ttk.Frame(main_frame)
@@ -431,11 +436,11 @@ class DatabaseInfoDialog(tk.Toplevel):
         columns = ("Type", "Characters", "CoAs", "Created")
         self.tree = ttk.Treeview(list_frame, columns=columns, show="tree headings", height=12)
         
-        self.tree.heading("#0", text="Database Name")
-        self.tree.heading("Type", text="Type")
-        self.tree.heading("Characters", text="Characters")
-        self.tree.heading("CoAs", text="CoAs")
-        self.tree.heading("Created", text="Created")
+        self.tree.heading("#0", text=t("dlg_col_name"))
+        self.tree.heading("Type", text=t("dlg_col_type"))
+        self.tree.heading("Characters", text=t("dlg_col_chars"))
+        self.tree.heading("CoAs", text=t("dlg_col_coas"))
+        self.tree.heading("Created", text=t("dlg_col_created"))
         
         self.tree.column("#0", width=150)
         self.tree.column("Type", width=120)
@@ -459,12 +464,12 @@ class DatabaseInfoDialog(tk.Toplevel):
         btn_frame = ttk.Frame(main_frame)
         btn_frame.pack(fill="x")
         
-        ttk.Button(btn_frame, text="Switch To", command=self.switch_database).pack(side="left", padx=(0, 5))
-        ttk.Button(btn_frame, text="Backup Selected", command=self.backup_selected).pack(side="left", padx=(0, 5))
-        ttk.Button(btn_frame, text="Delete Selected", command=self.delete_selected).pack(side="left", padx=(0, 5))
-        ttk.Button(btn_frame, text="Refresh", command=self.refresh_list).pack(side="left")
+        ttk.Button(btn_frame, text=t("dlg_switch"), command=self.switch_database).pack(side="left", padx=(0, 5))
+        ttk.Button(btn_frame, text=t("dlg_backup"), command=self.backup_selected).pack(side="left", padx=(0, 5))
+        ttk.Button(btn_frame, text=t("dlg_delete"), command=self.delete_selected).pack(side="left", padx=(0, 5))
+        ttk.Button(btn_frame, text=t("dlg_refresh"), command=self.refresh_list).pack(side="left")
         
-        ttk.Button(btn_frame, text="Close", command=self.destroy).pack(side="right")
+        ttk.Button(btn_frame, text=t("dlg_close"), command=self.destroy).pack(side="right")
         
         self.bind('<Escape>', lambda e: self.destroy())
     
@@ -494,7 +499,7 @@ class DatabaseInfoDialog(tk.Toplevel):
                     from datetime import datetime
                     dt = datetime.fromisoformat(created_date)
                     created_date = dt.strftime("%Y-%m-%d %H:%M")
-                except:
+                except Exception:
                     pass
             
             # Highlight current database (check both character and coa)
@@ -515,7 +520,7 @@ class DatabaseInfoDialog(tk.Toplevel):
         """Switch to selected database."""
         selection = self.tree.selection()
         if not selection:
-            messagebox.showwarning("No Selection", "Please select a database to switch to.", parent=self)
+            messagebox.showwarning(t("dlg_no_selection"), t("dlg_sel_switch"), parent=self)
             return
         
         db_name = self.tree.item(selection[0])["text"]
@@ -525,7 +530,7 @@ class DatabaseInfoDialog(tk.Toplevel):
         current_coa = self.db_manager.config.get("current_coa_db")
         
         if db_name == current_char and db_name == current_coa:
-            messagebox.showinfo("Already Active", f"Database '{db_name}' is already active for both characters and CoAs.", parent=self)
+            messagebox.showinfo(t("dlg_already_active"), t("dlg_already_active_msg", name=db_name), parent=self)
             return
         
         self.result = db_name
@@ -535,7 +540,7 @@ class DatabaseInfoDialog(tk.Toplevel):
         """Backup selected database."""
         selection = self.tree.selection()
         if not selection:
-            messagebox.showwarning("No Selection", "Please select a database to backup.", parent=self)
+            messagebox.showwarning(t("dlg_no_selection"), t("dlg_sel_backup"), parent=self)
             return
         
         db_name = self.tree.item(selection[0])["text"]
@@ -543,35 +548,34 @@ class DatabaseInfoDialog(tk.Toplevel):
         backup_path = self.db_manager.backup_database(db_name)
         
         if backup_path:
-            messagebox.showinfo("Success", f"Database backed up to:\n{backup_path}", parent=self)
+            messagebox.showinfo(t("dlg_success"), t("dlg_backup_done", path=backup_path), parent=self)
         else:
-            messagebox.showerror("Error", "Failed to create backup.", parent=self)
+            messagebox.showerror(t("error"), t("dlg_backup_failed"), parent=self)
     
     def delete_selected(self):
         """Delete selected database."""
         selection = self.tree.selection()
         if not selection:
-            messagebox.showwarning("No Selection", "Please select a database to delete.", parent=self)
+            messagebox.showwarning(t("dlg_no_selection"), t("dlg_sel_delete"), parent=self)
             return
         
         db_name = self.tree.item(selection[0])["text"]
         
         if db_name == "Default":
-            messagebox.showerror("Error", "Cannot delete the default database.", parent=self)
+            messagebox.showerror(t("error"), t("dlg_no_delete_default"), parent=self)
             return
         
         confirm = messagebox.askyesno(
-            "Confirm Delete",
-            f"Are you sure you want to delete database '{db_name}'?\n\n"
-            "This will permanently delete all data and cannot be undone.",
+            t("dlg_confirm_delete"),
+            t("dlg_confirm_delete_msg", name=db_name),
             parent=self
         )
         
         if confirm:
             if self.db_manager.delete_database(db_name):
-                messagebox.showinfo("Success", f"Database '{db_name}' deleted.", parent=self)
+                messagebox.showinfo(t("dlg_success"), t("dlg_deleted", name=db_name), parent=self)
                 self.refresh_list()
                 if self.on_delete_callback:
                     self.on_delete_callback()
             else:
-                messagebox.showerror("Error", "Failed to delete database.", parent=self)
+                messagebox.showerror(t("error"), t("dlg_delete_failed"), parent=self)

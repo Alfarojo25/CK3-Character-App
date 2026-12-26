@@ -79,8 +79,9 @@ temp_clipboard.png
 config.json
 
 # Dependency files
-requirements.txt
 requirements-test.txt
 
 # Test files
 tests/
+installer_output/
+!packaging/ck3manager.spec

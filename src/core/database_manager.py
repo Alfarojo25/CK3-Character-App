@@ -10,20 +10,24 @@ from datetime import datetime
 from typing import List, Dict, Optional, Tuple
 import logging
 
+from utils.file_utils import atomic_write_json
+
+from paths import DEFAULT_DB_DIR
+
 logger = logging.getLogger(__name__)
 
 
 class DatabaseManager:
     """Manages multiple databases (characters and CoAs)."""
     
-    def __init__(self, base_dir: str = "databases"):
+    def __init__(self, base_dir: str = None):
         """
         Initialize database manager.
         
         Args:
             base_dir: Base directory for all databases
         """
-        self.base_dir = base_dir
+        self.base_dir = base_dir or str(DEFAULT_DB_DIR)
         self.config_file = os.path.join(base_dir, "db_config.json")
         self._ensure_directories()
         self._load_config()
@@ -107,14 +111,17 @@ class DatabaseManager:
         
         # Ensure Default exists
         if "Default" not in self.config["databases"]:
-            self.config["databases"]["Default"] = {
-                "name": "Default",
-                "type": "both",
-                "created": datetime.now().isoformat(),
-                "description": "Default database"
-            }
-            # Create Default folder if it doesn't exist
-            self.create_database("Default", "both", "Default database")
+            # create_database makes the folder and registers the entry itself.
+            # (Adding the entry first made create_database refuse, so a fresh install had no folder.)
+            if os.path.isdir(os.path.join(self.base_dir, "Database_Default")):
+                self.config["databases"]["Default"] = {
+                    "name": "Default",
+                    "type": "both",
+                    "created": datetime.now().isoformat(),
+                    "description": "Default database"
+                }
+            else:
+                self.create_database("Default", "both", "Default database")
         
         # Ensure current databases are valid
         if self.config.get("current_character_db") not in self.config["databases"]:
@@ -126,8 +133,7 @@ class DatabaseManager:
     
     def _save_config(self):
         """Save database configuration."""
-        with open(self.config_file, 'w', encoding='utf-8') as f:
-            json.dump(self.config, f, indent=2, ensure_ascii=False)
+        atomic_write_json(self.config_file, self.config)
     
     def get_database_list(self) -> List[Dict[str, str]]:
         """
@@ -309,52 +315,46 @@ class DatabaseManager:
         else:
             return os.path.join(base_path, "coa_data")
     
-    def move_item(self, item_id: str, from_db: str, to_db: str, item_type: str = "character") -> bool:
+    def move_item(self, item_id: str, from_db: str, to_db: str,
+                  item_type: str = "character", gallery_name: Optional[str] = None) -> bool:
         """
-        Move an item from one database to another.
+        Move one character or CoA (with its portrait/image) to another database.
         
         Args:
-            item_id: Item identifier (character name or coa id)
+            item_id: Character ID or CoA id (name)
             from_db: Source database name
             to_db: Destination database name
-            item_type: Type of item (character or coa)
+            item_type: "character" or "coa"
+            gallery_name: Gallery that holds the item (created in the target if missing)
             
         Returns:
-            True if moved successfully
+            True only if the item was actually moved
         """
+        from .gallery_manager import GalleryManager
+        from .coa_manager import CoAManager
+        
+        if from_db == to_db or not gallery_name:
+            return False
         if from_db not in self.config["databases"] or to_db not in self.config["databases"]:
             return False
         
-        from_path = self.get_database_path(from_db, item_type)
-        to_path = self.get_database_path(to_db, item_type)
+        target_type = self.config["databases"][to_db].get("type", "both")
+        if target_type not in ("both", item_type):
+            logger.warning(f"Database '{to_db}' does not accept {item_type} items")
+            return False
         
-        # For characters, move data and portraits
-        if item_type == "character":
-            # Move character data file
-            char_file = os.path.join(from_path, f"{item_id}.json")
-            if os.path.exists(char_file):
-                shutil.move(char_file, os.path.join(to_path, f"{item_id}.json"))
+        try:
+            if item_type == "character":
+                source = GalleryManager(base_dir=self.base_dir, db_name=from_db)
+                target = GalleryManager(base_dir=self.base_dir, db_name=to_db)
+                return source.move_character_to(item_id, gallery_name, target)
             
-            # Move portrait
-            from_images = os.path.join(self.base_dir, f"Database_{from_db}", "character_data", "images")
-            to_images = os.path.join(self.base_dir, f"Database_{to_db}", "character_data", "images")
-            portrait_file = os.path.join(from_images, f"{item_id}.png")
-            if os.path.exists(portrait_file):
-                shutil.move(portrait_file, os.path.join(to_images, f"{item_id}.png"))
-        
-        # For CoAs, move data and images
-        else:
-            coa_file = os.path.join(from_path, f"{item_id}.json")
-            if os.path.exists(coa_file):
-                shutil.move(coa_file, os.path.join(to_path, f"{item_id}.json"))
-            
-            from_images = os.path.join(self.base_dir, f"Database_{from_db}", "coa_data", "images")
-            to_images = os.path.join(self.base_dir, f"Database_{to_db}", "coa_data", "images")
-            image_file = os.path.join(from_images, f"{item_id}.png")
-            if os.path.exists(image_file):
-                shutil.move(image_file, os.path.join(to_images, f"{item_id}.png"))
-        
-        return True
+            source = CoAManager(base_dir=self.base_dir, db_name=from_db)
+            target = CoAManager(base_dir=self.base_dir, db_name=to_db)
+            return source.move_coa_to(item_id, gallery_name, target)
+        except Exception as e:
+            logger.error(f"Failed to move {item_type} '{item_id}' from '{from_db}' to '{to_db}': {e}", exc_info=True)
+            return False
     
     def get_database_stats(self, name: str) -> Dict[str, int]:
         """
@@ -384,9 +384,9 @@ class DatabaseManager:
                         for gallery in data:
                             if isinstance(gallery, dict) and "characters" in gallery:
                                 stats["character_count"] += len(gallery["characters"])
-            except:
+            except Exception:
                 pass
-        
+
         # Count CoAs from coats_of_arms.json
         coa_file = os.path.join(db_path, "coa_data", "coats_of_arms.json")
         if os.path.exists(coa_file):
@@ -397,7 +397,7 @@ class DatabaseManager:
                     for gallery_data in data.values():
                         if isinstance(gallery_data, dict) and "coas" in gallery_data:
                             stats["coa_count"] += len(gallery_data["coas"])
-            except:
+            except Exception:
                 pass
-        
+
         return stats

@@ -1,4 +1,4 @@
-﻿"""
+"""
 Main Application Window
 Unified CK3 Character Manager with Gallery and DNA Duplicator.
 """
@@ -22,15 +22,22 @@ from utils import (
 from utils.theme_manager import ThemeManager
 from utils.auto_backup import AutoBackupManager
 from ui.image_cropper import ImageCropper
+from ui.tag_autocomplete import TagAutocomplete
+from utils.i18n import t
+from paths import DEFAULT_DB_DIR
 from ui.database_dialogs import (
     CreateDatabaseDialog, SelectDatabaseDialog, 
     MoveItemsDialog, DatabaseInfoDialog
 )
 from ui.credits_dialog import CreditsDialog
+from .style import ui_font, style_window
 
 # Setup logging
 setup_logging()
 logger = get_logger(__name__)
+
+# Default database folder: "databases" next to the application
+PROJECT_DB_DIR = str(DEFAULT_DB_DIR)
 
 
 class CK3CharacterApp(tk.Tk):
@@ -64,13 +71,46 @@ class CK3CharacterApp(tk.Tk):
         # Set window title using translation
         self.title(self.i18n.t("app_title"))
         self.geometry("1600x900")
+        self.after(200, self._dark_title_bar)
+        self.minsize(1180, 760)
         
         # Apply theme colors
         theme = self.theme_manager.get_theme()
         self.configure(bg=theme.get_color("bg_secondary"))
         
+        # Menus and the dropdown lists use the theme colours too
+        menu_opts = {
+            "*Menu.background": "menu_bg", "*Menu.foreground": "menu_fg",
+            "*Menu.activeBackground": "menu_select_bg", "*Menu.activeForeground": "menu_select_fg",
+            "*TCombobox*Listbox.background": "entry_bg", "*TCombobox*Listbox.foreground": "entry_fg",
+            "*TCombobox*Listbox.selectBackground": "listbox_select_bg",
+            "*TCombobox*Listbox.selectForeground": "listbox_select_fg",
+        }
+        # Plain widgets (text boxes, lists) get the same soft border colour and accent focus
+        self.option_add("*Text.highlightBackground", theme.get_color("border"))
+        self.option_add("*Text.highlightColor", theme.get_color("accent_primary"))
+        self.option_add("*Listbox.highlightBackground", theme.get_color("border"))
+        self.option_add("*Listbox.highlightColor", theme.get_color("accent_primary"))
+        for option, color in menu_opts.items():
+            self.option_add(option, theme.get_color(color))
+        self.option_add("*Menu.borderWidth", 0)
+        
+        # Fonts: one family for the whole interface
+        from tkinter import font as tkfont
+        families = set(tkfont.families(self))
+        self.ui_family = next((f for f in ["Segoe UI", "Noto Sans", "Ubuntu", "Cantarell",
+                                           "DejaVu Sans", "Helvetica", "Arial"] if f in families), "Helvetica")
+        for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont",
+                     "TkCaptionFont", "TkSmallCaptionFont", "TkTooltipFont"):
+            tkfont.nametofont(name).configure(family=self.ui_family, size=10)
+        mono = next((f for f in ["Consolas", "DejaVu Sans Mono", "Liberation Mono", "Courier New"]
+                     if f in families), None)
+        if mono:
+            tkfont.nametofont("TkFixedFont").configure(family=mono, size=10)
+        
         # Configure ttk styles
         style = ttk.Style(self)
+        style.theme_use("clam")  # clam honours the colours below on Windows and Linux
         style_config = self.theme_manager.get_style_config()
         for widget_style, config in style_config.items():
             if "configure" in config:
@@ -79,9 +119,12 @@ class CK3CharacterApp(tk.Tk):
                 style.map(widget_style, **config["map"])
         
         # Get database directory from config or ask
-        db_dir = self.app_config.get("database_directory", "databases")
-        if not os.path.exists(db_dir):
-            db_dir = self.ask_database_directory()
+        # If the configured folder is missing, use the project's own databases folder.
+        # The change is made without a dialog, so the window never closes at startup.
+        db_dir = self.app_config.get("database_directory", PROJECT_DB_DIR)
+        if not os.path.isdir(db_dir):
+            logger.info(f"Configured database folder not found, using {PROJECT_DB_DIR}")
+            db_dir = PROJECT_DB_DIR
             self.app_config.set("database_directory", db_dir)
         
         logger.info(f"Using database directory: {db_dir}")
@@ -144,7 +187,7 @@ class CK3CharacterApp(tk.Tk):
         
         # Update window title with active database
         mode_name = "Character" if self.current_mode == "character" else "CoA"
-        self.title(f"CK3 Manager - {mode_name} - Database: {self.current_db_name}")
+        self.title(t("mw_window_title", mode=mode_name, db=self.current_db_name))
         
         # Load first gallery
         galleries = self.gallery_manager.get_gallery_names()
@@ -167,60 +210,44 @@ class CK3CharacterApp(tk.Tk):
         
         # Show error to user
         error_msg = f"{exc_type.__name__}: {exc_value}"
-        messagebox.showerror("Error", f"An error occurred:\n\n{error_msg}\n\nCheck log/log.txt for details.")
+        messagebox.showerror(t("error"), t("mw_error_generic", error=error_msg))
     
-    def ask_database_directory(self) -> str:
-        """
-        Ask user to select or confirm database directory.
-        
-        Returns:
-            Path to database directory
-        """
-        default_dir = "databases"
-        
-        # Check if default directory exists with data
-        if os.path.exists(default_dir):
-            config_path = os.path.join(default_dir, "db_config.json")
-            if os.path.exists(config_path):
-                # Database exists, ask if user wants to keep it or change
-                response = messagebox.askyesnocancel(
-                    self.i18n.t("db_directory_title"),
-                    self.i18n.t("db_directory_found").format(os.path.abspath(default_dir)),
-                    icon='question'
-                )
-                
-                if response is None:  # Cancel
-                    self.quit()
-                    sys.exit(0)
-                elif response:  # Yes
-                    return default_dir
-                # else: No, continue to directory selection
-        
-        # Ask user to select directory
-        selected_dir = filedialog.askdirectory(
-            title=self.i18n.t("db_directory_select_title"),
-            initialdir=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "databases"),
-            mustexist=False
+    def _dark_title_bar(self):
+        """Windows only: paint the title bar dark to match the app."""
+        if sys.platform != "win32":
+            return
+        try:
+            import ctypes
+            hwnd = ctypes.windll.user32.GetParent(self.winfo_id())
+            dark = ctypes.c_int(1)
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 20, ctypes.byref(dark), ctypes.sizeof(dark))
+            color = ctypes.c_int(0x001C1816)  # BGR of #16181c
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 35, ctypes.byref(color), ctypes.sizeof(color))
+        except Exception:
+            pass
+
+    def _add_menu_button(self, bar, label, menu):
+        """Add a dark menu-bar button that opens the given dropdown menu."""
+        btn = tk.Menubutton(
+            bar, text=label, menu=menu, bd=0, relief="flat", padx=10, pady=4,
+            bg=self.theme_manager.get_theme().get_color("bg_secondary"), fg=self.theme_manager.get_theme().get_color("fg_primary"),
+            activebackground=self.theme_manager.get_theme().get_color("bg_tertiary"),
+            activeforeground=self.theme_manager.get_theme().get_color("fg_primary"),
+            font=ui_font(10),
         )
-        
-        if not selected_dir:
-            # User cancelled, use default
-            messagebox.showinfo(
-                "Ubicación por defecto",
-                f"Se usará la ubicación por defecto:\n{os.path.abspath(default_dir)}"
-            )
-            return default_dir
-        
-        return selected_dir
-    
+        btn.pack(side="left")
+        return btn
+
     def setup_menu_bar(self):
         """Setup the menu bar."""
-        menubar = tk.Menu(self)
-        self.config(menu=menubar)
+        # Dark custom bar: the native Windows menu bar cannot be colored.
+        menubar = tk.Frame(self, bg=self.theme_manager.get_theme().get_color("bg_secondary"))
+        menubar.pack(side="top", fill="x")
+
         
         # Database Menu
         db_menu = tk.Menu(menubar, tearoff=0)
-        menubar.add_cascade(label=self.i18n.t("menu_database"), menu=db_menu)
+        self._add_menu_button(menubar, self.i18n.t("menu_database"), db_menu)
         
         db_menu.add_command(label=self.i18n.t("menu_database_create"), command=self.create_database)
         db_menu.add_command(label=self.i18n.t("menu_database_switch"), command=self.switch_database)
@@ -232,7 +259,7 @@ class CK3CharacterApp(tk.Tk):
         
         # View Menu
         view_menu = tk.Menu(menubar, tearoff=0)
-        menubar.add_cascade(label=self.i18n.t("menu_view"), menu=view_menu)
+        self._add_menu_button(menubar, self.i18n.t("menu_view"), view_menu)
         
         self.view_mode_var = tk.StringVar(value="character")
         view_menu.add_radiobutton(
@@ -274,7 +301,7 @@ class CK3CharacterApp(tk.Tk):
         
         # Language Menu
         lang_menu = tk.Menu(menubar, tearoff=0)
-        menubar.add_cascade(label=self.i18n.t("menu_language"), menu=lang_menu)
+        self._add_menu_button(menubar, self.i18n.t("menu_language"), lang_menu)
         
         # Add languages dynamically
         self.current_lang_var = tk.StringVar(value=self.i18n.current_lang)
@@ -288,7 +315,7 @@ class CK3CharacterApp(tk.Tk):
         
         # Help Menu
         help_menu = tk.Menu(menubar, tearoff=0)
-        menubar.add_cascade(label=self.i18n.t("menu_help"), menu=help_menu)
+        self._add_menu_button(menubar, self.i18n.t("menu_help"), help_menu)
         
         help_menu.add_command(label=self.i18n.t("menu_help_shortcuts"), command=self.show_shortcuts)
         help_menu.add_command(label=self.i18n.t("menu_help_settings"), command=self.show_settings)
@@ -298,12 +325,7 @@ class CK3CharacterApp(tk.Tk):
     
     def setup_ui(self):
         """Setup the user interface."""
-        style = ttk.Style()
-        style.theme_use('clam')
-        style.configure("TButton", foreground="#ffffff", background="#555555")
-        style.configure("TLabel", foreground="#dddddd", background="#2e2e2e")
-        
-        main_frame = tk.Frame(self, bg="#2e2e2e")
+        main_frame = tk.Frame(self, bg="#1f2227")
         main_frame.pack(fill="both", expand=True, padx=10, pady=10)
         
         # LEFT PANEL: Gallery List
@@ -317,25 +339,25 @@ class CK3CharacterApp(tk.Tk):
         
         # Status bar at bottom
         self.status_label = tk.Label(
-            self, text=self.i18n.t("status_ready"), bg="#2e2e2e", fg="#888888",
-            font=("TkDefaultFont", 8)
+            self, text=self.i18n.t("status_ready"), bg="#1f2227", fg="#8b94a3",
+            font="TkDefaultFont"
         )
         self.status_label.pack(side="bottom", fill="x", padx=5, pady=1)
     
     def setup_left_panel(self, parent):
         """Setup left panel with gallery selection and character list."""
-        list_frame = tk.Frame(parent, bg="#3a3a3a", width=250)
+        list_frame = tk.Frame(parent, bg="#2a2e36", width=250)
         list_frame.pack(side="left", fill="y", padx=(0, 10))
         list_frame.pack_propagate(False)
         
         # Gallery selector with menu
-        top_frame = tk.Frame(list_frame, bg="#3a3a3a")
+        top_frame = tk.Frame(list_frame, bg="#2a2e36")
         top_frame.pack(fill="x", pady=(5, 2))
         
         self.gallery_var = tk.StringVar()
         self.gallery_box = ttk.Combobox(
             top_frame, textvariable=self.gallery_var,
-            values=self.gallery_manager.get_gallery_names() + [f"➕ {self.i18n.t('new_gallery')}"],
+            values=self.gallery_manager.get_gallery_names() + [self._new_gallery_label()],
             state="readonly"
         )
         self.gallery_box.pack(side="left", fill="x", expand=True, padx=(5, 0))
@@ -353,15 +375,15 @@ class CK3CharacterApp(tk.Tk):
         menu_btn.pack(side="left", padx=(2, 5))
         
         # Search section
-        search_section = tk.Frame(list_frame, bg="#3a3a3a")
+        search_section = tk.Frame(list_frame, bg="#2a2e36")
         search_section.pack(fill="x", padx=5, pady=(5, 5))
         
         # Search label
-        ttk.Label(search_section, text=f"{self.i18n.t('search')}:", background="#3a3a3a").pack(fill="x")
+        ttk.Label(search_section, text=f"{self.i18n.t('search')}:", background="#2a2e36").pack(fill="x")
         
         # Search type selector
         self.search_type_var = tk.StringVar(value="name")
-        search_type_frame = tk.Frame(search_section, bg="#3a3a3a")
+        search_type_frame = tk.Frame(search_section, bg="#2a2e36")
         search_type_frame.pack(fill="x", pady=(5, 5))
         ttk.Radiobutton(search_type_frame, text=self.i18n.t("by_name"), variable=self.search_type_var, 
                        value="name", command=self.on_search_type_change).pack(side="left", padx=(0, 10))
@@ -369,28 +391,28 @@ class CK3CharacterApp(tk.Tk):
                        value="tag", command=self.on_search_type_change).pack(side="left")
         
         # Search box with clear button
-        search_box_frame = tk.Frame(search_section, bg="#3a3a3a")
+        search_box_frame = tk.Frame(search_section, bg="#2a2e36")
         search_box_frame.pack(fill="x")
         
         self.search_var = tk.StringVar()
         self.search_var.trace_add("write", lambda *args: self.filter_characters())
         self.search_combobox = ttk.Combobox(search_box_frame, textvariable=self.search_var)
-        self.search_combobox.pack(side="left", fill="x", expand=True, padx=(0, 5))
+        self.search_combobox.pack(side="left", fill="x", expand=True, padx=(0, 8))
         self.search_combobox.bind('<Return>', lambda e: self.filter_characters())
         self.search_entry = self.search_combobox  # Mantener compatibilidad con código existente
         
         ttk.Button(search_box_frame, text="✕", command=self.clear_search, width=2).pack(side="left")
         
         # Character listbox
-        list_container = tk.Frame(list_frame, bg="#3a3a3a")
+        list_container = tk.Frame(list_frame, bg="#2a2e36")
         list_container.pack(fill="both", expand=True, padx=5)
         
         scrollbar = ttk.Scrollbar(list_container)
         scrollbar.pack(side="right", fill="y")
         
         self.char_listbox = tk.Listbox(
-            list_container, bg="#1e1e1e", fg="#eeeeee",
-            font=("Arial", 10), selectmode="single",
+            list_container, bg="#16181c", fg="#e6e9ef",
+            font=ui_font(10), selectmode="single",
             yscrollcommand=scrollbar.set, highlightthickness=0
         )
         self.char_listbox.pack(side="left", fill="both", expand=True)
@@ -398,123 +420,160 @@ class CK3CharacterApp(tk.Tk):
         self.char_listbox.bind("<<ListboxSelect>>", self.on_character_select)
         
         # Character buttons
-        btn_frame = tk.Frame(list_frame, bg="#3a3a3a")
-        btn_frame.pack(fill="x", pady=10, padx=5)
+        btn_frame = tk.Frame(list_frame, bg="#2a2e36")
+        btn_frame.pack(fill="x", pady=10, padx=8)
         
         # Actions in a 2x2 grid
-        btn_grid = tk.Frame(btn_frame, bg="#3a3a3a")
+        btn_grid = tk.Frame(btn_frame, bg="#2a2e36")
         btn_grid.pack(fill="x")
         
         # Row 1
-        btn_row1 = tk.Frame(btn_grid, bg="#3a3a3a")
-        btn_row1.pack(fill="x", pady=(0, 5))
-        ttk.Button(btn_row1, text=f"➕ {self.i18n.t('new')}", command=self.new_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 5))
-        ttk.Button(btn_row1, text=f"📋 {self.i18n.t('copy')}", command=self.copy_character, width=10).pack(side="left", fill="x", expand=True)
+        btn_row1 = tk.Frame(btn_grid, bg="#2a2e36")
+        btn_row1.pack(fill="x", pady=(0, 8))
+        ttk.Button(btn_row1, text=f"{self.i18n.t('new')}", command=self.new_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 8))
+        ttk.Button(btn_row1, text=f"{self.i18n.t('copy')}", command=self.copy_character, width=10).pack(side="left", fill="x", expand=True)
         
         # Row 2
-        btn_row2 = tk.Frame(btn_grid, bg="#3a3a3a")
-        btn_row2.pack(fill="x", pady=(0, 5))
-        ttk.Button(btn_row2, text=f"✏️ {self.i18n.t('edit')}", command=self.edit_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 5))
-        ttk.Button(btn_row2, text=f"🗑️ {self.i18n.t('delete')}", command=self.delete_character, width=10).pack(side="left", fill="x", expand=True)
+        btn_row2 = tk.Frame(btn_grid, bg="#2a2e36")
+        btn_row2.pack(fill="x", pady=(0, 8))
+        ttk.Button(btn_row2, text=f"{self.i18n.t('edit')}", command=self.edit_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 8))
+        ttk.Button(btn_row2, text=f"{self.i18n.t('delete')}", command=self.delete_character, width=10).pack(side="left", fill="x", expand=True)
         
         # Row 3 - Refresh button
-        btn_row3 = tk.Frame(btn_grid, bg="#3a3a3a")
+        btn_row3 = tk.Frame(btn_grid, bg="#2a2e36")
         btn_row3.pack(fill="x")
-        ttk.Button(btn_row3, text=f"🔄 {self.i18n.t('refresh')}", command=self.refresh_current_view).pack(fill="x", expand=True)
+        ttk.Button(btn_row3, text=f"{self.i18n.t('refresh')}", command=self.refresh_current_view).pack(fill="x", expand=True)
     
     def setup_middle_panel(self, parent):
         """Setup middle panel with portrait and tags."""
-        portrait_frame = tk.Frame(parent, bg="#2e2e2e", width=525)
+        portrait_frame = tk.Frame(parent, bg="#1f2227", width=525)
         portrait_frame.pack(side="left", fill="y", padx=10)
         portrait_frame.pack_propagate(False)
         
-        ttk.Label(portrait_frame, text=self.i18n.t("character_portrait"), font=("Arial", 12, "bold")).pack(pady=5)
+        ttk.Label(portrait_frame, text=self.i18n.t("character_portrait"), font=ui_font(12, "bold")).pack(pady=5)
         
         # Portrait canvas
         self.portrait_canvas = tk.Canvas(
             portrait_frame, width=450, height=450,
-            bg="#1e1e1e", highlightthickness=2, highlightbackground="#666666"
+            bg="#16181c", highlightthickness=2, highlightbackground="#3a3f49"
         )
         self.portrait_canvas.pack(pady=(0, 10))
         self.portrait_canvas.bind("<Button-1>", lambda e: self.change_portrait())
         
         # Portrait buttons
-        portrait_btn_frame = tk.Frame(portrait_frame, bg="#2e2e2e")
+        portrait_btn_frame = tk.Frame(portrait_frame, bg="#1f2227")
         portrait_btn_frame.pack(pady=5)
-        ttk.Button(portrait_btn_frame, text=f"📁 {self.i18n.t('change_portrait')}", command=self.change_portrait).pack(side="left", padx=2)
-        ttk.Button(portrait_btn_frame, text=f"📋 {self.i18n.t('paste_from_clipboard')}", command=self.paste_portrait).pack(side="left", padx=2)
+        ttk.Button(portrait_btn_frame, text=f"{self.i18n.t('change_portrait')}", command=self.change_portrait).pack(side="left", padx=2)
+        ttk.Button(portrait_btn_frame, text=f"{self.i18n.t('paste_from_clipboard')}", command=self.paste_portrait).pack(side="left", padx=2)
         
         # Character name
-        ttk.Label(portrait_frame, text=self.i18n.t("character_name"), font=("Arial", 10, "bold")).pack(pady=(15, 5))
+        ttk.Label(portrait_frame, text=self.i18n.t("character_name"), font=ui_font(10, "bold")).pack(pady=(15, 5))
         self.name_var = tk.StringVar()
-        self.name_entry = ttk.Entry(portrait_frame, textvariable=self.name_var, font=("Arial", 11))
+        self.name_entry = ttk.Entry(portrait_frame, textvariable=self.name_var, font=ui_font(11))
         self.name_entry.pack(fill="x", padx=10)
         self.name_var.trace_add("write", lambda *args: self.on_data_change())
         
         # Tags section
-        ttk.Label(portrait_frame, text=self.i18n.t("tags_comma_separated"), font=("Arial", 10, "bold")).pack(pady=(15, 5))
+        ttk.Label(portrait_frame, text=self.i18n.t("tags_comma_separated"), font=ui_font(10, "bold")).pack(pady=(15, 5))
         self.tags_text = tk.Text(
-            portrait_frame, wrap="word", bg="#1e1e1e", fg="#eeeeee",
-            font=("Arial", 10), insertbackground="white", height=3
+            portrait_frame, wrap="word", bg="#16181c", fg="#e6e9ef",
+            font=ui_font(10), insertbackground="white", height=3
         )
         self.tags_text.pack(fill="x", padx=10, pady=5)
         self.tags_text.bind("<KeyRelease>", lambda e: self.on_data_change())
+        self.tag_autocomplete = TagAutocomplete(self.tags_text, self._known_tags)
     
     def setup_right_panel(self, parent):
         """Setup right panel with DNA editor and duplicator."""
-        dna_frame = tk.Frame(parent, bg="#2e2e2e")
+        dna_frame = tk.Frame(parent, bg="#1f2227")
         dna_frame.pack(side="right", fill="both", expand=True)
         
-        ttk.Label(dna_frame, text=self.i18n.t("character_dna"), font=("Arial", 12, "bold")).pack(pady=5)
+        ttk.Label(dna_frame, text=self.i18n.t("character_dna"), font=ui_font(12, "bold")).pack(pady=5)
         
         # DNA text editor
-        text_container = tk.Frame(dna_frame, bg="#2e2e2e")
+        text_container = tk.Frame(dna_frame, bg="#1f2227")
         text_container.pack(fill="both", expand=True)
         
-        self.dna_text = tk.Text(
-            text_container, wrap="none", bg="#1e1e1e", fg="#eeeeee",
-            font=("Consolas", 10), insertbackground="white",
-            undo=True, maxundo=-1
-        )
-        self.dna_text.pack(side="left", fill="both", expand=True)
+        # Two tabs: the DNA as pasted, and its persistent (heritable) version
+        self.dna_notebook = ttk.Notebook(text_container)
+        self.dna_notebook.pack(fill="both", expand=True)
         
-        dna_scroll_y = ttk.Scrollbar(text_container, orient="vertical", command=self.dna_text.yview)
-        dna_scroll_y.pack(side="right", fill="y")
-        self.dna_text.config(yscrollcommand=dna_scroll_y.set)
-        self.dna_text.bind("<KeyRelease>", lambda e: self.on_data_change())
+        self.dna_default_frame = tk.Frame(self.dna_notebook, bg="#1f2227")
+        self.dna_persist_frame = tk.Frame(self.dna_notebook, bg="#1f2227")
+        self.dna_notebook.add(self.dna_default_frame, text=self.i18n.t("dna_tab_default"))
+        self.dna_notebook.add(self.dna_persist_frame, text=self.i18n.t("dna_tab_persistent"))
+        
+        self.dna_text = self._make_dna_text(self.dna_default_frame)
+        self.dna_text.bind("<KeyRelease>", lambda e: self._on_default_dna_changed())
+        self.dna_text.bind("<<Paste>>", lambda e: self.after_idle(self._on_default_dna_changed))
+        
+        self.dna_persist_text = self._make_dna_text(self.dna_persist_frame)
+        self.dna_persist_text.bind("<KeyRelease>", lambda e: self.on_data_change())
         
         # DNA action buttons
-        btn_frame = tk.Frame(dna_frame, bg="#2e2e2e")
-        btn_frame.pack(fill="x", pady=10, padx=5)
+        btn_frame = tk.Frame(dna_frame, bg="#1f2227")
+        btn_frame.pack(fill="x", pady=10, padx=8)
         
         # First row - Main actions
-        btn_row1 = tk.Frame(btn_frame, bg="#2e2e2e")
-        btn_row1.pack(fill="x", pady=(0, 5))
-        ttk.Button(btn_row1, text=f"🧬 {self.i18n.t('duplicate_dna')}", command=self.duplicate_dna_action).pack(side="left", fill="x", expand=True, padx=(0, 3))
-        ttk.Button(btn_row1, text=f"✓ {self.i18n.t('validate_dna')}", command=self.validate_dna_action).pack(side="left", fill="x", expand=True, padx=3)
-        ttk.Button(btn_row1, text=f"🗑️ {self.i18n.t('clear')}", command=lambda: self.dna_text.delete("1.0", tk.END)).pack(side="left", fill="x", expand=True, padx=(3, 0))
+        btn_row1 = tk.Frame(btn_frame, bg="#1f2227")
+        btn_row1.pack(fill="x", pady=(0, 8))
+        ttk.Button(btn_row1, text=f"✓ {self.i18n.t('validate_dna')}", command=self.validate_dna_action).pack(side="left", fill="x", expand=True, padx=(0, 6))
+        ttk.Button(btn_row1, text=f"{self.i18n.t('clear')}", command=lambda: self._active_dna_text().delete("1.0", tk.END)).pack(side="left", fill="x", expand=True, padx=(6, 0))
         
         # Second row - Save and Copy
-        btn_row2 = tk.Frame(btn_frame, bg="#2e2e2e")
+        btn_row2 = tk.Frame(btn_frame, bg="#1f2227")
         btn_row2.pack(fill="x")
-        ttk.Button(btn_row2, text=f"📋 {self.i18n.t('copy_dna')}", command=self.copy_dna).pack(side="left", fill="x", expand=True, padx=(0, 3))
-        ttk.Button(btn_row2, text=f"💾 {self.i18n.t('save')}", command=self.save_character).pack(side="left", fill="x", expand=True, padx=(3, 0))
+        ttk.Button(btn_row2, text=f"{self.i18n.t('copy_dna')}", command=self.copy_dna).pack(side="left", fill="x", expand=True, padx=(0, 6))
+        ttk.Button(btn_row2, text=f"{self.i18n.t('save')}", command=self.save_character).pack(side="left", fill="x", expand=True, padx=(6, 0))
     
+    def _new_gallery_label(self) -> str:
+        """Text of the 'new gallery' entry in the gallery list (translated)."""
+        return f"+ {self.i18n.t('new_gallery')}"
+    
+    def _is_typing(self) -> bool:
+        """True when keyboard focus is in a text field."""
+        try:
+            widget = self.focus_get()
+        except (KeyError, tk.TclError):
+            return False
+        return isinstance(widget, (tk.Entry, tk.Text, tk.Spinbox, ttk.Entry, ttk.Combobox))
+
+    def _mgr(self):
+        """Return the data manager for the current mode (characters or CoAs)."""
+        return self.gallery_manager if self.current_mode == "character" else self.coa_manager
+
+    def _has_selection(self) -> bool:
+        """True when a character (or a CoA in CoA mode) is selected."""
+        if self.current_mode == "coa":
+            return self.current_coa is not None
+        return self.current_character is not None
+
+    def _select_in_list(self, name: str):
+        """Select an entry of the list by its text and show it."""
+        for i in range(self.char_listbox.size()):
+            if self.char_listbox.get(i) == name:
+                self.char_listbox.selection_clear(0, tk.END)
+                self.char_listbox.selection_set(i)
+                self.char_listbox.see(i)
+                self.on_character_select()
+                break
+
     def setup_hotkeys(self):
         """Setup keyboard shortcuts."""
         self.bind_all("<Control-s>", lambda e: self.save_character())
         self.bind_all("<Control-n>", lambda e: self.new_character())
-        self.bind_all("<Control-d>", lambda e: self.duplicate_dna_action())
+        self.bind_all("<Control-d>", lambda e: self.duplicate_dna_action() if self.current_mode == "character" else None)
         # Ctrl+Alt+V to paste portrait image from clipboard
         self.bind_all("<Control-Alt-v>", lambda e: self.paste_portrait())
         self.bind_all("<Control-f>", lambda e: self.search_entry.focus_set())
-        self.bind_all("<Control-c>", lambda e: self.copy_character())
-        self.bind_all("<Delete>", lambda e: self.delete_character())
-    
-    def set_status(self, message: str, color: str = "#00FF00"):
+        # Ctrl+C and Delete must keep their normal meaning inside text fields
+        self.bind_all("<Control-c>", lambda e: None if self._is_typing() else self.copy_character())
+        self.bind_all("<Delete>", lambda e: None if self._is_typing() else self.delete_character())
+
+    def set_status(self, message: str, color: str = "#66bb6a"):
         """Set status bar message."""
         self.status_label.config(text=message, fg=color)
-        self.after(5000, lambda: self.status_label.config(text="Ready", fg="#888888"))
+        self.after(5000, lambda: self.status_label.config(text="Ready", fg="#8b94a3"))
     
     def on_close(self):
         """Handle window close event."""
@@ -540,17 +599,17 @@ class CK3CharacterApp(tk.Tk):
     def on_gallery_change(self, event=None):
         """Handle gallery selection change."""
         name = self.gallery_var.get()
-        if name == "➕ New Gallery...":
+        if name == self._new_gallery_label():
             self.create_new_gallery()
         else:
             self.load_gallery(name)
     
     def create_new_gallery(self):
-        """Create a new gallery."""
-        name = simpledialog.askstring("New Gallery", "Enter gallery name:", parent=self)
+        """Create a new gallery in the current mode."""
+        name = simpledialog.askstring(t("mw_gallery_new_title"), t("mw_gallery_new_prompt"), parent=self)
         if name:
-            if self.gallery_manager.create_gallery(name):
-                self.gallery_box["values"] = self.gallery_manager.get_gallery_names() + ["➕ New Gallery..."]
+            if self._mgr().create_gallery(name):
+                self.gallery_box["values"] = self._mgr().get_gallery_names() + [self._new_gallery_label()]
                 self.gallery_var.set(name)
                 self.load_gallery(name)
                 self.set_status(self.i18n.t("gallery_created", name=name))
@@ -560,32 +619,32 @@ class CK3CharacterApp(tk.Tk):
             # Reset to current gallery if cancelled
             if self.current_gallery_name:
                 self.gallery_var.set(self.current_gallery_name)
-    
+
     def rename_gallery(self):
-        """Rename current gallery."""
+        """Rename current gallery in the current mode."""
         if not self.current_gallery_name:
             return
-        new_name = simpledialog.askstring(self.i18n.t("rename_gallery"), 
-                                         self.i18n.t("enter_new_name", name=self.current_gallery_name), 
+        new_name = simpledialog.askstring(self.i18n.t("rename_gallery"),
+                                         self.i18n.t("enter_new_name", name=self.current_gallery_name),
                                          parent=self)
         if new_name:
-            if self.gallery_manager.rename_gallery(self.current_gallery_name, new_name):
+            if self._mgr().rename_gallery(self.current_gallery_name, new_name):
                 self.current_gallery_name = new_name
-                self.gallery_box["values"] = self.gallery_manager.get_gallery_names() + ["➕ New Gallery..."]
+                self.gallery_box["values"] = self._mgr().get_gallery_names() + [self._new_gallery_label()]
                 self.gallery_var.set(new_name)
                 self.set_status(self.i18n.t("gallery_renamed", name=new_name))
             else:
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("gallery_name_exists"))
-    
+
     def delete_gallery(self):
-        """Delete current gallery."""
+        """Delete current gallery in the current mode."""
         if not self.current_gallery_name:
             return
-        if messagebox.askyesno(self.i18n.t("delete_gallery"), 
+        if messagebox.askyesno(self.i18n.t("delete_gallery"),
                               self.i18n.t("delete_gallery_confirm", name=self.current_gallery_name)):
-            if self.gallery_manager.delete_gallery(self.current_gallery_name):
-                galleries = self.gallery_manager.get_gallery_names()
-                self.gallery_box["values"] = galleries + ["➕ New Gallery..."]
+            if self._mgr().delete_gallery(self.current_gallery_name):
+                galleries = self._mgr().get_gallery_names()
+                self.gallery_box["values"] = galleries + [self._new_gallery_label()]
                 if galleries:
                     self.current_gallery_name = galleries[0]
                     self.gallery_var.set(galleries[0])
@@ -593,36 +652,38 @@ class CK3CharacterApp(tk.Tk):
                 self.set_status(self.i18n.t("gallery_deleted"))
             else:
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("cannot_delete_last_gallery"))
-    
+
     def export_gallery(self):
-        """Export current gallery."""
+        """Export current gallery (characters or CoAs)."""
         if not self.current_gallery_name:
             return
         databases_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "databases")
         folder = filedialog.askdirectory(title=self.i18n.t("select_export_folder"), initialdir=databases_dir)
         if folder:
-            if self.gallery_manager.export_gallery(self.current_gallery_name, folder):
+            if self._mgr().export_gallery(self.current_gallery_name, folder):
                 messagebox.showinfo(self.i18n.t("success"), self.i18n.t("gallery_exported_to", folder=folder))
                 self.set_status(self.i18n.t("gallery_exported"))
             else:
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_export_gallery"))
-    
+
     def import_gallery(self):
-        """Import a gallery."""
+        """Import a gallery folder (characters or CoAs) in the current mode."""
         databases_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "databases")
         folder = filedialog.askdirectory(title=self.i18n.t("select_gallery_folder"), initialdir=databases_dir)
-        if folder:
-            name = simpledialog.askstring(self.i18n.t("import_gallery"), self.i18n.t("enter_gallery_name"), parent=self)
-            if name:
-                if self.gallery_manager.import_gallery(folder, name):
-                    self.gallery_box["values"] = self.gallery_manager.get_gallery_names() + ["➕ New Gallery..."]
-                    self.gallery_var.set(name)
-                    self.load_gallery(name)
-                    messagebox.showinfo(self.i18n.t("success"), self.i18n.t("gallery_imported", name=name))
-                    self.set_status(self.i18n.t("gallery_imported_status"))
-                else:
-                    messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_import_gallery"))
-    
+        if not folder:
+            return
+        name = simpledialog.askstring(self.i18n.t("import_gallery"), self.i18n.t("enter_gallery_name"), parent=self)
+        if not name:
+            return
+        if self._mgr().import_gallery(folder, name.strip()):
+            self.gallery_box["values"] = self._mgr().get_gallery_names() + [self._new_gallery_label()]
+            self.gallery_var.set(name.strip())
+            self.load_gallery(name.strip())
+            messagebox.showinfo(self.i18n.t("success"), self.i18n.t("gallery_imported", name=name.strip()))
+            self.set_status(self.i18n.t("gallery_imported_status"))
+        else:
+            messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_import_gallery"))
+
     def load_gallery(self, name: str):
         """Load a gallery and refresh character list."""
         self.current_gallery_name = name
@@ -631,6 +692,16 @@ class CK3CharacterApp(tk.Tk):
         self.update_tag_autocomplete()
         self.filter_characters()
         self.clear_character_display()
+    
+    def _known_tags(self) -> list:
+        """All tags already used in the current mode (any gallery of the database)."""
+        manager = self.gallery_manager if self.current_mode == "character" else self.coa_manager
+        key = "characters" if self.current_mode == "character" else "coats_of_arms"
+        tags = set()
+        for gallery in manager.galleries:
+            for item in gallery.get(key, []):
+                tags.update(t for t in item.get("tags", []) if t)
+        return sorted(tags, key=str.lower)
     
     def update_tag_autocomplete(self):
         """Update the autocomplete list based on search type."""
@@ -852,9 +923,13 @@ class CK3CharacterApp(tk.Tk):
         else:
             self.clear_portrait()
         
-        # Load DNA
-        self.dna_text.delete("1.0", tk.END)
-        self.dna_text.insert("1.0", char.get("dna", ""))
+        # Load DNA (both tabs)
+        self._set_text(self.dna_text, char.get("dna", ""))
+        if "dna_persistent" in char:
+            self._set_text(self.dna_persist_text, char.get("dna_persistent", ""))
+        else:
+            self._sync_persistent_dna()
+        self.dna_notebook.tab(self.dna_persist_frame, state="normal")
         
         # Load tags
         self.tags_text.delete("1.0", tk.END)
@@ -867,7 +942,8 @@ class CK3CharacterApp(tk.Tk):
         """Clear all character data from UI."""
         self.name_var.set("")
         self.clear_portrait()
-        self.dna_text.delete("1.0", tk.END)
+        self._set_text(self.dna_text, "")
+        self._set_text(self.dna_persist_text, "")
         self.tags_text.delete("1.0", tk.END)
         self.dirty = False
     
@@ -876,9 +952,11 @@ class CK3CharacterApp(tk.Tk):
         # Load ID as name
         self.name_var.set(coa.get("id", ""))
         
-        # Load CoA code into DNA field
-        self.dna_text.delete("1.0", tk.END)
-        self.dna_text.insert("1.0", coa.get("code", ""))
+        # Load CoA code into DNA field (CoAs have no persistent tab)
+        self._set_text(self.dna_text, coa.get("code", ""))
+        self._set_text(self.dna_persist_text, "")
+        self.dna_notebook.select(self.dna_default_frame)
+        self.dna_notebook.tab(self.dna_persist_frame, state="hidden")
         
         # Load tags
         self.tags_text.delete("1.0", tk.END)
@@ -914,7 +992,10 @@ class CK3CharacterApp(tk.Tk):
         self.portrait_photo = None
     
     def new_character(self):
-        """Create a new character."""
+        """Create a new character (or a new CoA in CoA mode)."""
+        if self.current_mode == "coa":
+            self.new_coa()
+            return
         if not self.current_gallery_name:
             messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("select_gallery_first"))
             return
@@ -926,22 +1007,36 @@ class CK3CharacterApp(tk.Tk):
             if char_id:
                 self.update_tag_autocomplete()
                 self.filter_characters()
-                # Select the new character
-                for i in range(self.char_listbox.size()):
-                    if self.char_listbox.get(i) == name:
-                        self.char_listbox.selection_clear(0, tk.END)
-                        self.char_listbox.selection_set(i)
-                        self.char_listbox.see(i)
-                        self.on_character_select()
-                        break
+                self._select_in_list(name)
                 self.set_status(self.i18n.t("character_created", name=name))
                 logger.info(f"Character created successfully: {name} (ID: {char_id})")
             else:
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_create_character"))
                 logger.error(f"Failed to create character: {name}")
     
+    def new_coa(self):
+        """Add a new coat of arms to the current gallery."""
+        if not self.current_gallery_name:
+            messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("select_gallery_first"))
+            return
+        name = simpledialog.askstring(self.i18n.t("coa_title_new"), self.i18n.t("coa_enter_name"), parent=self)
+        if not name or not name.strip():
+            return
+        name = name.strip()
+        code = (simpledialog.askstring(self.i18n.t("coa_title_new"), self.i18n.t("coa_enter_code"), parent=self) or "").strip()
+        if not self.coa_manager.add_coa(self.current_gallery_name, name, code):
+            messagebox.showerror(self.i18n.t("error"), self.i18n.t("coa_name_exists"))
+            return
+        self.update_tag_autocomplete()
+        self.filter_characters()
+        self._select_in_list(name)
+        self.set_status(self.i18n.t("coa_created", name=name))
+
     def delete_character(self):
-        """Delete current character."""
+        """Delete current character (or current CoA in CoA mode)."""
+        if self.current_mode == "coa":
+            self.delete_coa_action()
+            return
         if not self.current_character:
             return
         
@@ -960,14 +1055,31 @@ class CK3CharacterApp(tk.Tk):
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_delete_character"))
                 logger.error(f"Failed to delete character: {name}")
     
+    def delete_coa_action(self):
+        """Delete the selected CoA."""
+        if not self.current_coa:
+            return
+        coa_id = self.current_coa.get("id", "")
+        if messagebox.askyesno(self.i18n.t("delete_character"), self.i18n.t("delete_character_confirm", name=coa_id)):
+            if self.coa_manager.delete_coa(self.current_gallery_name, coa_id):
+                self.current_coa = None
+                self.update_tag_autocomplete()
+                self.filter_characters()
+                self.clear_character_display()
+                self.set_status(self.i18n.t("coa_deleted", name=coa_id))
+            else:
+                messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_delete_character"))
+
     def copy_character(self):
-        """Duplicate/Copy current character."""
+        """Duplicate/Copy current character (not available in CoA mode)."""
+        if self.current_mode == "coa":
+            return
         if not self.current_character:
             messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("select_character_to_copy"))
             return
         
         original_name = self.current_character.get("name", "")
-        new_name = simpledialog.askstring(self.i18n.t("copy_character"), 
+        new_name = simpledialog.askstring(self.i18n.t("copy_character"),
                                           self.i18n.t("enter_copy_name", name=original_name),
                                           initialvalue=self.i18n.t("copy_name_default", name=original_name),
                                           parent=self)
@@ -975,42 +1087,32 @@ class CK3CharacterApp(tk.Tk):
         if not new_name:
             return
         
-        # Get current character data
         dna = self.current_character.get("dna", "")
+        dna_persistent = self.current_character.get("dna_persistent", "")
         tags = self.current_character.get("tags", []).copy()
         image_path = self.current_character.get("image")
         
-        # Create new character with copied data
-        char_id = self.gallery_manager.add_character(
-            self.current_gallery_name,
-            new_name,
-            dna,
-            tags,
-            image_path
-        )
+        char_id = self.gallery_manager.add_character(self.current_gallery_name, new_name, dna, tags, image_path, dna_persistent)
         
         if char_id:
             self.update_tag_autocomplete()
             self.filter_characters()
-            # Select the new character
-            for i in range(self.char_listbox.size()):
-                if self.char_listbox.get(i) == new_name:
-                    self.char_listbox.selection_clear(0, tk.END)
-                    self.char_listbox.selection_set(i)
-                    self.char_listbox.see(i)
-                    self.on_character_select()
-                    break
+            self._select_in_list(new_name)
             self.set_status(self.i18n.t("character_copied", original=original_name, new=new_name))
         else:
             messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_copy_character"))
-    
+
     def save_character(self):
-        """Save current character data."""
+        """Save current character data (or current CoA in CoA mode)."""
+        if self.current_mode == "coa":
+            self.save_coa()
+            return
         if not self.current_character:
             return
         
         name = self.name_var.get().strip()
         dna = self.dna_text.get("1.0", tk.END).strip()
+        dna_persistent = self.dna_persist_text.get("1.0", tk.END).strip()
         tags_str = self.tags_text.get("1.0", tk.END).strip()
         tags = [t.strip() for t in tags_str.split(",") if t.strip()]
         
@@ -1021,11 +1123,12 @@ class CK3CharacterApp(tk.Tk):
         
         char_id = self.current_character.get("id")
         logger.info(f"Saving character: {name} (ID: {char_id}) in gallery: {self.current_gallery_name}")
-        if self.gallery_manager.update_character(self.current_gallery_name, char_id, name, dna, tags):
+        if self.gallery_manager.update_character(self.current_gallery_name, char_id, name, dna, tags, dna_persistent):
             self.current_character["name"] = name
             self.current_character["dna"] = dna
+            self.current_character["dna_persistent"] = dna_persistent
             self.current_character["tags"] = tags
-            self.update_tag_autocomplete()  # Actualizar autocompletado con nuevos tags
+            self.update_tag_autocomplete()
             self.filter_characters()
             self.dirty = False
             self.set_status(self.i18n.t("character_saved"))
@@ -1034,6 +1137,29 @@ class CK3CharacterApp(tk.Tk):
             messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_save_character"))
             logger.error(f"Failed to save character: {name}")
     
+    def save_coa(self):
+        """Save code and tags of the selected CoA."""
+        if not self.current_coa:
+            return
+        coa_id = self.current_coa.get("id", "")
+        new_name = self.name_var.get().strip()
+        if new_name != coa_id and not self.coa_manager.rename_coa(self.current_gallery_name, coa_id, new_name):
+            messagebox.showerror(self.i18n.t("error"), self.i18n.t("coa_name_invalid"))
+            self.name_var.set(coa_id)
+            return
+        coa_id = new_name or coa_id
+        code = self.dna_text.get("1.0", tk.END).strip()
+        tags = [t.strip() for t in self.tags_text.get("1.0", tk.END).split(",") if t.strip()]
+        if self.coa_manager.update_coa(self.current_gallery_name, coa_id, coa_code=code, tags=tags):
+            self.current_coa["code"] = code
+            self.current_coa["tags"] = tags
+            self.update_tag_autocomplete()
+            self.filter_characters()
+            self.dirty = False
+            self.set_status(self.i18n.t("character_saved"))
+        else:
+            messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_save_character"))
+
     def on_data_change(self):
         """Mark data as dirty when changed."""
         self.dirty = True
@@ -1041,8 +1167,8 @@ class CK3CharacterApp(tk.Tk):
     # Portrait Management Methods
     
     def change_portrait(self):
-        """Change character portrait from file."""
-        if not self.current_character:
+        """Change the portrait of the selected character or CoA."""
+        if not self._has_selection():
             messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("select_character_first"))
             return
         
@@ -1053,10 +1179,10 @@ class CK3CharacterApp(tk.Tk):
         
         if file_path:
             self._process_portrait_image(file_path)
-    
+
     def paste_portrait(self):
         """Paste portrait from clipboard."""
-        if not self.current_character:
+        if not self._has_selection():
             messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("select_character_first"))
             return
         
@@ -1065,67 +1191,68 @@ class CK3CharacterApp(tk.Tk):
             temp_path = None
             
             if isinstance(result, Image.Image):
-                temp_path = os.path.join(self.gallery_manager.data_dir, "temp_clipboard.png")
+                temp_path = os.path.join(self._mgr().data_dir, "temp_clipboard.png")
                 result.save(temp_path)
             elif isinstance(result, list) and result:
                 file_path = result[0]
                 ext = os.path.splitext(file_path)[1].lower()
-                if ext in [".png", ".jpg", ".jpeg", ".bmp", ".gif"]:
+                if ext in [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"]:
                     temp_path = file_path
             
             if temp_path:
                 self._process_portrait_image(temp_path)
-                # Clean up temp file
                 if temp_path.endswith("temp_clipboard.png"):
                     try:
                         os.remove(temp_path)
-                    except:
+                    except Exception:
                         pass
             else:
-                messagebox.showinfo("Info", "No image found in clipboard")
+                messagebox.showinfo(t("info"), t("mw_no_clipboard_image"))
         except Exception as e:
-            messagebox.showerror("Error", f"Failed to paste from clipboard: {str(e)}")
-    
+            messagebox.showerror(t("error"), t("mw_paste_failed", error=str(e)))
+
     def _process_portrait_image(self, image_path: str):
-        """Process and save portrait image with cropping."""
+        """Crop the image and save it as the portrait of the selected character or CoA."""
         cropper = ImageCropper(self, image_path)
         self.wait_window(cropper)
+        if not cropper.result:
+            return
         
-        if cropper.result:
-            char_id = self.current_character.get("id")
-            char_name = self.current_character.get("name", "")
-            
-            # Use character name for filename
-            safe_name = self.gallery_manager._sanitize_filename(char_name) or char_id
-            base_name = safe_name
-            counter = 1
-            dest_path = os.path.join(self.gallery_manager.images_dir, f"{base_name}.png")
-            
-            # If file exists and is not the current character's image, append counter
-            old_image = self.current_character.get("image")
-            while os.path.exists(dest_path) and dest_path != old_image:
-                dest_path = os.path.join(self.gallery_manager.images_dir, f"{base_name}_{counter}.png")
-                counter += 1
-            
-            if crop_image(image_path, dest_path, cropper.result, (450, 450)):
-                # Remove old image if different
-                if old_image and os.path.exists(old_image) and old_image != dest_path:
-                    try:
-                        os.remove(old_image)
-                    except OSError:
-                        pass
-                
-                self.current_character["image"] = dest_path
-                self.gallery_manager.save_galleries()
-                self.load_character(self.current_character)
+        if self.current_mode == "coa":
+            coa_id = self.current_coa.get("id", "")
+            dest_path = self.coa_manager.get_image_file(coa_id)
+            if crop_image(image_path, dest_path, cropper.result, (450, 450)) and \
+                    self.coa_manager.update_coa(self.current_gallery_name, coa_id, has_image=True):
+                self.load_coa(self.current_coa)
                 self.set_status(self.i18n.t("portrait_updated"))
             else:
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_process_image"))
-    
+            return
+        
+        char_name = self.current_character.get("name", "")
+        old_image = self.current_character.get("image")
+        dest_path = self.gallery_manager._unique_image_path(
+            self.gallery_manager._sanitize_filename(char_name) or self.current_character.get("id"),
+            exclude=old_image)
+        
+        if crop_image(image_path, dest_path, cropper.result, (450, 450)):
+            if old_image and os.path.exists(old_image) and old_image != dest_path:
+                try:
+                    os.remove(old_image)
+                except OSError:
+                    pass
+            
+            self.current_character["image"] = dest_path
+            self.gallery_manager.save_galleries()
+            self.load_character(self.current_character)
+            self.set_status(self.i18n.t("portrait_updated"))
+        else:
+            messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_process_image"))
+
     # DNA Operations
     
     def duplicate_dna_action(self):
-        """Duplicate DNA values for consistent inheritance."""
+        """Regenerate the persistent (heritable) DNA from the default DNA (used on paste/edit)."""
         dna = self.dna_text.get("1.0", tk.END).strip()
         
         if not dna:
@@ -1137,14 +1264,51 @@ class CK3CharacterApp(tk.Tk):
         if result.startswith("Error:"):
             messagebox.showerror(self.i18n.t("error"), result)
         else:
-            self.dna_text.delete("1.0", tk.END)
-            self.dna_text.insert("1.0", result)
+            self._set_text(self.dna_persist_text, result)
             self.dirty = True
-            self.set_status(self.i18n.t("dna_duplicated_successfully"))
+    
+    # DNA tab helpers
+    
+    def _make_dna_text(self, parent) -> tk.Text:
+        """Create a DNA text box with its scrollbar inside a tab."""
+        text = tk.Text(
+            parent, wrap="none", bg="#16181c", fg="#e6e9ef",
+            font="TkFixedFont", insertbackground="white",
+            undo=True, maxundo=-1
+        )
+        text.pack(side="left", fill="both", expand=True)
+        scroll = ttk.Scrollbar(parent, orient="vertical", command=text.yview)
+        scroll.pack(side="right", fill="y")
+        text.config(yscrollcommand=scroll.set)
+        return text
+    
+    @staticmethod
+    def _set_text(widget: tk.Text, value: str):
+        widget.delete("1.0", tk.END)
+        widget.insert("1.0", value or "")
+    
+    def _active_dna_text(self) -> tk.Text:
+        """The text box of the tab that is currently open."""
+        if self.dna_notebook.select() == str(self.dna_persist_frame):
+            return self.dna_persist_text
+        return self.dna_text
+    
+    def _sync_persistent_dna(self):
+        """Fill the persistent tab with the heritable version of the default DNA."""
+        source = self.dna_text.get("1.0", tk.END).strip()
+        result = duplicate_dna(source) if source else ""
+        if result.startswith("Error:"):
+            result = ""
+        self._set_text(self.dna_persist_text, result)
+    
+    def _on_default_dna_changed(self):
+        """Called when the default DNA is edited or pasted: update the persistent tab too."""
+        self._sync_persistent_dna()
+        self.on_data_change()
     
     def validate_dna_action(self):
         """Validate DNA format."""
-        dna = self.dna_text.get("1.0", tk.END).strip()
+        dna = self._active_dna_text().get("1.0", tk.END).strip()
         
         if not dna:
             messagebox.showinfo(self.i18n.t("info"), self.i18n.t("no_dna_to_validate"))
@@ -1157,11 +1321,11 @@ class CK3CharacterApp(tk.Tk):
             self.set_status(self.i18n.t("dna_is_valid"))
         else:
             messagebox.showerror(self.i18n.t("validation_error"), f"✗ {error_msg}")
-            self.set_status(self.i18n.t("dna_validation_failed"), "#FF0000")
+            self.set_status(self.i18n.t("dna_validation_failed"), "#ef5350")
     
     def copy_dna(self):
-        """Copy DNA to clipboard."""
-        dna = self.dna_text.get("1.0", tk.END).strip()
+        """Copy the DNA of the open tab to clipboard."""
+        dna = self._active_dna_text().get("1.0", tk.END).strip()
         
         if not dna:
             messagebox.showinfo(self.i18n.t("info"), self.i18n.t("no_dna_to_copy"))
@@ -1182,10 +1346,10 @@ class CK3CharacterApp(tk.Tk):
         
         if dialog.result:
             if self.db_manager.create_database(**dialog.result):
-                messagebox.showinfo("Success", f"Database '{dialog.result['name']}' created successfully!")
-                self.set_status(f"Created database: {dialog.result['name']}")
+                messagebox.showinfo(t("success"), t("mw_db_created", name=dialog.result["name"]))
+                self.set_status(t("mw_status_db_created", name=dialog.result["name"]))
             else:
-                messagebox.showerror("Error", "Failed to create database.")
+                messagebox.showerror(t("error"), t("mw_db_create_failed"))
     
     def switch_database(self):
         """Switch to a different database."""
@@ -1207,7 +1371,7 @@ class CK3CharacterApp(tk.Tk):
                 self.app_config.set("current_database_name", dialog.result)
                 
                 # Reinitialize managers with new database
-                db_dir = self.app_config.get("database_directory", "databases")
+                db_dir = self.app_config.get("database_directory", PROJECT_DB_DIR)
                 self.gallery_manager = GalleryManager(base_dir=db_dir, db_name=dialog.result)
                 self.coa_manager = CoAManager(base_dir=db_dir, db_name=dialog.result)
                 
@@ -1247,11 +1411,11 @@ class CK3CharacterApp(tk.Tk):
                 
                 # Reload UI with new database
                 self.refresh_gallery_list()
-                messagebox.showinfo("Success", f"Switched to database '{dialog.result}'")
-                self.set_status(f"Active database: {dialog.result}")
+                messagebox.showinfo(t("success"), t("mw_db_switched", name=dialog.result))
+                self.set_status(t("mw_status_db_active", name=dialog.result))
                 logger.info(f"Database switched successfully to '{dialog.result}'")
             else:
-                messagebox.showerror("Error", "Failed to switch database.")
+                messagebox.showerror(t("error"), t("mw_db_switch_failed"))
                 logger.error(f"Failed to switch database to '{dialog.result}'")
     
     def backup_database(self):
@@ -1266,10 +1430,10 @@ class CK3CharacterApp(tk.Tk):
         default_filename = f"Database_{timestamp}_CK3_Character_App_{db_name}.zip"
         
         backup_path = filedialog.asksaveasfilename(
-            title="Select Backup Location",
+            title=t("mw_backup_folder_title"),
             defaultextension=".zip",
             initialfile=default_filename,
-            filetypes=[("ZIP files", "*.zip"), ("All files", "*.*")]
+            filetypes=[(t("mw_filetype_zip"), "*.zip"), (t("mw_filetype_all"), "*.*")]
         )
         
         if backup_path:
@@ -1291,10 +1455,10 @@ class CK3CharacterApp(tk.Tk):
                             zipf.write(file_path, os.path.join(zip_folder_name, arcname))
                 
                 backup_size = os.path.getsize(backup_path) / (1024 * 1024)  # MB
-                messagebox.showinfo("Success", f"Backup created:\n{backup_path}\n\nSize: {backup_size:.2f} MB")
-                self.set_status(f"Backup created successfully")
+                messagebox.showinfo(t("success"), t("mw_backup_done", path=backup_path, size=f"{backup_size:.2f}"))
+                self.set_status(t("mw_backup_status_ok"))
             except Exception as e:
-                messagebox.showerror("Error", f"Failed to create backup:\n{str(e)}")
+                messagebox.showerror(t("error"), t("mw_backup_failed", error=str(e)))
     
     def manage_databases(self):
         """Open database management dialog."""
@@ -1311,46 +1475,50 @@ class CK3CharacterApp(tk.Tk):
         self.refresh_gallery_list()
     
     def move_items(self):
-        """Move items between databases."""
-        if self.current_mode == "character":
-            # Get all characters from current gallery
-            gallery = self.gallery_manager.load_gallery(self.current_gallery_name)
-            if not gallery or not gallery.get("characters"):
-                messagebox.showinfo("Info", "No characters in current gallery to move.")
-                return
-            
-            items = [char["name"] for char in gallery["characters"]]
-        else:
-            # Get all CoAs from current gallery
-            gallery = self.coa_manager.load_gallery(self.coa_manager.current_gallery)
-            if not gallery or not gallery.get("coats_of_arms"):
-                messagebox.showinfo("Info", "No coats of arms in current gallery to move.")
-                return
-            
-            items = [coa["id"] for coa in gallery["coats_of_arms"]]
+        """Move the items of the current gallery to another database."""
+        if not self.current_gallery_name:
+            return
+        is_char = self.current_mode == "character"
+        key = "characters" if is_char else "coats_of_arms"
+        label_key = "name" if is_char else "id"
+        gallery = self._mgr().get_gallery(self.current_gallery_name)
+        entries = gallery.get(key, []) if gallery else []
+        if not entries:
+            messagebox.showinfo(t("info"), t("mw_no_items_move"))
+            return
         
-        current_db = self.db_manager.get_current_database(
-            "character" if self.current_mode == "character" else "coa"
-        )
-        databases = self.db_manager.get_database_list()
+        # Labels shown in the dialog; duplicated names get a short id suffix
+        raw_names = [e.get(label_key, "") for e in entries]
+        labels, label_to_id = [], {}
+        for e, name in zip(entries, raw_names):
+            label = f"{name} [{e['id'][:8]}]" if raw_names.count(name) > 1 else name
+            labels.append(label)
+            label_to_id[label] = e["id"]
         
-        dialog = MoveItemsDialog(self, items, databases, current_db,
-                                "character" if self.current_mode == "character" else "coa")
+        db_type = "character" if is_char else "coa"
+        current_db = self.db_manager.get_current_database(db_type)
+        dialog = MoveItemsDialog(self, labels, self.db_manager.get_database_list(), current_db, db_type)
         self.wait_window(dialog)
+        if not dialog.result:
+            return
         
-        if dialog.result:
-            success_count = 0
-            for item in dialog.result["items"]:
-                if self.db_manager.move_item(
-                    item, current_db, dialog.result["target"],
-                    "character" if self.current_mode == "character" else "coa"
-                ):
-                    success_count += 1
-            
-            messagebox.showinfo("Success", f"Moved {success_count} item(s) successfully!")
-            self.load_gallery(self.current_gallery_name)  # Reload current gallery
-            self.set_status(f"Moved {success_count} items")
-    
+        target = dialog.result["target"]
+        selected = dialog.result["items"]
+        moved = 0
+        for label in selected:
+            if self.db_manager.move_item(label_to_id[label], current_db, target, db_type,
+                                         self.current_gallery_name):
+                moved += 1
+        
+        # The moves were written by separate manager objects: reload our copy
+        self.gallery_manager.reload_from_disk()
+        self.coa_manager.reload_from_disk()
+        self.current_character = None
+        self.current_coa = None
+        self.load_gallery(self.current_gallery_name)
+        messagebox.showinfo(t("success"), self.i18n.t("items_moved", moved=moved, total=len(selected)))
+        self.set_status(f"Moved {moved} items")
+
     def switch_mode(self, mode: str):
         """Switch between character and CoA mode."""
         if mode == self.current_mode:
@@ -1359,8 +1527,8 @@ class CK3CharacterApp(tk.Tk):
         # Check for unsaved changes
         if self.dirty:
             response = messagebox.askyesnocancel(
-                "Unsaved Changes",
-                "You have unsaved changes. Save before switching modes?"
+                t("mw_unsaved_title"),
+                t("mw_unsaved_msg")
             )
             if response is None:  # Cancel
                 self.view_mode_var.set(self.current_mode)
@@ -1371,8 +1539,8 @@ class CK3CharacterApp(tk.Tk):
         self.current_mode = mode
         
         # Update title with database name
-        mode_name = "Characters" if mode == "character" else "Coats of Arms"
-        self.title(f"CK3 Manager - {mode_name} - Database: {self.current_db_name}")
+        mode_name = t("mw_mode_characters") if mode == "character" else t("mw_mode_coas")
+        self.title(t("mw_window_title", mode=mode_name, db=self.current_db_name))
         
         # Hide/Show DNA panel
         if mode == "coa":
@@ -1397,7 +1565,7 @@ class CK3CharacterApp(tk.Tk):
             self.coa_manager.reload_from_disk()
             galleries = self.coa_manager.get_gallery_names()
         
-        self.gallery_box['values'] = galleries + ["➕ New Gallery..."]
+        self.gallery_box['values'] = galleries + [self._new_gallery_label()]
         
         if galleries:
             self.gallery_var.set(galleries[0])
@@ -1464,7 +1632,7 @@ class CK3CharacterApp(tk.Tk):
         """Edit the currently selected character/CoA."""
         selection = self.char_listbox.curselection()
         if not selection:
-            messagebox.showinfo("Info", "Please select an item to edit.")
+            messagebox.showinfo(t("info"), t("mw_select_item_edit"))
             return
         
         # Focus on the name entry field
@@ -1473,18 +1641,8 @@ class CK3CharacterApp(tk.Tk):
     
     def show_shortcuts(self):
         """Show keyboard shortcuts help."""
-        shortcuts = """
-Keyboard Shortcuts:
-
-Ctrl+S - Save current character/CoA
-Ctrl+N - Create new character/CoA
-Ctrl+C - Copy character/CoA
-Ctrl+D - Duplicate DNA (Character mode only)
-Ctrl+V - Paste portrait from clipboard
-Ctrl+F - Focus search box
-Delete - Delete selected character/CoA
-        """
-        messagebox.showinfo("Keyboard Shortcuts", shortcuts)
+        shortcuts = t("mw_shortcuts_body")
+        messagebox.showinfo(t("mw_shortcuts_title"), shortcuts)
     
     def show_settings(self):
         """Show settings dialog."""

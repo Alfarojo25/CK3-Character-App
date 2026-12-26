@@ -5,10 +5,8 @@ Handles automatic database backups at configurable intervals.
 """
 
 import os
-import shutil
 import zipfile
 import threading
-import time
 from datetime import datetime
 from typing import Optional, Callable
 import logging
@@ -248,48 +246,3 @@ class AutoBackupManager:
             logger.error(f"Failed to get backup list: {e}")
         
         return backups
-    
-    def restore_backup(self, backup_path: str) -> bool:
-        """
-        Restore database from backup.
-        
-        Args:
-            backup_path: Path to backup file
-            
-        Returns:
-            True if successful, False otherwise
-        """
-        try:
-            # Create backup of current database before restoring
-            current_backup = os.path.join(
-                self.backup_directory,
-                f"before_restore_{datetime.now().strftime('%Y%m%d_%H%M%S')}.zip"
-            )
-            
-            with zipfile.ZipFile(current_backup, 'w', zipfile.ZIP_DEFLATED) as zipf:
-                for root, dirs, files in os.walk(self.db_directory):
-                    for file in files:
-                        file_path = os.path.join(root, file)
-                        arcname = os.path.relpath(file_path, self.db_directory)
-                        zipf.write(file_path, arcname)
-            
-            logger.info(f"Created backup before restore: {current_backup}")
-            
-            # Clear current database directory
-            for item in os.listdir(self.db_directory):
-                item_path = os.path.join(self.db_directory, item)
-                if os.path.isfile(item_path):
-                    os.remove(item_path)
-                elif os.path.isdir(item_path):
-                    shutil.rmtree(item_path)
-            
-            # Extract backup
-            with zipfile.ZipFile(backup_path, 'r') as zipf:
-                zipf.extractall(self.db_directory)
-            
-            logger.info(f"Database restored from: {backup_path}")
-            return True
-        
-        except Exception as e:
-            logger.error(f"Failed to restore backup: {e}")
-            return False

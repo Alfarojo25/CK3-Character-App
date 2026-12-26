@@ -1,4 +1,4 @@
-﻿"""
+"""
 Logging Setup
 Configures application logging with file rotation.
 """
@@ -9,6 +9,9 @@ import sys
 import traceback
 from logging.handlers import RotatingFileHandler
 from datetime import datetime
+
+from paths import LOG_FILE
+from version import __version__
 
 
 def setup_logging(log_file: str = None, level: int = logging.INFO):
@@ -21,7 +24,7 @@ def setup_logging(log_file: str = None, level: int = logging.INFO):
     """
     # Default log file in log directory
     if log_file is None:
-        log_file = os.path.join("log", "log.txt")
+        log_file = str(LOG_FILE)
     
     # Create logs directory if needed
     log_dir = os.path.dirname(log_file)
@@ -42,11 +45,12 @@ def setup_logging(log_file: str = None, level: int = logging.INFO):
     for handler in logger.handlers[:]:
         logger.removeHandler(handler)
     
-    # File handler with rotation (max 5MB, keep 3 backups)
+    # File handler with rotation: each file up to 50 MB; when the next one
+    # fills, the oldest is deleted (current file + 1 backup)
     file_handler = RotatingFileHandler(
         log_file,
-        maxBytes=5 * 1024 * 1024,  # 5MB
-        backupCount=3,
+        maxBytes=50 * 1024 * 1024,  # 50MB
+        backupCount=1,
         encoding='utf-8'
     )
     file_handler.setLevel(level)
@@ -74,7 +78,7 @@ def setup_logging(log_file: str = None, level: int = logging.INFO):
     
     # Log startup
     logger.info("="*50)
-    logger.info(f"Application started at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    logger.info(f"CK3 Character Manager {__version__} - Application started at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     logger.info("="*50)
 
 

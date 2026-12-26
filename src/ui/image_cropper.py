@@ -1,4 +1,4 @@
-﻿"""
+"""
 Image Cropper Dialog
 Modal dialog for cropping/repositioning images with zoom selection.
 """
@@ -6,6 +6,8 @@ Modal dialog for cropping/repositioning images with zoom selection.
 import tkinter as tk
 from tkinter import ttk
 from PIL import Image, ImageTk
+from .style import ui_font, style_window
+from utils.i18n import t
 
 
 class ImageCropper(tk.Toplevel):
@@ -20,9 +22,10 @@ class ImageCropper(tk.Toplevel):
             image_path: Path to the image to crop
         """
         super().__init__(parent)
-        self.title("Adjust Image Position")
+        style_window(self)
+        self.title(t("dlg_adjust_title"))
         self.geometry("700x800")
-        self.configure(bg="#2e2e2e")
+        self.configure(bg="#1f2227")
         self.transient(parent)
         self.grab_set()
 
@@ -43,7 +46,7 @@ class ImageCropper(tk.Toplevel):
         # Canvas for image
         self.canvas = tk.Canvas(
             self, width=self.display_size, height=self.display_size,
-            bg="#1e1e1e", highlightthickness=2, highlightbackground="#666666"
+            bg="#16181c", highlightthickness=2, highlightbackground="#3a3f49"
         )
         self.canvas.pack(pady=10)
 
@@ -62,16 +65,16 @@ class ImageCropper(tk.Toplevel):
         # Instructions
         ttk.Label(
             self, 
-            text="Drag the image to reposition, scroll to zoom. Red box shows visible area.",
-            background="#2e2e2e", 
-            foreground="#dddddd"
+            text=t("dlg_crop_hint"),
+            background="#1f2227", 
+            foreground="#e6e9ef"
         ).pack()
 
         # Buttons
-        btn_frame = tk.Frame(self, bg="#2e2e2e")
+        btn_frame = tk.Frame(self, bg="#1f2227")
         btn_frame.pack(pady=10)
         ttk.Button(btn_frame, text="OK", command=self.ok, width=10).pack(side="left", padx=5)
-        ttk.Button(btn_frame, text="Cancel", command=self.cancel, width=10).pack(side="left", padx=5)
+        ttk.Button(btn_frame, text=t("cancel"), command=self.cancel, width=10).pack(side="left", padx=5)
 
         # Bind events
         self.canvas.bind("<ButtonPress-1>", self.on_press)
@@ -82,6 +85,10 @@ class ImageCropper(tk.Toplevel):
 
         self.drag_start_x = 0
         self.drag_start_y = 0
+
+        self.bind("<Return>", lambda e: self.ok())
+        self.bind("<Escape>", lambda e: self.cancel())
+        self.protocol("WM_DELETE_WINDOW", self.cancel)
 
     def _update_display_image(self):
         """Update the displayed image based on scale factor."""
@@ -148,15 +155,24 @@ class ImageCropper(tk.Toplevel):
         orig_cx = self.original.width / 2 + offset_x
         orig_cy = self.original.height / 2 + offset_y
 
-        left = max(0, orig_cx - orig_crop_size / 2)
-        top = max(0, orig_cy - orig_crop_size / 2)
-        right = min(self.original.width, orig_cx + orig_crop_size / 2)
-        bottom = min(self.original.height, orig_cy + orig_crop_size / 2)
+        # The box is kept square: parts outside the image are filled by PIL when cropping
+        left = orig_cx - orig_crop_size / 2
+        top = orig_cy - orig_crop_size / 2
+        right = orig_cx + orig_crop_size / 2
+        bottom = orig_cy + orig_crop_size / 2
 
-        self.result = (int(left), int(top), int(right), int(bottom))
+        self.result = (round(left), round(top), round(right), round(bottom))
         self.destroy()
 
     def cancel(self):
         """Cancel and close dialog."""
         self.result = None
         self.destroy()
+
+    def destroy(self):
+        """Release the image file before closing."""
+        try:
+            self.original.close()
+        except Exception:
+            pass
+        super().destroy()

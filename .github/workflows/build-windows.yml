@@ -1,0 +1,45 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-build.txt
+
+      - name: Build program (PyInstaller)
+        run: pyinstaller packaging\ck3manager.spec --noconfirm
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" | Select-Object -First 1
+          & $iscc.FullName packaging\installer.iss
+
+      - name: Test installer on a clean machine
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File packaging\test_installer.ps1 -Installer (Get-ChildItem installer_output\*.exe | Select-Object -First 1).FullName
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CK3CharacterManager-Windows
+          path: |
+            installer_output\*.exe
+            dist\CK3CharacterManager\

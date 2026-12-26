@@ -7,6 +7,7 @@ Application settings and preferences.
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 import os
+from .style import ui_font, style_window
 
 
 class SettingsDialog(tk.Toplevel):
@@ -23,6 +24,7 @@ class SettingsDialog(tk.Toplevel):
             i18n: Internationalization instance
         """
         super().__init__(parent)
+        style_window(self)
         
         self.app_config = app_config
         self.auto_backup_manager = auto_backup_manager
@@ -31,7 +33,7 @@ class SettingsDialog(tk.Toplevel):
         
         self.title(self.i18n.t("settings_title"))
         self.geometry("600x500")
-        self.configure(bg="#2e2e2e")
+        self.configure(bg="#1f2227")
         self.resizable(False, False)
         
         # Make dialog modal
@@ -44,16 +46,16 @@ class SettingsDialog(tk.Toplevel):
     def setup_ui(self):
         """Setup the dialog UI."""
         # Main container
-        main_frame = tk.Frame(self, bg="#2e2e2e", padx=20, pady=20)
+        main_frame = tk.Frame(self, bg="#1f2227", padx=20, pady=20)
         main_frame.pack(fill="both", expand=True)
         
         # Title
         title_label = tk.Label(
             main_frame,
             text=self.i18n.t("settings_title"),
-            font=("Arial", 16, "bold"),
-            bg="#2e2e2e",
-            fg="#eeeeee"
+            font=ui_font(16, "bold"),
+            bg="#1f2227",
+            fg="#e6e9ef"
         )
         title_label.pack(pady=(0, 20))
         
@@ -62,22 +64,22 @@ class SettingsDialog(tk.Toplevel):
         notebook.pack(fill="both", expand=True)
         
         # General tab
-        general_tab = tk.Frame(notebook, bg="#2e2e2e")
+        general_tab = tk.Frame(notebook, bg="#1f2227")
         notebook.add(general_tab, text=self.i18n.t("settings_tab_general"))
         self.setup_general_tab(general_tab)
         
         # Backup tab
-        backup_tab = tk.Frame(notebook, bg="#2e2e2e")
+        backup_tab = tk.Frame(notebook, bg="#1f2227")
         notebook.add(backup_tab, text=self.i18n.t("settings_tab_backup"))
         self.setup_backup_tab(backup_tab)
         
         # Sorting tab
-        sorting_tab = tk.Frame(notebook, bg="#2e2e2e")
+        sorting_tab = tk.Frame(notebook, bg="#1f2227")
         notebook.add(sorting_tab, text=self.i18n.t("settings_tab_sorting"))
         self.setup_sorting_tab(sorting_tab)
         
         # Buttons
-        btn_frame = tk.Frame(main_frame, bg="#2e2e2e")
+        btn_frame = tk.Frame(main_frame, bg="#1f2227")
         btn_frame.pack(pady=(15, 0))
         
         ttk.Button(
@@ -96,28 +98,28 @@ class SettingsDialog(tk.Toplevel):
     
     def setup_general_tab(self, parent):
         """Setup general settings tab."""
-        container = tk.Frame(parent, bg="#2e2e2e", padx=20, pady=20)
+        container = tk.Frame(parent, bg="#1f2227", padx=20, pady=20)
         container.pack(fill="both", expand=True)
         
         # Database directory
         tk.Label(
             container,
             text=self.i18n.t("settings_database_directory"),
-            font=("Arial", 11, "bold"),
-            bg="#2e2e2e",
-            fg="#eeeeee"
+            font=ui_font(11, "bold"),
+            bg="#1f2227",
+            fg="#e6e9ef"
         ).pack(anchor="w", pady=(0, 5))
         
-        dir_frame = tk.Frame(container, bg="#2e2e2e")
+        dir_frame = tk.Frame(container, bg="#1f2227")
         dir_frame.pack(fill="x", pady=(0, 15))
         
         self.db_dir_var = tk.StringVar()
         tk.Entry(
             dir_frame,
             textvariable=self.db_dir_var,
-            font=("Arial", 10),
-            bg="#1e1e1e",
-            fg="#eeeeee",
+            font=ui_font(10),
+            bg="#16181c",
+            fg="#e6e9ef",
             insertbackground="white",
             state="readonly"
         ).pack(side="left", fill="x", expand=True, padx=(0, 5))
@@ -133,13 +135,13 @@ class SettingsDialog(tk.Toplevel):
         tk.Label(
             container,
             text=self.i18n.t("settings_theme"),
-            font=("Arial", 11, "bold"),
-            bg="#2e2e2e",
-            fg="#eeeeee"
+            font=ui_font(11, "bold"),
+            bg="#1f2227",
+            fg="#e6e9ef"
         ).pack(anchor="w", pady=(0, 5))
         
         self.theme_var = tk.StringVar()
-        theme_frame = tk.Frame(container, bg="#2e2e2e")
+        theme_frame = tk.Frame(container, bg="#1f2227")
         theme_frame.pack(fill="x", pady=(0, 15))
         
         ttk.Radiobutton(
@@ -158,7 +160,7 @@ class SettingsDialog(tk.Toplevel):
     
     def setup_backup_tab(self, parent):
         """Setup backup settings tab."""
-        container = tk.Frame(parent, bg="#2e2e2e", padx=20, pady=20)
+        container = tk.Frame(parent, bg="#1f2227", padx=20, pady=20)
         container.pack(fill="both", expand=True)
         
         # Auto backup enabled
@@ -167,25 +169,25 @@ class SettingsDialog(tk.Toplevel):
             container,
             text=self.i18n.t("settings_auto_backup_enabled"),
             variable=self.auto_backup_var,
-            font=("Arial", 11, "bold"),
-            bg="#2e2e2e",
-            fg="#eeeeee",
-            selectcolor="#1e1e1e",
-            activebackground="#2e2e2e",
-            activeforeground="#eeeeee",
+            font=ui_font(11, "bold"),
+            bg="#1f2227",
+            fg="#e6e9ef",
+            selectcolor="#16181c",
+            activebackground="#1f2227",
+            activeforeground="#e6e9ef",
             command=self.toggle_backup_options
         ).pack(anchor="w", pady=(0, 15))
         
         # Backup interval
-        interval_frame = tk.Frame(container, bg="#2e2e2e")
+        interval_frame = tk.Frame(container, bg="#1f2227")
         interval_frame.pack(fill="x", pady=(0, 15))
         
         tk.Label(
             interval_frame,
             text=self.i18n.t("settings_backup_interval"),
-            font=("Arial", 10),
-            bg="#2e2e2e",
-            fg="#cccccc"
+            font=ui_font(10),
+            bg="#1f2227",
+            fg="#b8bfcc"
         ).pack(side="left", padx=(0, 10))
         
         self.interval_var = tk.StringVar()
@@ -199,15 +201,15 @@ class SettingsDialog(tk.Toplevel):
         self.interval_combo.pack(side="left")
         
         # Max backups
-        max_frame = tk.Frame(container, bg="#2e2e2e")
+        max_frame = tk.Frame(container, bg="#1f2227")
         max_frame.pack(fill="x", pady=(0, 15))
         
         tk.Label(
             max_frame,
             text=self.i18n.t("settings_max_backups"),
-            font=("Arial", 10),
-            bg="#2e2e2e",
-            fg="#cccccc"
+            font=ui_font(10),
+            bg="#1f2227",
+            fg="#b8bfcc"
         ).pack(side="left", padx=(0, 10))
         
         self.max_backups_var = tk.IntVar()
@@ -217,23 +219,23 @@ class SettingsDialog(tk.Toplevel):
             to=50,
             textvariable=self.max_backups_var,
             width=10,
-            font=("Arial", 10),
-            bg="#1e1e1e",
-            fg="#eeeeee",
+            font=ui_font(10),
+            bg="#16181c",
+            fg="#e6e9ef",
             insertbackground="white",
-            buttonbackground="#2e2e2e"
+            buttonbackground="#1f2227"
         ).pack(side="left")
         
         # Backup info
-        info_frame = tk.Frame(container, bg="#1e1e1e", relief="ridge", borderwidth=1)
+        info_frame = tk.Frame(container, bg="#16181c", relief="ridge", borderwidth=1)
         info_frame.pack(fill="both", expand=True, pady=(15, 0))
         
         tk.Label(
             info_frame,
             text=self.i18n.t("settings_backup_info"),
-            font=("Arial", 9),
-            bg="#1e1e1e",
-            fg="#cccccc",
+            font=ui_font(9),
+            bg="#16181c",
+            fg="#b8bfcc",
             justify="left",
             anchor="w",
             wraplength=500
@@ -241,16 +243,16 @@ class SettingsDialog(tk.Toplevel):
     
     def setup_sorting_tab(self, parent):
         """Setup sorting settings tab."""
-        container = tk.Frame(parent, bg="#2e2e2e", padx=20, pady=20)
+        container = tk.Frame(parent, bg="#1f2227", padx=20, pady=20)
         container.pack(fill="both", expand=True)
         
         # Sort by
         tk.Label(
             container,
             text=self.i18n.t("settings_sort_by"),
-            font=("Arial", 11, "bold"),
-            bg="#2e2e2e",
-            fg="#eeeeee"
+            font=ui_font(11, "bold"),
+            bg="#1f2227",
+            fg="#e6e9ef"
         ).pack(anchor="w", pady=(0, 10))
         
         self.sort_by_var = tk.StringVar()
@@ -274,9 +276,9 @@ class SettingsDialog(tk.Toplevel):
         tk.Label(
             container,
             text=self.i18n.t("settings_sort_order"),
-            font=("Arial", 11, "bold"),
-            bg="#2e2e2e",
-            fg="#eeeeee"
+            font=ui_font(11, "bold"),
+            bg="#1f2227",
+            fg="#e6e9ef"
         ).pack(anchor="w", pady=(20, 10))
         
         self.sort_order_var = tk.StringVar()
