@@ -494,7 +494,7 @@ class DatabaseInfoDialog(tk.Toplevel):
                     from datetime import datetime
                     dt = datetime.fromisoformat(created_date)
                     created_date = dt.strftime("%Y-%m-%d %H:%M")
-                except:
+                except Exception:
                     pass
             
             # Highlight current database (check both character and coa)

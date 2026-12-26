@@ -79,7 +79,6 @@ temp_clipboard.png
 config.json
 
 # Dependency files
-requirements.txt
 requirements-test.txt
 
 # Test files
