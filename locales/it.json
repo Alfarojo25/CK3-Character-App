@@ -380,5 +380,13 @@
   "db_folder_title": "Seleziona la cartella del database",
   "mw_filetype_zip": "File ZIP",
   "mw_filetype_all": "Tutti i file",
-  "view_refreshed": "Vista aggiornata"
+  "view_refreshed": "Vista aggiornata",
+  "dna_export": "Esporta DNA",
+  "dna_import": "Importa DNA",
+  "dna_file_export_title": "Salva DNA come",
+  "dna_file_import_title": "Apri file DNA",
+  "dna_import_error": "Impossibile leggere o salvare il file DNA:\n{error}",
+  "dna_nothing_to_export": "Non c'è DNA da esportare.",
+  "dna_exported": "DNA esportato: {name}",
+  "dna_imported": "DNA importato: {name}"
 }

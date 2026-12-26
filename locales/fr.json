@@ -380,5 +380,13 @@
   "db_folder_title": "Sélectionner le dossier de la base de données",
   "mw_filetype_zip": "Fichiers ZIP",
   "mw_filetype_all": "Tous les fichiers",
-  "view_refreshed": "Affichage actualisé"
+  "view_refreshed": "Affichage actualisé",
+  "dna_export": "Exporter l'ADN",
+  "dna_import": "Importer l'ADN",
+  "dna_file_export_title": "Enregistrer l'ADN sous",
+  "dna_file_import_title": "Ouvrir un fichier ADN",
+  "dna_import_error": "Impossible de lire ou d'enregistrer le fichier ADN :\n{error}",
+  "dna_nothing_to_export": "Il n'y a aucun ADN à exporter.",
+  "dna_exported": "ADN exporté : {name}",
+  "dna_imported": "ADN importé : {name}"
 }
