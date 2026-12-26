@@ -48,7 +48,7 @@ class SettingsDialog(tk.Toplevel):
         self.parent = parent
         
         self.title(self.i18n.t("settings_title"))
-        self.geometry("600x500")
+        self.minsize(600, 500)
         self.configure(bg=S.PANEL)
         self.resizable(False, False)
         

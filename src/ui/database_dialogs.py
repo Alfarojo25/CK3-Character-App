@@ -22,7 +22,7 @@ class CreateDatabaseDialog(tk.Toplevel):
         self.existing_names = existing_names
         
         self.title(t("dlg_db_create_title"))
-        self.geometry("450x280")
+        self.minsize(450, 280)
         self.resizable(False, False)
         self.transient(parent)
         self.grab_set()
@@ -117,7 +117,7 @@ class SelectDatabaseDialog(tk.Toplevel):
         
         type_name = "Character" if db_type == "character" else "CoA"
         self.title(t("dlg_select_title", type=type_name))
-        self.geometry("600x400")
+        self.minsize(600, 400)
         self.transient(parent)
         self.grab_set()
         
@@ -247,7 +247,7 @@ class MoveItemsDialog(tk.Toplevel):
         
         type_name = t("mw_mode_characters") if item_type == "character" else t("mw_mode_coas")
         self.title(t("dlg_move_title", type=type_name))
-        self.geometry("700x500")
+        self.minsize(700, 500)
         self.transient(parent)
         self.grab_set()
         
@@ -407,7 +407,7 @@ class DatabaseInfoDialog(tk.Toplevel):
         self.result = None
         
         self.title(t("dlg_manage_title"))
-        self.geometry("700x500")
+        self.minsize(700, 500)
         self.transient(parent)
         self.grab_set()
         
