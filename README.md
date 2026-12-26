@@ -12,13 +12,13 @@
 
 ---
 
-## 🎯 Overview
+## Overview
 
 CK3 Character & CoA Manager is a comprehensive desktop application that manages both character galleries and coat of arms collections for Crusader Kings III. Features multiple database support, DNA duplication, cross-database operations, and multi-language support.
 
-### ✨ Key Features
+### Key Features
 
-#### 🗄️ **Multiple Database System**
+#### **Multiple Database System**
 
 - Create and manage multiple databases (characters, CoAs, or both)
 - Switch between databases on the fly
@@ -26,7 +26,7 @@ CK3 Character & CoA Manager is a comprehensive desktop application that manages 
 - Move characters/CoAs between databases
 - Database statistics and management dialog
 
-#### 📁 **Character Gallery Management**
+#### **Character Gallery Management**
 
 - Create and manage multiple galleries (e.g., Male, Female, Historical)
 - Add, edit, copy, and delete character entries
@@ -34,7 +34,7 @@ CK3 Character & CoA Manager is a comprehensive desktop application that manages 
 - Import/Export galleries for sharing
 - Portrait management with crop and zoom tools
 
-#### 🛡️ **Coat of Arms (CoA) Management**
+#### **Coat of Arms (CoA) Management**
 
 - Dedicated CoA mode with gallery system
 - Parse and store CK3 coat of arms codes
@@ -42,20 +42,20 @@ CK3 Character & CoA Manager is a comprehensive desktop application that manages 
 - Import/Export CoA collections
 - Automatic mode switching
 
-#### 🧬 **DNA Duplicator** (Character Mode)
+#### **DNA Duplicator** (Character Mode)
 
 - Duplicate DNA values for consistent character inheritance
 - Validate DNA format
 - Quick copy to clipboard
 - Integrated with character gallery
 
-#### 🎨 **Portrait Management**
+#### **Portrait Management**
 
 - Drag-to-reposition and scroll-to-zoom crop tool
 - Paste portrait from clipboard (Ctrl+Alt+V)
 - Support for multiple image formats (PNG, JPG, BMP, GIF, WEBP)
 
-#### ⌨️ **Keyboard Shortcuts**
+#### ⌨**Keyboard Shortcuts**
 
 - `Ctrl+S`: Save current character/CoA
 - `Ctrl+N`: New character/CoA
@@ -65,7 +65,7 @@ CK3 Character & CoA Manager is a comprehensive desktop application that manages 
 - `Ctrl+F`: Focus search box
 - `Delete`: Delete selected character/CoA (outside text fields)
 
-#### 🌐 **Multi-Language Support**
+#### **Multi-Language Support**
 
 - English (English)
 - Spanish (Español)
@@ -84,7 +84,7 @@ _\*Non-English/Spanish translations were generated using AI assistance. Native s
 
 ---
 
-## ⚡ Quick Start
+## Quick Start
 
 ### For Users (Easiest)
 
@@ -125,7 +125,7 @@ See **[QUICK_START.txt](QUICK_START.txt)** for detailed step-by-step instruction
 
 ---
 
-## 📥 Installation
+## Installation
 
 ### Option 1: Run from Source (Developers)
 
@@ -155,7 +155,7 @@ See **[QUICK_START.txt](QUICK_START.txt)** for detailed step-by-step instruction
 
 ---
 
-## 🔨 Building Executable
+## Building Executable
 
 ### Using PyInstaller
 
@@ -191,16 +191,16 @@ python -m nuitka --standalone ^
 
 ---
 
-## 📖 Usage Guide
+## Usage Guide
 
 ### Creating a Character
 
-1. Click **"➕ New"** in the left panel
+1. Click **"New"** in the left panel
 2. Enter character name
-3. Add portrait image (click portrait area or use "📁 Change Portrait")
+3. Add portrait image (click portrait area or use "Change Portrait")
 4. Paste or type DNA in the right panel
 5. Add tags (optional, comma-separated)
-6. Click **"💾 Save"** or press `Ctrl+S`
+6. Click **"Save"** or press `Ctrl+S`
 
 ### Duplicating DNA
 
@@ -209,7 +209,7 @@ DNA in CK3 has two values for each gene. When you customize a character, childre
 **Solution**: Use the DNA Duplicator!
 
 1. Paste DNA into the editor
-2. Click **"🧬 Duplicate DNA"** or press `Ctrl+D`
+2. Click **"Duplicate DNA"** or press `Ctrl+D`
 3. The tool copies the first value to the second value
 4. Children will now consistently inherit your customizations
 
@@ -246,22 +246,22 @@ Use the **View** menu to toggle modes:
 ### Working with Coats of Arms
 
 1. Switch to **View > Coat of Arms Mode**
-2. Click **"➕ New"** to create a new CoA entry
+2. Click **"New"** to create a new CoA entry
 3. Paste your CK3 coat of arms code
 4. Add tags for organization (e.g., "dynasty", "kingdom", "custom")
 5. Optionally add an image of the rendered CoA
-6. Click **"💾 Save"**
+6. Click **"Save"**
 
 ### Searching Characters
 
 - **By Name**: Search characters by their name
 - **By Tag**: Filter by tags (use the radio buttons to switch)
 - Type in the search box with autocomplete suggestions
-- Click **"✕ Clear"** to reset filters
+- Click **"Clear"** to reset filters
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 CK3-Character-App/
@@ -295,7 +295,7 @@ CK3-Character-App/
 
 ---
 
-## 🎮 Data Storage
+## Data Storage
 
 - **Location**: `databases/` folder (created automatically)
 - **Database config**: Stored in `db_config.json`
@@ -309,7 +309,7 @@ CK3-Character-App/
 
 ---
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
 ### "Failed to copy to clipboard"
 
@@ -335,7 +335,7 @@ CK3-Character-App/
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Feel free to:
 
@@ -345,13 +345,13 @@ Contributions are welcome! Feel free to:
 
 ---
 
-## 📜 License
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
 
-## 🙏 Credits
+## Credits
 
 This application combines, extends, and unifies features from two excellent tools:
 
@@ -383,7 +383,7 @@ _Special thanks to huangfanglong and Deticaru for their excellent original work,
 
 ---
 
-## 📞 Support
+## Support
 
 For issues, questions, or suggestions:
 
@@ -394,7 +394,7 @@ For issues, questions, or suggestions:
 
 <div align="center">
 
-**Made with ❤️ for the CK3 modding community**
+**Made with for the CK3 modding community**
 
 </div>
 ```
