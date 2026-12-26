@@ -8,15 +8,31 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 
 - `requirements.txt` with the dependencies (Pillow), needed by the README install steps
 - `src/utils/file_utils.py` with `atomic_write_json()` for safe saving
+- CoA mode: create, edit (code and tags), delete and portrait for coats of arms from the interface
+- Move characters and CoAs between databases now works (with their portraits and images)
 
 ### Changed
 
 - Log files now allow up to 50 MB each; when the next file fills, the oldest is deleted
 - Portrait paste shortcut documented as Ctrl+Alt+V in the README
 - Data files in `databases/` are no longer tracked by Git (they remain on disk)
+- CoA data uses the same structure as character galleries (a list of galleries); a file with a single gallery is still accepted
+- CoA ids must be unique in the whole database (images are stored by id)
+- Gallery menu actions (new, rename, delete, export, import) work on the current mode
 
 ### Fixed
 
+- Statistics and gallery comparison dialogs failed (missing `get_characters()`)
+- Moving characters failed (missing `load_gallery()`) and, for CoAs, reported success without moving anything
+- CoA mode could not load the default `coats_of_arms.json` file
+- Gallery actions in CoA mode acted on character galleries (including deleting one)
+- Importing a gallery lost all portraits; importing the same file twice reused the same IDs
+- Importing a gallery with an existing name now is refused instead of creating a duplicate
+- A corrupt `characters.json` or `coats_of_arms.json` is kept as a `.corrupt-<date>.json` backup instead of being overwritten by the next save
+- Deleting a copied character no longer depends on the original portrait
+- Ctrl+C and Delete now work normally inside text fields (they no longer copy/delete characters)
+- Ctrl+D (duplicate DNA) only runs in character mode
+- `.webp` images can be pasted from the clipboard
 - Saving JSON files no longer risks corruption if the program stops mid-save
 - Replaced bare `except:` clauses with `except Exception:`
 
