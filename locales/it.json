@@ -398,5 +398,9 @@
   "db_copy_failed": "Copia non riuscita",
   "db_copy_mismatch": "La copia non corrisponde all'originale. Non è stato modificato nulla.",
   "db_copy_target_exists": "La nuova cartella contiene già un database. Scegli una cartella vuota.",
-  "refresh": "Aggiorna"
+  "refresh": "Aggiorna",
+  "fav_only": "Solo preferiti",
+  "dna_tab_base64": "Base64",
+  "mw_webm_no_preview": "WebM: nessuna anteprima (installa ffmpeg per vederla)",
+  "mw_webm_coa_only": "I file WebM sono ammessi solo per i personaggi."
 }

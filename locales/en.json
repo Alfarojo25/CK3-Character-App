@@ -398,5 +398,9 @@
   "db_copy_options": "Yes: copy your data (recommended)\nNo: use the new folder empty\nCancel: go back",
   "db_copy_failed": "Data copy failed",
   "db_copy_mismatch": "The copy does not match the original (characters or CoAs differ). Nothing was changed.",
-  "db_copy_target_exists": "The new folder already contains a database. Choose an empty folder."
+  "db_copy_target_exists": "The new folder already contains a database. Choose an empty folder.",
+  "fav_only": "Favorites only",
+  "dna_tab_base64": "Base64",
+  "mw_webm_no_preview": "WebM: no preview (install ffmpeg to see it)",
+  "mw_webm_coa_only": "WebM files are only allowed for characters."
 }

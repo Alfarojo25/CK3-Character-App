@@ -398,5 +398,9 @@
   "db_copy_failed": "复制失败",
   "db_copy_mismatch": "副本与原始数据不一致。未做任何更改。",
   "db_copy_target_exists": "新文件夹已包含数据库。请选择空文件夹。",
-  "refresh": "刷新"
+  "refresh": "刷新",
+  "fav_only": "仅显示收藏",
+  "dna_tab_base64": "Base64",
+  "mw_webm_no_preview": "WebM：无预览（安装 ffmpeg 后可查看）",
+  "mw_webm_coa_only": "WebM 文件仅可用于角色。"
 }

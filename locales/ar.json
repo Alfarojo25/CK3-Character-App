@@ -398,5 +398,9 @@
   "db_copy_failed": "فشل النسخ",
   "db_copy_mismatch": "النسخة لا تطابق الأصل. لم يتغير شيء.",
   "db_copy_target_exists": "المجلد الجديد يحتوي بالفعل على قاعدة بيانات. اختر مجلدا فارغا.",
-  "refresh": "تحديث"
+  "refresh": "تحديث",
+  "fav_only": "المفضلة فقط",
+  "dna_tab_base64": "Base64",
+  "mw_webm_no_preview": "WebM: لا توجد معاينة (ثبّت ffmpeg لعرضها)",
+  "mw_webm_coa_only": "ملفات WebM مسموحة للشخصيات فقط."
 }

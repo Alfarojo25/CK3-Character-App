@@ -9,6 +9,7 @@ from PIL import Image, ImageTk, ImageGrab
 import os
 import sys
 import subprocess
+import shutil
 import webbrowser
 
 # Add parent directory to path for imports
@@ -21,6 +22,8 @@ from utils import (
     setup_logging, get_logger
 )
 from utils.theme_manager import ThemeManager
+from utils import media
+from core.dna_codec import decode_dna, encode_dna
 from utils.auto_backup import AutoBackupManager
 from ui.image_cropper import ImageCropper
 from ui.tag_autocomplete import TagAutocomplete
@@ -210,7 +213,7 @@ class CK3CharacterApp(tk.Tk):
         self.load_gallery(gallery)
         if item_name:
             for index in range(self.char_listbox.size()):
-                if self.char_listbox.get(index) == item_name:
+                if self._row_name(index) == item_name:
                     self.char_listbox.selection_clear(0, tk.END)
                     self.char_listbox.selection_set(index)
                     self.char_listbox.see(index)
@@ -575,6 +578,9 @@ class CK3CharacterApp(tk.Tk):
         # Search box with clear button
         search_box_frame = tk.Frame(search_section, bg=S.CARD)
         search_box_frame.pack(fill="x")
+        self.fav_only_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(search_section, text=self.i18n.t("fav_only"), variable=self.fav_only_var,
+                        command=self.filter_characters).pack(anchor="w", pady=(6, 0))
         
         self.search_var = tk.StringVar()
         self.search_var.trace_add("write", lambda *args: self.filter_characters())
@@ -600,6 +606,9 @@ class CK3CharacterApp(tk.Tk):
         self.char_listbox.pack(side="left", fill="both", expand=True)
         scrollbar.config(command=self.char_listbox.yview)
         self.char_listbox.bind("<<ListboxSelect>>", self.on_character_select)
+        self.char_listbox.bind("<Button-1>", self._on_list_click)
+        self.char_listbox.bind("<Motion>", self._on_list_motion)
+        self.char_listbox.bind("<Leave>", lambda e: self._on_list_leave())
         
         # Character buttons
         btn_frame = tk.Frame(list_frame, bg=S.CARD)
@@ -675,15 +684,21 @@ class CK3CharacterApp(tk.Tk):
         
         self.dna_default_frame = tk.Frame(self.dna_notebook, bg=S.PANEL)
         self.dna_persist_frame = tk.Frame(self.dna_notebook, bg=S.PANEL)
+        self.dna_b64_frame = tk.Frame(self.dna_notebook, bg=S.PANEL)
         self.dna_notebook.add(self.dna_default_frame, text=self.i18n.t("dna_tab_default"))
         self.dna_notebook.add(self.dna_persist_frame, text=self.i18n.t("dna_tab_persistent"))
+        self.dna_notebook.add(self.dna_b64_frame, text=self.i18n.t("dna_tab_base64"))
         
         self.dna_text = self._make_dna_text(self.dna_default_frame)
         self.dna_text.bind("<KeyRelease>", lambda e: self._on_default_dna_changed())
-        self.dna_text.bind("<<Paste>>", lambda e: self.after_idle(self._on_default_dna_changed))
+        self.dna_text.bind("<<Paste>>", lambda e: self.after_idle(self._on_default_paste))
         
         self.dna_persist_text = self._make_dna_text(self.dna_persist_frame)
         self.dna_persist_text.bind("<KeyRelease>", lambda e: self.on_data_change())
+
+        self.dna_b64_text = self._make_dna_text(self.dna_b64_frame)
+        self.dna_b64_text.bind("<KeyRelease>", lambda e: self._on_b64_changed())
+        self.dna_b64_text.bind("<<Paste>>", lambda e: self.after_idle(self._on_b64_changed))
         
         # DNA action buttons
         btn_frame = tk.Frame(dna_frame, bg=S.PANEL)
@@ -732,10 +747,108 @@ class CK3CharacterApp(tk.Tk):
             return self.current_coa is not None
         return self.current_character is not None
 
+    def _row_name(self, index: int) -> str:
+        """Name of a list row, without the favorite star."""
+        text = self.char_listbox.get(index)
+        if self.current_mode == "character" and text[:2] in ("★ ", "☆ "):
+            return text[2:]
+        return text
+
+    def _on_list_click(self, event):
+        """A click on the star (left edge of a character row) toggles its favorite flag."""
+        if self.current_mode != "character" or event.x > 24:
+            return None
+        idx = self.char_listbox.nearest(event.y)
+        bbox = self.char_listbox.bbox(idx)
+        listed = getattr(self, "_listed", [])
+        if not bbox or not (bbox[1] <= event.y < bbox[1] + bbox[3]) or idx >= len(listed):
+            return None
+        char = listed[idx]
+        char["favorite"] = not char.get("favorite", False)
+        self.gallery_manager.set_favorite(self.current_gallery_name, char["id"], char["favorite"])
+        keep = self.current_character is not None and self.current_character.get("id") == char["id"]
+        self.filter_characters()
+        if keep:
+            self._select_in_list(char.get("name", ""))
+        return "break"
+
+    def _on_list_motion(self, event):
+        """Hovering a character shows its portrait in a small preview after a short pause."""
+        if self.current_mode != "character":
+            return
+        idx = self.char_listbox.nearest(event.y)
+        self._preview_pos = (self.char_listbox.winfo_rootx() + self.char_listbox.winfo_width() + 10, event.y_root - 150)
+        if idx == getattr(self, "_hover_idx", None):
+            return
+        self._hover_idx = idx
+        self._hide_preview()
+        self._preview_job = self.after(350, lambda: self._show_preview(idx))
+
+    def _on_list_leave(self):
+        self._hover_idx = None
+        self._hide_preview()
+
+    def _show_preview(self, idx: int):
+        self._preview_job = None
+        listed = getattr(self, "_listed", [])
+        if idx is None or idx < 0 or idx >= len(listed):
+            return
+        path = listed[idx].get("image")
+        if not path or not os.path.exists(path):
+            return
+        result = self._load_media_frames(path, 300)
+        if not result:
+            return
+        photos, durations, _ = result
+        x, y = getattr(self, "_preview_pos", (0, 0))
+        top = tk.Toplevel(self)
+        top.overrideredirect(True)
+        top.attributes("-topmost", True)
+        top.configure(bg=S.BORDER)
+        label = tk.Label(top, bg=S.DEEP, bd=0)
+        label.pack(padx=2, pady=2)
+        label._frames = photos
+        media.start_animation(label, photos, durations, lambda p: label.configure(image=p))
+        top.geometry(f"+{x}+{max(0, y)}")
+        self._preview_win = top
+        self._preview_label = label
+
+    def _hide_preview(self):
+        job = getattr(self, "_preview_job", None)
+        if job:
+            try:
+                self.after_cancel(job)
+            except Exception:
+                pass
+        self._preview_job = None
+        win = getattr(self, "_preview_win", None)
+        if win is not None:
+            label = getattr(self, "_preview_label", None)
+            if label is not None:
+                media.stop_animation(label)
+            try:
+                win.destroy()
+            except Exception:
+                pass
+        self._preview_win = None
+        self._preview_label = None
+
+    def _load_media_frames(self, path: str, box: int):
+        """(photos, durations, size) for a portrait file, or None when it cannot be shown."""
+        try:
+            if media.is_webm(path):
+                poster = media.webm_poster(path, os.path.join(self._mgr().data_dir, "previews"))
+                if not poster:
+                    return None
+                return media.prepare_frames(Image.open(poster), box)
+            return media.prepare_frames(Image.open(path), box)
+        except Exception:
+            return None
+
     def _select_in_list(self, name: str):
         """Select an entry of the list by its text and show it."""
         for i in range(self.char_listbox.size()):
-            if self.char_listbox.get(i) == name:
+            if self._row_name(i) == name:
                 self.char_listbox.selection_clear(0, tk.END)
                 self.char_listbox.selection_set(i)
                 self.char_listbox.see(i)
@@ -955,6 +1068,7 @@ class CK3CharacterApp(tk.Tk):
             return
         
         self.char_listbox.delete(0, tk.END)
+        self._listed = []
         
         if self.current_mode == "character":
             # Character mode
@@ -975,6 +1089,8 @@ class CK3CharacterApp(tk.Tk):
             for char in gallery["characters"]:
                 name = char.get("name", "")
                 tags = char.get("tags", [])
+                if getattr(self, "fav_only_var", None) and self.fav_only_var.get() and not char.get("favorite"):
+                    continue
                 
                 # If no search term, show all
                 if not search_term:
@@ -994,9 +1110,11 @@ class CK3CharacterApp(tk.Tk):
             # Sort characters
             filtered_chars = self.sort_characters(filtered_chars, sort_by, sort_order)
             
-            # Display sorted characters
+            # Display sorted characters (star = favorite)
+            self._listed = filtered_chars
             for char in filtered_chars:
-                self.char_listbox.insert(tk.END, char.get("name", ""))
+                star = "★ " if char.get("favorite") else "☆ "
+                self.char_listbox.insert(tk.END, star + char.get("name", ""))
         else:
             # CoA mode
             gallery = self.coa_manager.get_gallery(self.current_gallery_name)
@@ -1067,7 +1185,7 @@ class CK3CharacterApp(tk.Tk):
             return
         
         idx = selection[0]
-        selected_name = self.char_listbox.get(idx)
+        selected_name = self._row_name(idx)
         
         if self.current_mode == "character":
             gallery = self.gallery_manager.get_gallery(self.current_gallery_name)
@@ -1096,7 +1214,7 @@ class CK3CharacterApp(tk.Tk):
         img_path = char.get("image")
         if img_path and os.path.exists(img_path):
             try:
-                self._show_portrait_image(Image.open(img_path))
+                self._show_portrait_file(img_path)
             except Exception:
                 self.clear_portrait()
         else:
@@ -1109,6 +1227,8 @@ class CK3CharacterApp(tk.Tk):
         else:
             self._sync_persistent_dna()
         self.dna_notebook.tab(self.dna_persist_frame, state="normal")
+        self.dna_notebook.tab(self.dna_b64_frame, state="normal")
+        self._sync_base64()
         
         # Load tags
         self.tags_text.delete("1.0", tk.END)
@@ -1123,6 +1243,7 @@ class CK3CharacterApp(tk.Tk):
         self.clear_portrait()
         self._set_text(self.dna_text, "")
         self._set_text(self.dna_persist_text, "")
+        self._set_text(self.dna_b64_text, "")
         self.tags_text.delete("1.0", tk.END)
         self.dirty = False
     
@@ -1134,8 +1255,10 @@ class CK3CharacterApp(tk.Tk):
         # Load CoA code into DNA field (CoAs have no persistent tab)
         self._set_text(self.dna_text, coa.get("code", ""))
         self._set_text(self.dna_persist_text, "")
+        self._set_text(self.dna_b64_text, "")
         self.dna_notebook.select(self.dna_default_frame)
         self.dna_notebook.tab(self.dna_persist_frame, state="hidden")
+        self.dna_notebook.tab(self.dna_b64_frame, state="hidden")
         
         # Load tags
         self.tags_text.delete("1.0", tk.END)
@@ -1159,6 +1282,7 @@ class CK3CharacterApp(tk.Tk):
     
     def _show_portrait_image(self, img):
         """Show a picture at its own proportions (square, wide or tall), inside the 450 x 450 slot."""
+        media.stop_animation(self.portrait_canvas)
         img = img.convert("RGBA")
         scale = min(450 / img.width, 450 / img.height)
         w, h = max(1, round(img.width * scale)), max(1, round(img.height * scale))
@@ -1169,8 +1293,39 @@ class CK3CharacterApp(tk.Tk):
             self.portrait_canvas.delete(self.portrait_image_id)
         self.portrait_image_id = self.portrait_canvas.create_image(w // 2, h // 2, image=self.portrait_photo)
     
+    def _show_portrait_file(self, path: str):
+        """Show a saved portrait: still image, animated GIF, or WebM (first frame when ffmpeg is installed)."""
+        media.stop_animation(self.portrait_canvas)
+        if media.is_webm(path):
+            poster = media.webm_poster(path, os.path.join(self._mgr().data_dir, "previews"))
+            if poster:
+                self._show_portrait_image(Image.open(poster))
+            else:
+                self._show_portrait_placeholder(self.i18n.t("mw_webm_no_preview"))
+            return
+        img = Image.open(path)
+        if getattr(img, "n_frames", 1) <= 1:
+            self._show_portrait_image(img)
+            return
+        photos, durations, (w, h) = media.prepare_frames(img, 450)
+        self.portrait_frames = photos
+        self.portrait_canvas.configure(width=w, height=h)
+        if self.portrait_image_id:
+            self.portrait_canvas.delete(self.portrait_image_id)
+        self.portrait_photo = photos[0]
+        self.portrait_image_id = self.portrait_canvas.create_image(w // 2, h // 2, image=photos[0])
+        media.start_animation(self.portrait_canvas, photos, durations,
+                              lambda p: self.portrait_canvas.itemconfigure(self.portrait_image_id, image=p))
+
+    def _show_portrait_placeholder(self, text: str):
+        """Show a text instead of a picture (used when a file cannot be previewed)."""
+        self.clear_portrait()
+        self.portrait_image_id = self.portrait_canvas.create_text(
+            225, 225, text=text, fill=S.MUTED, font=ui_font(11), width=400, justify="center")
+
     def clear_portrait(self):
         """Clear the portrait display."""
+        media.stop_animation(self.portrait_canvas)
         if self.portrait_image_id:
             self.portrait_canvas.delete(self.portrait_image_id)
         self.portrait_image_id = None
@@ -1394,7 +1549,7 @@ class CK3CharacterApp(tk.Tk):
         
         file_path = filedialog.askopenfilename(
             title=self.i18n.t("select_portrait_image"),
-            filetypes=[(self.i18n.t("image_files"), "*.png *.jpg *.jpeg *.bmp *.gif *.webp"), (self.i18n.t("all_files"), "*.*")]
+            filetypes=[(self.i18n.t("image_files"), "*.png *.jpg *.jpeg *.bmp *.gif *.webp *.webm"), (self.i18n.t("all_files"), "*.*")]
         )
         
         if file_path:
@@ -1416,7 +1571,7 @@ class CK3CharacterApp(tk.Tk):
             elif isinstance(result, list) and result:
                 file_path = result[0]
                 ext = os.path.splitext(file_path)[1].lower()
-                if ext in [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"]:
+                if ext in [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".webm"]:
                     temp_path = file_path
             
             if temp_path:
@@ -1437,8 +1592,38 @@ class CK3CharacterApp(tk.Tk):
             return save_full_image(image_path, dest_path)
         return crop_image(image_path, dest_path, choice, (450, 450))
 
+    def _save_animated_portrait(self, image_path: str, ext: str):
+        """Copy a GIF or WebM portrait unchanged into the image folder (the animation is kept)."""
+        char_name = self.current_character.get("name", "")
+        old_image = self.current_character.get("image")
+        dest_path = self.gallery_manager._unique_image_path(
+            self.gallery_manager._sanitize_filename(char_name) or self.current_character.get("id"),
+            exclude=old_image, ext=ext)
+        try:
+            shutil.copyfile(image_path, dest_path)
+        except OSError:
+            messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_process_image"))
+            return
+        if old_image and os.path.exists(old_image) and old_image != dest_path:
+            try:
+                os.remove(old_image)
+            except OSError:
+                pass
+        self.current_character["image"] = dest_path
+        self.gallery_manager.save_galleries()
+        self.load_character(self.current_character)
+        self.set_status(self.i18n.t("portrait_updated"))
+
     def _process_portrait_image(self, image_path: str):
-        """Crop the image and save it as the portrait of the selected character or CoA."""
+        """Crop the image and save it as the portrait of the selected character or CoA.
+        GIF and WebM portraits of characters are stored as they are (no crop, animation kept)."""
+        ext = os.path.splitext(image_path)[1].lower()
+        if self.current_mode == "character" and ext in (".gif", ".webm"):
+            self._save_animated_portrait(image_path, ext)
+            return
+        if ext == ".webm":
+            messagebox.showinfo(self.i18n.t("info"), self.i18n.t("mw_webm_coa_only"))
+            return
         cropper = ImageCropper(self, image_path)
         self.wait_window(cropper)
         if not cropper.result:
@@ -1527,9 +1712,31 @@ class CK3CharacterApp(tk.Tk):
             result = ""
         self._set_text(self.dna_persist_text, result)
     
+    def _sync_base64(self):
+        """Fill the Base64 tab with the Base64 version of the default DNA."""
+        source = self.dna_text.get("1.0", tk.END).strip()
+        self._set_text(self.dna_b64_text, encode_dna(source))
+
+    def _on_default_paste(self):
+        """Pasted text may be Base64 DNA: decode it into the default tab."""
+        raw = self.dna_text.get("1.0", tk.END).strip()
+        dna = decode_dna(raw)
+        if dna != raw:
+            self._set_text(self.dna_text, dna)
+        self._on_default_dna_changed()
+
+    def _on_b64_changed(self):
+        """Typing or pasting Base64 in its tab: valid Base64 DNA is decoded into the default tab."""
+        raw = self.dna_b64_text.get("1.0", tk.END).strip()
+        dna = decode_dna(raw)
+        if dna != raw:
+            self._set_text(self.dna_text, dna)
+            self._on_default_dna_changed()
+
     def _on_default_dna_changed(self):
         """Called when the default DNA is edited or pasted: update the persistent tab too."""
         self._sync_persistent_dna()
+        self._sync_base64()
         self.on_data_change()
     
     def validate_dna_action(self):
@@ -1577,7 +1784,7 @@ class CK3CharacterApp(tk.Tk):
             return
         try:
             with open(path, "r", encoding="utf-8-sig") as f:
-                content = f.read().strip()
+                content = decode_dna(f.read().strip())
         except (OSError, UnicodeDecodeError) as e:
             messagebox.showerror(t("error"), t("dna_import_error", error=str(e)))
             return

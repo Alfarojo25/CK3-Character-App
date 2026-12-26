@@ -398,5 +398,9 @@
   "db_copy_options": "Sí: copiar tus datos (recomendado)\nNo: usar la carpeta nueva vacía\nCancelar: volver",
   "db_copy_failed": "Error al copiar",
   "db_copy_mismatch": "La copia no coincide con el original (personajes o CoA distintos). No se ha cambiado nada.",
-  "db_copy_target_exists": "La carpeta nueva ya tiene una base de datos. Elige una carpeta vacía."
+  "db_copy_target_exists": "La carpeta nueva ya tiene una base de datos. Elige una carpeta vacía.",
+  "fav_only": "Solo favoritos",
+  "dna_tab_base64": "Base64",
+  "mw_webm_no_preview": "WebM: sin vista previa (instala ffmpeg para verla)",
+  "mw_webm_coa_only": "Los archivos WebM solo se permiten para personajes."
 }
