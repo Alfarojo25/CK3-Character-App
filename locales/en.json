@@ -402,5 +402,8 @@
   "fav_only": "Favorites only",
   "dna_tab_base64": "Base64",
   "mw_webm_no_preview": "WebM: no preview (install ffmpeg to see it)",
-  "mw_webm_coa_only": "WebM files are only allowed for characters."
+  "mw_webm_coa_only": "WebM files are only allowed for characters.",
+  "quick_add": "Add from clipboard",
+  "quick_add_invalid": "The clipboard does not contain valid DNA (plain or Base64).",
+  "quick_add_coa_only": "Add from clipboard is only for characters."
 }

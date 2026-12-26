@@ -402,5 +402,8 @@
   "fav_only": "Solo preferiti",
   "dna_tab_base64": "Base64",
   "mw_webm_no_preview": "WebM: nessuna anteprima (installa ffmpeg per vederla)",
-  "mw_webm_coa_only": "I file WebM sono ammessi solo per i personaggi."
+  "mw_webm_coa_only": "I file WebM sono ammessi solo per i personaggi.",
+  "quick_add": "Aggiungi dagli appunti",
+  "quick_add_invalid": "Gli appunti non contengono un DNA valido (testo o Base64).",
+  "quick_add_coa_only": "Aggiungi dagli appunti è solo per i personaggi."
 }

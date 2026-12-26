@@ -402,5 +402,8 @@
   "fav_only": "Nur Favoriten",
   "dna_tab_base64": "Base64",
   "mw_webm_no_preview": "WebM: keine Vorschau (ffmpeg installieren, um sie zu sehen)",
-  "mw_webm_coa_only": "WebM-Dateien sind nur für Charaktere erlaubt."
+  "mw_webm_coa_only": "WebM-Dateien sind nur für Charaktere erlaubt.",
+  "quick_add": "Aus Zwischenablage hinzufügen",
+  "quick_add_invalid": "Die Zwischenablage enthält keine gültige DNA (Text oder Base64).",
+  "quick_add_coa_only": "Aus Zwischenablage hinzufügen ist nur für Charaktere."
 }
