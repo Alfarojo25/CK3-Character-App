@@ -299,5 +299,5 @@
   "coa_deleted": "CoA '{name}' deleted",
   "items_moved": "Moved {moved} of {total} item(s).",
   "dna_tab_default": "Default",
-  "dna_tab_persistent": "Persistent (heritable)"
+  "dna_tab_persistent": "Persistent/Heritable"
 }

@@ -299,5 +299,5 @@
   "coa_deleted": "Escudo '{name}' eliminado",
   "items_moved": "Movidos {moved} de {total} elemento(s).",
   "dna_tab_default": "Por defecto",
-  "dna_tab_persistent": "Persistente (heredable)"
+  "dna_tab_persistent": "Persistente/Heredable"
 }

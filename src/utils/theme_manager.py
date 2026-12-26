@@ -281,6 +281,30 @@ class ThemeManager:
                     "bordercolor": [("focus", theme.get_color("entry_focus"))]
                 }
             },
+            "TNotebook": {
+                "configure": {
+                    "background": theme.get_color("bg_secondary"),
+                    "bordercolor": theme.get_color("border"),
+                    "lightcolor": theme.get_color("bg_secondary"),
+                    "darkcolor": theme.get_color("bg_secondary"),
+                    "tabmargins": (2, 4, 2, 0)
+                }
+            },
+            "TNotebook.Tab": {
+                "configure": {
+                    "background": theme.get_color("bg_primary"),
+                    "foreground": theme.get_color("fg_tertiary"),
+                    "bordercolor": theme.get_color("bg_secondary"),
+                    "lightcolor": theme.get_color("bg_secondary"),
+                    "darkcolor": theme.get_color("bg_secondary"),
+                    "padding": (16, 7)
+                },
+                "map": {
+                    "background": [("selected", theme.get_color("bg_tertiary")), ("active", theme.get_color("button_hover"))],
+                    "foreground": [("selected", theme.get_color("fg_primary"))],
+                    "expand": [("selected", (0, 0, 0, 0))]
+                }
+            },
             "Vertical.TScrollbar": {
                 "configure": {
                     "background": theme.get_color("scrollbar_bg"),

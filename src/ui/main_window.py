@@ -485,8 +485,7 @@ class CK3CharacterApp(tk.Tk):
         # First row - Main actions
         btn_row1 = tk.Frame(btn_frame, bg="#1f2227")
         btn_row1.pack(fill="x", pady=(0, 8))
-        ttk.Button(btn_row1, text=f"{self.i18n.t('duplicate_dna')}", command=self.duplicate_dna_action).pack(side="left", fill="x", expand=True, padx=(0, 6))
-        ttk.Button(btn_row1, text=f"✓ {self.i18n.t('validate_dna')}", command=self.validate_dna_action).pack(side="left", fill="x", expand=True, padx=6)
+        ttk.Button(btn_row1, text=f"✓ {self.i18n.t('validate_dna')}", command=self.validate_dna_action).pack(side="left", fill="x", expand=True, padx=(0, 6))
         ttk.Button(btn_row1, text=f"{self.i18n.t('clear')}", command=lambda: self._active_dna_text().delete("1.0", tk.END)).pack(side="left", fill="x", expand=True, padx=(6, 0))
         
         # Second row - Save and Copy
@@ -1221,7 +1220,7 @@ class CK3CharacterApp(tk.Tk):
     # DNA Operations
     
     def duplicate_dna_action(self):
-        """Regenerate the persistent (heritable) DNA from the default DNA and show it."""
+        """Regenerate the persistent (heritable) DNA from the default DNA (used on paste/edit)."""
         dna = self.dna_text.get("1.0", tk.END).strip()
         
         if not dna:
@@ -1234,9 +1233,7 @@ class CK3CharacterApp(tk.Tk):
             messagebox.showerror(self.i18n.t("error"), result)
         else:
             self._set_text(self.dna_persist_text, result)
-            self.dna_notebook.select(self.dna_persist_frame)
             self.dirty = True
-            self.set_status(self.i18n.t("dna_duplicated_successfully"))
     
     # DNA tab helpers
     
