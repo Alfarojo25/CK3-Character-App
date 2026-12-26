@@ -397,7 +397,7 @@ For issues, questions, or suggestions:
 
 <div align="center">
 
-**Made with for the CK3 modding community**
+**Made for the CK3 modding community**
 
 </div>
 ```
