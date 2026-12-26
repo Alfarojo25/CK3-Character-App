@@ -380,5 +380,13 @@
   "db_folder_title": "데이터베이스 폴더 선택",
   "mw_filetype_zip": "ZIP 파일",
   "mw_filetype_all": "모든 파일",
-  "view_refreshed": "보기 새로 고침됨"
+  "view_refreshed": "보기 새로 고침됨",
+  "dna_export": "DNA 내보내기",
+  "dna_import": "DNA 가져오기",
+  "dna_file_export_title": "DNA 다른 이름으로 저장",
+  "dna_file_import_title": "DNA 파일 열기",
+  "dna_import_error": "DNA 파일을 읽거나 저장할 수 없습니다:\n{error}",
+  "dna_nothing_to_export": "내보낼 DNA가 없습니다.",
+  "dna_exported": "DNA를 내보냈습니다: {name}",
+  "dna_imported": "DNA를 가져왔습니다: {name}"
 }

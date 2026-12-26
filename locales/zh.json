@@ -380,5 +380,13 @@
   "db_folder_title": "选择数据库文件夹",
   "mw_filetype_zip": "ZIP 文件",
   "mw_filetype_all": "所有文件",
-  "view_refreshed": "视图已刷新"
+  "view_refreshed": "视图已刷新",
+  "dna_export": "导出DNA",
+  "dna_import": "导入DNA",
+  "dna_file_export_title": "将DNA另存为",
+  "dna_file_import_title": "打开DNA文件",
+  "dna_import_error": "无法读取或保存DNA文件：\n{error}",
+  "dna_nothing_to_export": "没有可导出的DNA。",
+  "dna_exported": "已导出DNA：{name}",
+  "dna_imported": "已导入DNA：{name}"
 }

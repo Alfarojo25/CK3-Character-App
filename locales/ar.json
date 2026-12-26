@@ -380,5 +380,13 @@
   "db_folder_title": "اختر مجلد قاعدة البيانات",
   "mw_filetype_zip": "ملفات ZIP",
   "mw_filetype_all": "جميع الملفات",
-  "view_refreshed": "تم تحديث العرض"
+  "view_refreshed": "تم تحديث العرض",
+  "dna_export": "تصدير الحمض النووي",
+  "dna_import": "استيراد الحمض النووي",
+  "dna_file_export_title": "حفظ الحمض النووي باسم",
+  "dna_file_import_title": "فتح ملف الحمض النووي",
+  "dna_import_error": "تعذر قراءة ملف الحمض النووي أو حفظه:\n{error}",
+  "dna_nothing_to_export": "لا يوجد حمض نووي للتصدير.",
+  "dna_exported": "تم تصدير الحمض النووي: {name}",
+  "dna_imported": "تم استيراد الحمض النووي: {name}"
 }

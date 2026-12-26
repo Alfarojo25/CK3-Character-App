@@ -380,5 +380,13 @@
   "db_folder_title": "Виберіть папку бази даних",
   "mw_filetype_zip": "Файли ZIP",
   "mw_filetype_all": "Усі файли",
-  "view_refreshed": "Вигляд оновлено"
+  "view_refreshed": "Вигляд оновлено",
+  "dna_export": "Експорт ДНК",
+  "dna_import": "Імпорт ДНК",
+  "dna_file_export_title": "Зберегти ДНК як",
+  "dna_file_import_title": "Відкрити файл ДНК",
+  "dna_import_error": "Не вдалося прочитати або зберегти файл ДНК:\n{error}",
+  "dna_nothing_to_export": "Немає ДНК для експорту.",
+  "dna_exported": "ДНК експортовано: {name}",
+  "dna_imported": "ДНК імпортовано: {name}"
 }
