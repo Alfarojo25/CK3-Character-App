@@ -1,3 +1,3 @@
 """Application version (single source for the build, installer and log)."""
 
-__version__ = "2.6.0"
+__version__ = "2.7.0"
