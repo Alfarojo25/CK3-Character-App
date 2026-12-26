@@ -1,4 +1,4 @@
-﻿"""
+"""
 CK3 DNA Duplicator Module
 Handles duplication of character DNA strings for consistent inheritance.
 """
@@ -88,7 +88,8 @@ def _duplicate_color_genes(genes_content: str) -> str:
 
 def _duplicate_regular_genes(genes_content: str) -> str:
     """Duplicates the first value of each regular gene pair"""
-    pattern = r'(\{\s*")([^"]+)("\s+)(\d+)(\s+")([^"]+)("\s+)(\d+)(\s*\})'
+    # Keys may be empty ("" means no value in CK3 DNA)
+    pattern = r'(\{\s*")([^"]*)("\s+)(\d+)(\s+")([^"]*)("\s+)(\d+)(\s*\})'
     
     def replacer(match):
         first_key = match.group(2)

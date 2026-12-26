@@ -25,20 +25,20 @@ class DarkTheme(Theme):
         super().__init__()
         self.colors = {
             # Main backgrounds
-            "bg_primary": "#1e1e1e",
-            "bg_secondary": "#2e2e2e",
-            "bg_tertiary": "#3e3e3e",
+            "bg_primary": "#16181c",
+            "bg_secondary": "#1f2227",
+            "bg_tertiary": "#2f343d",
             
             # Text colors
-            "fg_primary": "#eeeeee",
-            "fg_secondary": "#cccccc",
-            "fg_tertiary": "#aaaaaa",
+            "fg_primary": "#e6e9ef",
+            "fg_secondary": "#b8bfcc",
+            "fg_tertiary": "#8b94a3",
             "fg_disabled": "#666666",
             
             # Accent colors
-            "accent_primary": "#0d7377",
-            "accent_secondary": "#14ffec",
-            "accent_hover": "#0a5c5f",
+            "accent_primary": "#4f8cff",
+            "accent_secondary": "#7fb0ff",
+            "accent_hover": "#3a74e0",
             
             # Status colors
             "success": "#00FF00",
@@ -47,33 +47,33 @@ class DarkTheme(Theme):
             "info": "#00BFFF",
             
             # UI elements
-            "border": "#555555",
-            "selection": "#264f78",
-            "highlight": "#094771",
-            "canvas_bg": "#252526",
+            "border": "#3a3f49",
+            "selection": "#2d4a7a",
+            "highlight": "#2d4a7a",
+            "canvas_bg": "#16181c",
             
             # Button colors
-            "button_bg": "#2e2e2e",
-            "button_fg": "#eeeeee",
-            "button_hover": "#3e3e3e",
-            "button_active": "#094771",
+            "button_bg": "#363c48",
+            "button_fg": "#e6e9ef",
+            "button_hover": "#434b5c",
+            "button_active": "#4f8cff",
             
             # Entry/Input colors
-            "entry_bg": "#1e1e1e",
-            "entry_fg": "#eeeeee",
-            "entry_border": "#555555",
-            "entry_focus": "#0d7377",
+            "entry_bg": "#16181c",
+            "entry_fg": "#e6e9ef",
+            "entry_border": "#3a3f49",
+            "entry_focus": "#4f8cff",
             
             # Listbox colors
-            "listbox_bg": "#1e1e1e",
-            "listbox_fg": "#eeeeee",
-            "listbox_select_bg": "#264f78",
+            "listbox_bg": "#16181c",
+            "listbox_fg": "#e6e9ef",
+            "listbox_select_bg": "#2d4a7a",
             "listbox_select_fg": "#ffffff",
             
             # Menu colors
-            "menu_bg": "#2e2e2e",
-            "menu_fg": "#eeeeee",
-            "menu_select_bg": "#094771",
+            "menu_bg": "#1f2227",
+            "menu_fg": "#e6e9ef",
+            "menu_select_bg": "#2d4a7a",
             "menu_select_fg": "#ffffff",
             
             # Scrollbar colors
@@ -216,8 +216,10 @@ class ThemeManager:
                 "configure": {
                     "background": theme.get_color("button_bg"),
                     "foreground": theme.get_color("button_fg"),
-                    "borderwidth": 1,
-                    "relief": "raised"
+                    "borderwidth": 0,
+                    "relief": "flat",
+                    "padding": (10, 6),
+                    "focusthickness": 0
                 },
                 "map": {
                     "background": [
@@ -226,8 +228,33 @@ class ThemeManager:
                     ]
                 }
             },
+            "TRadiobutton": {
+                "configure": {
+                    "background": theme.get_color("bg_secondary"),
+                    "foreground": theme.get_color("fg_primary"),
+                    "indicatorbackground": theme.get_color("entry_bg"),
+                    "indicatorforeground": theme.get_color("fg_primary")
+                },
+                "map": {
+                    "background": [("active", theme.get_color("bg_tertiary"))]
+                }
+            },
+            "TMenubutton": {
+                "configure": {
+                    "background": theme.get_color("button_bg"),
+                    "foreground": theme.get_color("button_fg"),
+                    "arrowcolor": theme.get_color("fg_primary"),
+                    "bordercolor": theme.get_color("entry_border")
+                },
+                "map": {
+                    "background": [("active", theme.get_color("button_hover"))]
+                }
+            },
             "TEntry": {
                 "configure": {
+                    "padding": (6, 4),
+                    "lightcolor": theme.get_color("entry_border"),
+                    "darkcolor": theme.get_color("entry_border"),
                     "fieldbackground": theme.get_color("entry_bg"),
                     "foreground": theme.get_color("entry_fg"),
                     "bordercolor": theme.get_color("entry_border"),
@@ -243,12 +270,83 @@ class ThemeManager:
                     "background": theme.get_color("button_bg"),
                     "foreground": theme.get_color("entry_fg"),
                     "arrowcolor": theme.get_color("fg_primary"),
-                    "bordercolor": theme.get_color("entry_border")
+                    "bordercolor": theme.get_color("entry_border"),
+                    "lightcolor": theme.get_color("entry_border"),
+                    "darkcolor": theme.get_color("entry_border"),
+                    "padding": (6, 4)
                 },
                 "map": {
                     "fieldbackground": [("readonly", theme.get_color("entry_bg"))],
                     "foreground": [("readonly", theme.get_color("entry_fg"))],
                     "bordercolor": [("focus", theme.get_color("entry_focus"))]
+                }
+            },
+            "TNotebook": {
+                "configure": {
+                    "background": theme.get_color("bg_secondary"),
+                    "bordercolor": theme.get_color("border"),
+                    "lightcolor": theme.get_color("bg_secondary"),
+                    "darkcolor": theme.get_color("bg_secondary"),
+                    "tabmargins": (2, 4, 2, 0)
+                }
+            },
+            "TNotebook.Tab": {
+                "configure": {
+                    "background": theme.get_color("bg_primary"),
+                    "foreground": theme.get_color("fg_tertiary"),
+                    "bordercolor": theme.get_color("bg_secondary"),
+                    "lightcolor": theme.get_color("bg_secondary"),
+                    "darkcolor": theme.get_color("bg_secondary"),
+                    "padding": (10, 6)
+                },
+                "map": {
+                    "background": [("selected", theme.get_color("bg_tertiary")), ("active", theme.get_color("button_hover"))],
+                    "foreground": [("selected", theme.get_color("fg_primary"))],
+                    "expand": [("selected", (0, 0, 0, 0))]
+                }
+            },
+            "Treeview": {
+                "configure": {
+                    "background": theme.get_color("bg_primary"),
+                    "fieldbackground": theme.get_color("bg_primary"),
+                    "foreground": theme.get_color("fg_primary"),
+                    "bordercolor": theme.get_color("border"),
+                    "rowheight": 26
+                },
+                "map": {
+                    "background": [("selected", theme.get_color("selection"))],
+                    "foreground": [("selected", theme.get_color("fg_primary"))]
+                }
+            },
+            "Treeview.Heading": {
+                "configure": {
+                    "background": theme.get_color("bg_tertiary"),
+                    "foreground": theme.get_color("fg_primary"),
+                    "bordercolor": theme.get_color("border"),
+                    "relief": "flat",
+                    "padding": (8, 5)
+                },
+                "map": {
+                    "background": [("active", theme.get_color("button_hover"))]
+                }
+            },
+            "TLabelframe": {
+                "configure": {
+                    "background": theme.get_color("bg_secondary"),
+                    "bordercolor": theme.get_color("border"),
+                    "lightcolor": theme.get_color("border"),
+                    "darkcolor": theme.get_color("border")
+                }
+            },
+            "TLabelframe.Label": {
+                "configure": {
+                    "background": theme.get_color("bg_secondary"),
+                    "foreground": theme.get_color("accent_primary")
+                }
+            },
+            "TSeparator": {
+                "configure": {
+                    "background": theme.get_color("border")
                 }
             },
             "Vertical.TScrollbar": {

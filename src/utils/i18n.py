@@ -1,4 +1,4 @@
-﻿"""
+"""
 Internationalization (i18n) module for multi-language support.
 Automatically detects and loads any JSON language file in locales/ directory.
 """
@@ -8,11 +8,13 @@ import os
 from typing import Dict, Optional, List
 import logging
 
+from paths import LOCALES_DIR
+
 
 class I18n:
     """Internationalization manager with automatic language detection."""
     
-    def __init__(self, lang_dir: str = "locales", default_lang: str = "en"):
+    def __init__(self, lang_dir: str = str(LOCALES_DIR), default_lang: str = "en"):
         """
         Initialize i18n manager.
         
@@ -54,7 +56,7 @@ class I18n:
                     try:
                         with open(file_path, 'r', encoding='utf-8-sig') as f:
                             data = json.load(f)
-                    except:
+                    except Exception:
                         with open(file_path, 'r', encoding='utf-8') as f:
                             data = json.load(f)
                     
@@ -160,7 +162,7 @@ class I18n:
 _i18n_instance: Optional[I18n] = None
 
 
-def get_i18n(lang_dir: str = "locales", default_lang: str = "en") -> I18n:
+def get_i18n(lang_dir: str = str(LOCALES_DIR), default_lang: str = "en") -> I18n:
     """Get or create global i18n instance."""
     global _i18n_instance
     if _i18n_instance is None:
