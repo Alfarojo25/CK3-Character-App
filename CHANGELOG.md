@@ -1,54 +1,72 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to CK3 Character & CoA Manager will be documented in this file.
 
-## [Unreleased]
+## [2.4.0] - 2026-12-26
 
 ### Added
 
-- `requirements.txt` with the dependencies (Pillow), needed by the README install steps
+- Windows installer (Inno Setup). It asks where to store your data (default: `Documents\CK3CharacterManager`) and includes an uninstaller
+- Portable version: a `portable.txt` file next to the program keeps all data in its `data` folder, so it can run from a USB drive
+- Automatic Persistent/Heritable DNA tab: pasting DNA in Default fills the second tab, and both are saved with the character
+- Export and import DNA as `.txt` files
+- Tag suggestions in the Tags box (arrow keys to choose, Enter or Tab to accept, Escape to close)
+- Build script `packaging/build_windows.bat` and a GitHub Actions workflow that builds the installer on Windows
+- `src/paths.py` (data and resource folders), `src/version.py` (program version) and `src/ui/style.py` (shared colours and fonts)
+- Shared dark style for every window, including tables, tabs, frames and the menu bar
+- Translations into 12 languages for the database dialogs, main window messages and the new DNA buttons
+- `requirements.txt` with the dependency Pillow
 - `src/utils/file_utils.py` with `atomic_write_json()` for safe saving
-- CoA mode: create, edit (code and tags), delete and portrait for coats of arms from the interface
-- Move characters and CoAs between databases now works (with their portraits and images)
+- CoA mode: create, edit (code and tags), delete and set the portrait from the interface
+- Move characters and CoAs between databases, with their portraits and images
 
 ### Changed
 
-- The "Duplicate DNA" button is now called "Make Persistent DNA (Heritable)" (same behaviour, translated in all languages)
-- Tags box suggests tags already used (arrow keys to choose, Enter or Tab to accept, Escape to close)
-- More space between the buttons, and buttons are a little lighter than the panels
-- Softer look: flat buttons with padding, soft borders and a blue accent for focus; menus and lists use the theme colours
-- Log files now allow up to 50 MB each; when the next file fills, the oldest is deleted
+- New portraits are saved as WebP, which is much smaller than PNG. Older PNG portraits keep working
+- The main window has a minimum size, so the panels do not overlap
+- Buttons are aligned in equal columns with the same spacing
+- The menu bar and the Windows title bar use the dark theme
+- Credits window redesigned. The installer license lists the credits of the original projects
+- Log files can be up to 50 MB each. When a file is full, one previous copy is kept
 - Portrait paste shortcut documented as Ctrl+Alt+V in the README
 - Data files in `databases/` are no longer tracked by Git (they remain on disk)
-- CoA data uses the same structure as character galleries (a list of galleries); a file with a single gallery is still accepted
+- CoA data uses the same structure as character galleries. A file with a single gallery is still accepted
 - CoA ids must be unique in the whole database (images are stored by id)
 - Gallery menu actions (new, rename, delete, export, import) work on the current mode
-- CoA can be renamed from the interface (its image is renamed too)
+- CoA can be renamed from the interface, and its image is renamed too
 - CoA dialogs and messages are translated into all 12 languages
 - Portrait crop keeps a square area when it goes past the image edge (no more stretching)
-- Portrait crop accepts any image color mode (for example CMYK)
+- Portrait crop accepts any image colour mode (for example CMYK)
+- Standalone builds exclude unused modules to make the installer smaller
+- Frozen builds skip the dependency check at startup
 
 ### Removed
 
 - Unused `restore_backup()` (it cleared the database before restoring and was never called)
+- Welcome dialog, which was no longer used
+- "Make Persistent DNA" button, replaced by the automatic tab
 
 ### Fixed
 
-- The application closed at startup when the database folder was missing: the question dialog's Cancel button exited the program. Now it uses the project's `databases` folder without asking (change it in Settings)
+- The application closed at startup when the database folder was missing: the question dialog's Cancel button exited the program. It now uses the project's `databases` folder without asking (change it in Settings)
+- Pillow was always reported as missing and was reinstalled on every start (wrong import name)
+- The default database folder was not created on a fresh install
+- Empty DNA keys (`""`) were not copied into the persistent DNA
 - Statistics and gallery comparison dialogs failed (missing `get_characters()`)
 - Moving characters failed (missing `load_gallery()`) and, for CoAs, reported success without moving anything
 - CoA mode could not load the default `coats_of_arms.json` file
 - Gallery actions in CoA mode acted on character galleries (including deleting one)
 - Importing a gallery lost all portraits; importing the same file twice reused the same IDs
-- Importing a gallery with an existing name now is refused instead of creating a duplicate
+- Importing a gallery with an existing name is now refused instead of creating a duplicate
 - A corrupt `characters.json` or `coats_of_arms.json` is kept as a `.corrupt-<date>.json` backup instead of being overwritten by the next save
 - Deleting a copied character no longer depends on the original portrait
-- Ctrl+C and Delete now work normally inside text fields (they no longer copy/delete characters)
-- Ctrl+D (duplicate DNA) only runs in character mode
+- Ctrl+C and Delete work normally inside text fields (they no longer copy or delete characters)
+- Ctrl+D (persistent DNA) only runs in character mode
 - CoA names are no longer locked; renaming a CoA that is already in use is refused
 - `.webp` images can be pasted from the clipboard
 - Saving JSON files no longer risks corruption if the program stops mid-save
 - Replaced bare `except:` clauses with `except Exception:`
+- The DNA tabs were cut off in small windows, and the menu bar and tabs kept light colours on Windows
 
 ## [2.3.0] - 2025-12-19
 
