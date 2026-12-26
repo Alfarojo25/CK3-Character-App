@@ -12,20 +12,22 @@ import logging
 
 from utils.file_utils import atomic_write_json
 
+from paths import DEFAULT_DB_DIR
+
 logger = logging.getLogger(__name__)
 
 
 class DatabaseManager:
     """Manages multiple databases (characters and CoAs)."""
     
-    def __init__(self, base_dir: str = "databases"):
+    def __init__(self, base_dir: str = None):
         """
         Initialize database manager.
         
         Args:
             base_dir: Base directory for all databases
         """
-        self.base_dir = base_dir
+        self.base_dir = base_dir or str(DEFAULT_DB_DIR)
         self.config_file = os.path.join(base_dir, "db_config.json")
         self._ensure_directories()
         self._load_config()
@@ -109,14 +111,17 @@ class DatabaseManager:
         
         # Ensure Default exists
         if "Default" not in self.config["databases"]:
-            self.config["databases"]["Default"] = {
-                "name": "Default",
-                "type": "both",
-                "created": datetime.now().isoformat(),
-                "description": "Default database"
-            }
-            # Create Default folder if it doesn't exist
-            self.create_database("Default", "both", "Default database")
+            # create_database makes the folder and registers the entry itself.
+            # (Adding the entry first made create_database refuse, so a fresh install had no folder.)
+            if os.path.isdir(os.path.join(self.base_dir, "Database_Default")):
+                self.config["databases"]["Default"] = {
+                    "name": "Default",
+                    "type": "both",
+                    "created": datetime.now().isoformat(),
+                    "description": "Default database"
+                }
+            else:
+                self.create_database("Default", "both", "Default database")
         
         # Ensure current databases are valid
         if self.config.get("current_character_db") not in self.config["databases"]:

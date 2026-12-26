@@ -295,5 +295,7 @@
   "coa_name_invalid": "문장 이름이 비어 있거나 이미 사용 중입니다.",
   "coa_created": "문장 '{name}' 생성됨",
   "coa_deleted": "문장 '{name}' 삭제됨",
-  "items_moved": "{total}개 중 {moved}개 이동됨."
+  "items_moved": "{total}개 중 {moved}개 이동됨.",
+  "dna_tab_default": "기본",
+  "dna_tab_persistent": "영구 (유전)"
 }

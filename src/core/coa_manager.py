@@ -18,6 +18,8 @@ from PIL import Image
 
 from utils.file_utils import atomic_write_json
 
+from paths import DEFAULT_DB_DIR
+
 logger = logging.getLogger(__name__)
 
 
@@ -30,7 +32,7 @@ class CoAManager:
         sanitized = re.sub(r'[<>:"/\\|?*]', '_', name).replace(' ', '_').strip('. ')
         return sanitized[:100] or 'coa'
 
-    def __init__(self, data_dir: str = "coa_data", base_dir: str = "databases", db_name: str = "Default"):
+    def __init__(self, data_dir: str = "coa_data", base_dir: str = None, db_name: str = "Default"):
         """
         Initialize CoA manager.
 
@@ -39,7 +41,7 @@ class CoAManager:
             base_dir: Base directory for all databases
             db_name: Database name
         """
-        self.base_dir = base_dir
+        self.base_dir = base_dir or str(DEFAULT_DB_DIR)
         self.db_name = db_name
         self.db_folder = os.path.join(base_dir, f"Database_{db_name}")
         self.data_dir = os.path.join(self.db_folder, data_dir)

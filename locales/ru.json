@@ -295,5 +295,7 @@
   "coa_name_invalid": "Название герба пустое или уже используется.",
   "coa_created": "Герб '{name}' создан",
   "coa_deleted": "Герб '{name}' удалён",
-  "items_moved": "Перемещено {moved} из {total} элемент(ов)."
+  "items_moved": "Перемещено {moved} из {total} элемент(ов).",
+  "dna_tab_default": "По умолчанию",
+  "dna_tab_persistent": "Постоянная (наследуемая)"
 }

@@ -295,5 +295,7 @@
   "coa_name_invalid": "纹章名称为空或已被使用。",
   "coa_created": "已创建纹章 '{name}'",
   "coa_deleted": "已删除纹章 '{name}'",
-  "items_moved": "已移动 {total} 项中的 {moved} 项。"
+  "items_moved": "已移动 {total} 项中的 {moved} 项。",
+  "dna_tab_default": "默认",
+  "dna_tab_persistent": "持久（可遗传）"
 }

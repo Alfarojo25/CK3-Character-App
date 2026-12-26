@@ -297,5 +297,7 @@
   "coa_name_invalid": "The CoA name is empty or already used.",
   "coa_created": "CoA '{name}' created",
   "coa_deleted": "CoA '{name}' deleted",
-  "items_moved": "Moved {moved} of {total} item(s)."
+  "items_moved": "Moved {moved} of {total} item(s).",
+  "dna_tab_default": "Default",
+  "dna_tab_persistent": "Persistent (heritable)"
 }

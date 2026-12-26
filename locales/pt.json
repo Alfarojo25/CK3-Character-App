@@ -295,5 +295,7 @@
   "coa_name_invalid": "O nome do brasão está vazio ou já está em uso.",
   "coa_created": "Brasão '{name}' criado",
   "coa_deleted": "Brasão '{name}' excluído",
-  "items_moved": "{moved} de {total} item(ns) movido(s)."
+  "items_moved": "{moved} de {total} item(ns) movido(s).",
+  "dna_tab_default": "Padrão",
+  "dna_tab_persistent": "Persistente (hereditário)"
 }

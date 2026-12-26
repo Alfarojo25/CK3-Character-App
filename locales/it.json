@@ -295,5 +295,7 @@
   "coa_name_invalid": "Il nome dello stemma è vuoto o già in uso.",
   "coa_created": "Stemma '{name}' creato",
   "coa_deleted": "Stemma '{name}' eliminato",
-  "items_moved": "Spostati {moved} di {total} elemento/i."
+  "items_moved": "Spostati {moved} di {total} elemento/i.",
+  "dna_tab_default": "Predefinito",
+  "dna_tab_persistent": "Persistente (ereditabile)"
 }

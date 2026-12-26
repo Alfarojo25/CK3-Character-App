@@ -1,4 +1,4 @@
-﻿"""
+"""
 Welcome Dialog
 First-run configuration dialog for language and database location.
 """
@@ -7,6 +7,8 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import os
 from typing import Optional, Tuple
+
+from paths import DEFAULT_DB_DIR
 
 
 class WelcomeDialog(tk.Toplevel):
@@ -34,12 +36,7 @@ class WelcomeDialog(tk.Toplevel):
         # Variables
         self.available_languages = available_languages
         self.selected_lang = tk.StringVar(value=default_lang)
-        # Default to Documents/CK3-Character-Manager
-        default_db_path = os.path.join(
-            os.path.expanduser("~"),
-            "Documents",
-            "CK3-Character-Manager"
-        )
+        default_db_path = str(DEFAULT_DB_DIR)
         self.selected_db_dir = tk.StringVar(value=default_db_path)
         self.result: Optional[Tuple[str, str]] = None
         self.dir_entry = None  # Will be set in setup_ui

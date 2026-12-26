@@ -1,4 +1,4 @@
-﻿"""
+"""
 Configuration Manager
 Handles application settings persistence.
 """
@@ -8,16 +8,15 @@ import os
 from typing import Any, Optional
 import logging
 
+from paths import CONFIG_FILE, DEFAULT_DB_DIR
+from .file_utils import atomic_write_json
+
 
 class ConfigManager:
     """Manages application configuration."""
     
-    # Default database location in Documents folder
-    _default_db_dir = os.path.join(
-        os.path.expanduser("~"),
-        "Documents",
-        "CK3-Character-Manager"
-    )
+    # Default database location (per-user data folder when packaged, project folder from source)
+    _default_db_dir = str(DEFAULT_DB_DIR)
     
     DEFAULT_CONFIG = {
         "language": "en",
@@ -37,7 +36,7 @@ class ConfigManager:
         "sort_order": "asc"  # "asc", "desc"
     }
     
-    def __init__(self, config_file: str = "config.json"):
+    def __init__(self, config_file: str = str(CONFIG_FILE)):
         """
         Initialize configuration manager.
         
@@ -67,8 +66,7 @@ class ConfigManager:
     def save(self):
         """Save configuration to file."""
         try:
-            with open(self.config_file, 'w', encoding='utf-8') as f:
-                json.dump(self.config, f, indent=2, ensure_ascii=False)
+            atomic_write_json(self.config_file, self.config)
             logging.debug("Configuration saved")
         except IOError as e:
             logging.error(f"Error saving config: {e}")
@@ -139,7 +137,7 @@ class ConfigManager:
 _config_instance: Optional[ConfigManager] = None
 
 
-def get_config(config_file: str = "config.json") -> ConfigManager:
+def get_config(config_file: str = str(CONFIG_FILE)) -> ConfigManager:
     """
     Get or create global config instance.
     
