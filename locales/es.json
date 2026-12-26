@@ -1,19 +1,16 @@
-﻿{
+{
   "language": "Spanish",
   "language_code": "es",
   "language_native": "Español",
-  
   "app_title": "CK3 Manager - Personajes y Escudos de Armas",
   "app_title_characters": "CK3 Manager - Personajes",
   "app_title_coa": "CK3 Manager - Escudos de Armas",
-  
   "menu_database": "Base de Datos",
   "menu_database_create": "Crear Nueva Base de Datos...",
   "menu_database_switch": "Cambiar Base de Datos...",
   "menu_database_backup": "Respaldar Base de Datos Actual...",
   "menu_database_manage": "Administrar Bases de Datos...",
   "menu_database_move": "Mover Elementos...",
-  
   "menu_view": "Ver",
   "menu_view_character": "Modo Personajes",
   "menu_view_coa": "Modo Escudos de Armas",
@@ -22,15 +19,12 @@
   "menu_view_theme_light": "Tema Claro",
   "menu_view_statistics": "Estadísticas de Galería",
   "menu_view_compare": "Comparar Personajes",
-  
   "menu_language": "Idioma",
-  
   "menu_help": "Ayuda",
   "menu_help_shortcuts": "Atajos de Teclado",
   "menu_help_settings": "Configuración...",
   "menu_help_credits": "Créditos",
   "menu_help_about": "Acerca de",
-  
   "btn_new": "➕ Nuevo",
   "btn_copy": "📋 Copiar",
   "btn_edit": "✏️ Editar",
@@ -42,7 +36,6 @@
   "btn_copy_dna": "📋 Copiar ADN",
   "btn_change_portrait": "📁 Cambiar Retrato",
   "btn_paste_clipboard": "📋 Pegar del Portapapeles",
-  
   "label_search": "Buscar:",
   "label_search_by_name": "Por Nombre",
   "label_search_by_tag": "Por Etiqueta",
@@ -51,7 +44,6 @@
   "label_tags": "Etiquetas (separadas por comas)",
   "label_character_dna": "ADN del Personaje",
   "label_coa_code": "Código del Escudo de Armas",
-  
   "status_ready": "Listo",
   "status_saved": "Guardado exitosamente",
   "status_dna_duplicated": "ADN duplicado exitosamente",
@@ -62,7 +54,6 @@
   "status_database_switched": "Base de datos activa: {name}",
   "status_backup_created": "Respaldo creado: {name}",
   "status_items_moved": "Movidos {count} elementos",
-  
   "msg_no_dna": "No hay ADN para {action}",
   "msg_dna_valid": "✓ El formato del ADN es válido",
   "msg_dna_invalid": "✗ {error}",
@@ -83,7 +74,6 @@
   "msg_database_switch_success": "Cambiado a base de datos '{name}'",
   "msg_database_switch_failed": "Fallo al cambiar la base de datos.",
   "msg_items_moved_success": "¡{count} elemento(s) movido(s) exitosamente!",
-  
   "dlg_create_db_title": "Crear Nueva Base de Datos",
   "dlg_create_db_name": "Nombre de la Base de Datos:",
   "dlg_create_db_type": "Tipo de Base de Datos:",
@@ -96,12 +86,10 @@
   "dlg_create_db_error_empty": "Por favor ingresa un nombre para la base de datos.",
   "dlg_create_db_error_exists": "Ya existe una base de datos con este nombre.",
   "dlg_create_db_error_invalid": "El nombre solo puede contener letras, números, guiones y guiones bajos.",
-  
   "dlg_select_db_title": "Seleccionar Base de Datos de {type}",
   "dlg_select_db_current": "Selecciona una base de datos (Actual: {current}):",
   "dlg_select_db_btn_select": "Seleccionar",
   "dlg_select_db_no_selection": "Por favor selecciona una base de datos.",
-  
   "dlg_move_title": "Mover {type}",
   "dlg_move_info": "Mover elementos seleccionados de '{from}' a otra base de datos:",
   "dlg_move_select_items": "Selecciona elementos para mover:",
@@ -113,7 +101,6 @@
   "dlg_move_target_desc": "Descripción: {desc}",
   "dlg_move_target_created": "Creado: {date}",
   "dlg_move_no_db": "No hay bases de datos disponibles",
-  
   "dlg_manage_title": "Administración de Bases de Datos",
   "dlg_manage_header": "Administración de Bases de Datos",
   "dlg_manage_col_name": "Nombre de la Base de Datos",
@@ -130,13 +117,10 @@
   "dlg_manage_confirm_delete": "¿Estás seguro de que quieres eliminar la base de datos '{name}'?\n\nEsto eliminará permanentemente todos los datos y no se puede deshacer.",
   "dlg_manage_delete_success": "Base de datos '{name}' eliminada.",
   "dlg_manage_delete_failed": "Fallo al eliminar la base de datos.",
-  
   "dlg_shortcuts_title": "Atajos de Teclado",
   "dlg_shortcuts_content": "\nAtajos de Teclado:\n\nCtrl+S - Guardar personaje/escudo actual\nCtrl+N - Crear nuevo personaje/escudo\nCtrl+C - Copiar personaje/escudo\nCtrl+D - Duplicar ADN (solo modo Personajes)\nCtrl+V - Pegar retrato del portapapeles\nCtrl+F - Enfocar cuadro de búsqueda\nDelete - Eliminar personaje/escudo seleccionado\n        ",
-  
   "dlg_about_title": "Acerca de",
   "dlg_about_content": "\nCK3 Manager - Personajes y Escudos de Armas\nVersión 2.0\n\nUna herramienta unificada para administrar personajes y escudos de armas de Crusader Kings III.\n\nCaracterísticas:\n• Gestión de ADN de personajes con duplicación\n• Sistema de galería de escudos de armas\n• Soporte para múltiples bases de datos\n• Capacidades de importación/exportación\n• Movimiento de elementos entre bases de datos\n• Soporte multiidioma\n\nCreado para la comunidad de modding de CK3.\n        ",
-  
   "dlg_credits_title": "Créditos",
   "dlg_credits_header": "CK3 Manager - Créditos",
   "dlg_credits_developed_by": "Desarrollado por Alfarojo",
@@ -153,17 +137,14 @@
   "dlg_credits_dna_duplicator_reddit": "Reddit: r/CKTinder - Para entusiastas del ADN",
   "dlg_credits_thanks": "¡Agradecimientos especiales a los creadores originales y a la comunidad de modding de CK3!",
   "dlg_credits_btn_close": "Cerrar",
-  
   "backup_select_location": "Seleccionar Ubicación del Respaldo",
   "backup_default_name": "{db_name}_respaldo_{timestamp}.zip",
-  
   "error": "Error",
   "warning": "Advertencia",
   "info": "Información",
   "success": "Éxito",
   "confirm": "Confirmar",
   "cancel": "Cancelar",
-  
   "search": "Buscar",
   "clear": "Limpiar",
   "by_name": "Por Nombre",
@@ -186,7 +167,6 @@
   "rename": "Renombrar",
   "export": "Exportar",
   "import": "Importar",
-  
   "rename_gallery": "Renombrar Galería",
   "delete_gallery": "Eliminar Galería",
   "export_gallery": "Exportar Galería",
@@ -207,10 +187,8 @@
   "gallery_imported": "Galería '{name}' importada",
   "gallery_imported_status": "Galería importada",
   "failed_import_gallery": "Fallo al importar galería. Verifica la estructura de la carpeta.",
-  
   "unsaved_changes": "Cambios Sin Guardar",
   "unsaved_changes_message": "Tienes cambios sin guardar. ¿Guardar antes de cerrar?",
-  
   "select_gallery_first": "Por favor selecciona una galería primero",
   "new_character": "Nuevo Personaje",
   "enter_character_name": "Ingresa el nombre del personaje:",
@@ -230,14 +208,12 @@
   "character_name_empty": "El nombre del personaje no puede estar vacío",
   "character_saved": "Personaje guardado",
   "failed_save_character": "Fallo al guardar personaje",
-  
   "select_character_first": "Por favor selecciona un personaje primero",
   "select_portrait_image": "Seleccionar Imagen de Retrato",
   "image_files": "Archivos de imagen",
   "all_files": "Todos los archivos",
   "portrait_updated": "Retrato actualizado",
   "failed_process_image": "Fallo al procesar imagen",
-  
   "no_dna_to_duplicate": "No hay ADN para duplicar",
   "dna_duplicated_successfully": "ADN duplicado exitosamente",
   "no_dna_to_validate": "No hay ADN para validar",
@@ -249,10 +225,8 @@
   "no_dna_to_copy": "No hay ADN para copiar",
   "dna_copied_to_clipboard": "ADN copiado al portapapeles",
   "failed_copy_to_clipboard": "Fallo al copiar al portapapeles",
-  
   "theme_changed": "Tema Cambiado",
   "theme_changed_restart": "Preferencia de tema guardada. ¿Reiniciar la aplicación ahora?",
-  
   "statistics_title": "Estadísticas de Galería",
   "statistics_gallery": "Galería:",
   "statistics_total_characters": "Total de Personajes:",
@@ -264,7 +238,6 @@
   "statistics_tag": "Etiqueta",
   "statistics_count": "Cantidad",
   "statistics_close": "Cerrar",
-  
   "compare_title": "Comparar Personajes",
   "compare_select_characters": "Selecciona dos personajes para comparar:",
   "compare_character_1": "Personaje 1:",
@@ -280,7 +253,6 @@
   "compare_select_two": "Por favor selecciona dos personajes diferentes",
   "compare_yes": "Sí",
   "compare_no": "No",
-  
   "settings_title": "Configuración",
   "settings_tab_general": "General",
   "settings_tab_backup": "Respaldo",
@@ -306,7 +278,6 @@
   "settings_saved": "Configuración Guardada",
   "settings_restart_required": "Algunos cambios requieren reiniciar la aplicación. ¿Reiniciar ahora?",
   "settings_saved_message": "La configuración se guardó correctamente.",
-  
   "python_dependencies": "Dependencias de Python",
   "python_checking_dependencies": "✅ Verificando dependencias de Python...",
   "python_all_dependencies_installed": "✅ Todas las dependencias están instaladas",
@@ -316,8 +287,15 @@
   "python_dependency_installation_failed": "❌ Error al instalar dependencias:",
   "quick_start_file": "QUICK_START.txt",
   "spanish_start_file": "INICIO_RAPIDO.txt",
-  
   "db_directory_title": "Directorio de Base de Datos",
   "db_directory_found": "Se encontró una base de datos existente en:\n{}\n\n¿Desea usar esta ubicación?\n\nSí = Usar esta ubicación\nNo = Seleccionar otra ubicación\nCancelar = Salir",
-  "db_directory_select_title": "Seleccionar carpeta para bases de datos"
+  "db_directory_select_title": "Seleccionar carpeta para bases de datos",
+  "coa_title_new": "Nuevo escudo",
+  "coa_enter_name": "Nombre del escudo (debe ser único):",
+  "coa_enter_code": "Código CK3 del escudo (opcional):",
+  "coa_name_exists": "Ese nombre de escudo ya existe o no es válido.",
+  "coa_name_invalid": "El nombre del escudo está vacío o ya se usa.",
+  "coa_created": "Escudo '{name}' creado",
+  "coa_deleted": "Escudo '{name}' eliminado",
+  "items_moved": "Movidos {moved} de {total} elemento(s)."
 }

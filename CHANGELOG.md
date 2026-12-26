@@ -19,6 +19,14 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 - CoA data uses the same structure as character galleries (a list of galleries); a file with a single gallery is still accepted
 - CoA ids must be unique in the whole database (images are stored by id)
 - Gallery menu actions (new, rename, delete, export, import) work on the current mode
+- CoA can be renamed from the interface (its image is renamed too)
+- CoA dialogs and messages are translated into all 12 languages
+- Portrait crop keeps a square area when it goes past the image edge (no more stretching)
+- Portrait crop accepts any image color mode (for example CMYK)
+
+### Removed
+
+- Unused `restore_backup()` (it cleared the database before restoring and was never called)
 
 ### Fixed
 
@@ -32,6 +40,7 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 - Deleting a copied character no longer depends on the original portrait
 - Ctrl+C and Delete now work normally inside text fields (they no longer copy/delete characters)
 - Ctrl+D (duplicate DNA) only runs in character mode
+- CoA names are no longer locked; renaming a CoA that is already in use is refused
 - `.webp` images can be pasted from the clipboard
 - Saving JSON files no longer risks corruption if the program stops mid-save
 - Replaced bare `except:` clauses with `except Exception:`

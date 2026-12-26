@@ -1,19 +1,16 @@
-﻿{
+{
   "language": "German",
   "language_code": "de",
   "language_native": "Deutsch",
-  
   "app_title": "CK3 Manager - Charaktere und Wappen",
   "app_title_characters": "CK3 Manager - Charaktere",
   "app_title_coa": "CK3 Manager - Wappen",
-  
   "menu_database": "Datenbank",
   "menu_database_create": "Neue Datenbank erstellen...",
   "menu_database_switch": "Datenbank wechseln...",
   "menu_database_backup": "Aktuelle Datenbank sichern...",
   "menu_database_manage": "Datenbanken verwalten...",
   "menu_database_move": "Elemente verschieben...",
-  
   "menu_view": "Ansicht",
   "menu_view_character": "Charaktermodus",
   "menu_view_coa": "Wappenmodus",
@@ -22,15 +19,12 @@
   "menu_view_theme_light": "Helles Design",
   "menu_view_statistics": "Galerie-Statistiken",
   "menu_view_compare": "Charaktere vergleichen",
-  
   "menu_language": "Sprache",
-  
   "menu_help": "Hilfe",
   "menu_help_shortcuts": "Tastaturkürzel",
   "menu_help_settings": "Einstellungen...",
   "menu_help_credits": "Danksagungen",
   "menu_help_about": "Über",
-  
   "btn_new": "➕ Neu",
   "btn_copy": "📋 Kopieren",
   "btn_edit": "✏️ Bearbeiten",
@@ -42,7 +36,6 @@
   "btn_copy_dna": "📋 DNA kopieren",
   "btn_change_portrait": "📁 Porträt ändern",
   "btn_paste_clipboard": "📋 Aus Zwischenablage einfügen",
-  
   "label_search": "Suchen:",
   "label_search_by_name": "Nach Name",
   "label_search_by_tag": "Nach Tag",
@@ -51,7 +44,6 @@
   "label_tags": "Tags (durch Kommas getrennt)",
   "label_character_dna": "Charakter-DNA",
   "label_coa_code": "Wappencode",
-  
   "status_ready": "Bereit",
   "status_saved": "Erfolgreich gespeichert",
   "status_dna_duplicated": "DNA erfolgreich dupliziert",
@@ -62,7 +54,6 @@
   "status_database_switched": "Aktive Datenbank: {name}",
   "status_backup_created": "Backup erstellt: {name}",
   "status_items_moved": "{count} Elemente verschoben",
-  
   "msg_no_dna": "Keine DNA zum {action}",
   "msg_dna_valid": "✓ DNA-Format ist gültig",
   "msg_dna_invalid": "✗ {error}",
@@ -83,7 +74,6 @@
   "msg_database_switch_success": "Zu Datenbank '{name}' gewechselt",
   "msg_database_switch_failed": "Datenbankwechsel fehlgeschlagen.",
   "msg_items_moved_success": "{count} Element(e) erfolgreich verschoben!",
-  
   "dlg_create_db_title": "Neue Datenbank erstellen",
   "dlg_create_db_name": "Datenbankname:",
   "dlg_create_db_type": "Datenbanktyp:",
@@ -96,12 +86,10 @@
   "dlg_create_db_error_empty": "Bitte geben Sie einen Datenbanknamen ein.",
   "dlg_create_db_error_exists": "Eine Datenbank mit diesem Namen existiert bereits.",
   "dlg_create_db_error_invalid": "Der Datenbankname darf nur Buchstaben, Zahlen, Bindestriche und Unterstriche enthalten.",
-  
   "dlg_select_db_title": "{type}-Datenbank auswählen",
   "dlg_select_db_current": "Datenbank auswählen (Aktuell: {current}):",
   "dlg_select_db_btn_select": "Auswählen",
   "dlg_select_db_no_selection": "Bitte wählen Sie eine Datenbank aus.",
-  
   "dlg_move_title": "{type} verschieben",
   "dlg_move_info": "Ausgewählte Elemente von '{from}' in eine andere Datenbank verschieben:",
   "dlg_move_select_items": "Zu verschiebende Elemente auswählen:",
@@ -113,7 +101,6 @@
   "dlg_move_target_desc": "Beschreibung: {desc}",
   "dlg_move_target_created": "Erstellt: {date}",
   "dlg_move_no_db": "Keine Datenbanken verfügbar",
-  
   "dlg_manage_title": "Datenbankverwaltung",
   "dlg_manage_header": "Datenbankverwaltung",
   "dlg_manage_col_name": "Datenbankname",
@@ -130,13 +117,10 @@
   "dlg_manage_confirm_delete": "Sind Sie sicher, dass Sie die Datenbank '{name}' löschen möchten?\n\nDies wird alle Daten dauerhaft löschen und kann nicht rückgängig gemacht werden.",
   "dlg_manage_delete_success": "Datenbank '{name}' gelöscht.",
   "dlg_manage_delete_failed": "Löschen der Datenbank fehlgeschlagen.",
-  
   "dlg_shortcuts_title": "Tastaturkürzel",
   "dlg_shortcuts_content": "\nTastaturkürzel:\n\nStrg+S - Aktuellen Charakter/Wappen speichern\nStrg+N - Neuen Charakter/Wappen erstellen\nStrg+C - Charakter/Wappen kopieren\nStrg+D - DNA duplizieren (nur Charaktermodus)\nStrg+V - Porträt aus Zwischenablage einfügen\nStrg+F - Suchfeld fokussieren\nEntf - Ausgewählten Charakter/Wappen löschen\n        ",
-  
   "dlg_about_title": "Über",
   "dlg_about_content": "\nCK3 Charakter- und Wappen-Manager\nVersion 2.0\n\nEin einheitliches Tool zur Verwaltung von Crusader Kings III-Charakteren und -Wappen.\n\nFunktionen:\n• Charakter-DNA-Verwaltung mit Duplizierung\n• Wappen-Galeriesystem\n• Unterstützung mehrerer Datenbanken\n• Import-/Exportfunktionen\n• Datenbankü bergreifendes Verschieben von Elementen\n• Mehrsprachige Unterstützung\n\nErstellt für die CK3-Modding-Community.\n        ",
-  
   "dlg_credits_title": "Danksagungen",
   "dlg_credits_header": "CK3 Manager - Danksagungen",
   "dlg_credits_developed_by": "Entwickelt von Alfarojo",
@@ -153,17 +137,14 @@
   "dlg_credits_dna_duplicator_reddit": "Reddit: r/CKTinder - Für DNA-Enthusiasten",
   "dlg_credits_thanks": "Besonderer Dank an die ursprünglichen Entwickler und die CK3-Modding-Community!",
   "dlg_credits_btn_close": "Schließen",
-  
   "backup_select_location": "Backup-Speicherort auswählen",
   "backup_default_name": "{db_name}_backup_{timestamp}.zip",
-  
   "error": "Fehler",
   "warning": "Warnung",
   "info": "Info",
   "success": "Erfolg",
   "confirm": "Bestätigen",
   "cancel": "Abbrechen",
-  
   "search": "Suchen",
   "clear": "Leeren",
   "by_name": "Nach Name",
@@ -185,7 +166,6 @@
   "rename": "Umbenennen",
   "export": "Exportieren",
   "import": "Importieren",
-  
   "rename_gallery": "Galerie umbenennen",
   "delete_gallery": "Galerie löschen",
   "export_gallery": "Galerie exportieren",
@@ -206,10 +186,8 @@
   "gallery_imported": "Galerie '{name}' importiert",
   "gallery_imported_status": "Galerie importiert",
   "failed_import_gallery": "Galerie-Import fehlgeschlagen. Überprüfen Sie die Ordnerstruktur.",
-  
   "unsaved_changes": "Ungespeicherte Änderungen",
   "unsaved_changes_message": "Sie haben ungespeicherte Änderungen. Vor dem Schließen speichern?",
-  
   "select_gallery_first": "Bitte wählen Sie zuerst eine Galerie aus",
   "new_character": "Neuer Charakter",
   "enter_character_name": "Charakternamen eingeben:",
@@ -228,14 +206,12 @@
   "character_name_empty": "Charaktername darf nicht leer sein",
   "character_saved": "Charakter gespeichert",
   "failed_save_character": "Charakterspeicherung fehlgeschlagen",
-  
   "select_character_first": "Bitte wählen Sie zuerst einen Charakter aus",
   "select_portrait_image": "Porträtbild auswählen",
   "image_files": "Bilddateien",
   "all_files": "Alle Dateien",
   "portrait_updated": "Porträt aktualisiert",
   "failed_process_image": "Bildverarbeitung fehlgeschlagen",
-  
   "no_dna_to_duplicate": "Keine DNA zum Duplizieren",
   "dna_duplicated_successfully": "DNA erfolgreich dupliziert",
   "no_dna_to_validate": "Keine DNA zum Validieren",
@@ -247,10 +223,8 @@
   "no_dna_to_copy": "Keine DNA zum Kopieren",
   "dna_copied_to_clipboard": "DNA in Zwischenablage kopiert",
   "failed_copy_to_clipboard": "Kopieren in Zwischenablage fehlgeschlagen",
-  
   "theme_changed": "Design geändert",
   "theme_changed_restart": "Designeinstellung gespeichert. Anwendung jetzt neu starten?",
-  
   "statistics_title": "Galerie-Statistiken",
   "statistics_gallery": "Galerie:",
   "statistics_total_characters": "Gesamtzahl Charaktere:",
@@ -262,7 +236,6 @@
   "statistics_tag": "Tag",
   "statistics_count": "Anzahl",
   "statistics_close": "Schließen",
-  
   "compare_title": "Charaktere vergleichen",
   "compare_select_characters": "Zwei Charaktere zum Vergleichen auswählen:",
   "compare_character_1": "Charakter 1:",
@@ -278,7 +251,6 @@
   "compare_select_two": "Bitte wählen Sie zwei verschiedene Charaktere aus",
   "compare_yes": "Ja",
   "compare_no": "Nein",
-  
   "settings_title": "Einstellungen",
   "settings_tab_general": "Allgemein",
   "settings_tab_backup": "Backup",
@@ -304,7 +276,6 @@
   "settings_saved": "Einstellungen gespeichert",
   "settings_restart_required": "Einige Änderungen erfordern einen Neustart der Anwendung. Jetzt neu starten?",
   "settings_saved_message": "Einstellungen erfolgreich gespeichert.",
-  
   "python_dependencies": "Python-Abhängigkeiten",
   "python_checking_dependencies": "✅ Überprüfe Python-Abhängigkeiten...",
   "python_all_dependencies_installed": "✅ Alle Abhängigkeiten sind installiert",
@@ -314,8 +285,15 @@
   "python_dependency_installation_failed": "❌ Fehler beim Installieren von Abhängigkeiten:",
   "quick_start_file": "QUICK_START.txt",
   "spanish_start_file": "INICIO_RAPIDO.txt",
-  
   "db_directory_title": "Datenbankverzeichnis",
   "db_directory_found": "Eine vorhandene Datenbank wurde gefunden unter:\n{}\n\nMöchten Sie diesen Speicherort verwenden?\n\nJa = Diesen Speicherort verwenden\nNein = Anderen Speicherort wählen\nAbbrechen = Beenden",
-  "db_directory_select_title": "Ordner für Datenbanken auswählen"
+  "db_directory_select_title": "Ordner für Datenbanken auswählen",
+  "coa_title_new": "Neues Wappen",
+  "coa_enter_name": "Wappennamen eingeben (eindeutig):",
+  "coa_enter_code": "CK3-Wappencode eingeben (optional):",
+  "coa_name_exists": "Dieser Wappenname existiert bereits oder ist ungültig.",
+  "coa_name_invalid": "Der Wappenname ist leer oder bereits vergeben.",
+  "coa_created": "Wappen '{name}' erstellt",
+  "coa_deleted": "Wappen '{name}' gelöscht",
+  "items_moved": "{moved} von {total} Element(en) verschoben."
 }

@@ -972,18 +972,18 @@ class CK3CharacterApp(tk.Tk):
         if not self.current_gallery_name:
             messagebox.showwarning(self.i18n.t("warning"), self.i18n.t("select_gallery_first"))
             return
-        name = simpledialog.askstring("New CoA", "Enter CoA name (must be unique):", parent=self)
+        name = simpledialog.askstring(self.i18n.t("coa_title_new"), self.i18n.t("coa_enter_name"), parent=self)
         if not name or not name.strip():
             return
         name = name.strip()
-        code = (simpledialog.askstring("New CoA", "Enter CK3 CoA code (optional):", parent=self) or "").strip()
+        code = (simpledialog.askstring(self.i18n.t("coa_title_new"), self.i18n.t("coa_enter_code"), parent=self) or "").strip()
         if not self.coa_manager.add_coa(self.current_gallery_name, name, code):
-            messagebox.showerror(self.i18n.t("error"), "This CoA name already exists or is not valid.")
+            messagebox.showerror(self.i18n.t("error"), self.i18n.t("coa_name_exists"))
             return
         self.update_tag_autocomplete()
         self.filter_characters()
         self._select_in_list(name)
-        self.set_status(f"CoA '{name}' created")
+        self.set_status(self.i18n.t("coa_created", name=name))
 
     def delete_character(self):
         """Delete current character (or current CoA in CoA mode)."""
@@ -1019,7 +1019,7 @@ class CK3CharacterApp(tk.Tk):
                 self.update_tag_autocomplete()
                 self.filter_characters()
                 self.clear_character_display()
-                self.set_status(f"CoA '{coa_id}' deleted")
+                self.set_status(self.i18n.t("coa_deleted", name=coa_id))
             else:
                 messagebox.showerror(self.i18n.t("error"), self.i18n.t("failed_delete_character"))
 
@@ -1092,11 +1092,12 @@ class CK3CharacterApp(tk.Tk):
         if not self.current_coa:
             return
         coa_id = self.current_coa.get("id", "")
-        if self.name_var.get().strip() != coa_id:
-            messagebox.showwarning(self.i18n.t("warning"),
-                                   "The CoA name cannot be changed here. Create a new CoA instead.")
+        new_name = self.name_var.get().strip()
+        if new_name != coa_id and not self.coa_manager.rename_coa(self.current_gallery_name, coa_id, new_name):
+            messagebox.showerror(self.i18n.t("error"), self.i18n.t("coa_name_invalid"))
             self.name_var.set(coa_id)
             return
+        coa_id = new_name or coa_id
         code = self.dna_text.get("1.0", tk.END).strip()
         tags = [t.strip() for t in self.tags_text.get("1.0", tk.END).split(",") if t.strip()]
         if self.coa_manager.update_coa(self.current_gallery_name, coa_id, coa_code=code, tags=tags):
@@ -1428,7 +1429,7 @@ class CK3CharacterApp(tk.Tk):
         self.current_character = None
         self.current_coa = None
         self.load_gallery(self.current_gallery_name)
-        messagebox.showinfo("Success", f"Moved {moved} of {len(selected)} item(s).")
+        messagebox.showinfo("Success", self.i18n.t("items_moved", moved=moved, total=len(selected)))
         self.set_status(f"Moved {moved} items")
 
     def switch_mode(self, mode: str):
