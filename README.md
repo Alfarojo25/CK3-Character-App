@@ -159,6 +159,12 @@ Download the latest version from the [releases page](https://github.com/Alfarojo
 
 **Note**: Windows may show a warning on first run. Click "More info" → "Run anyway".
 
+**Linux (x86_64: Intel and AMD 64-bit)**:
+
+- **Installer** (`CK3CharacterManager-x.y.z-linux-x86_64-installer.run`): run `bash` on it or make it executable. It asks where to install the program and where to store your data, and adds the program to your application menu.
+- **AppImage** (`CK3CharacterManager-x.y.z-linux-x86_64.AppImage`): make it executable and double-click it. No installation needed.
+- **Portable** (`CK3CharacterManager-x.y.z-linux-x86_64-portable.tar.gz`): extract it anywhere and run `CK3CharacterManager`. Data stays in its `data` folder.
+
 ---
 
 ## Building Executable

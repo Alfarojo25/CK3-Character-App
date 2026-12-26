@@ -19,6 +19,8 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 - `src/utils/file_utils.py` with `atomic_write_json()` for safe saving
 - CoA mode: create, edit (code and tags), delete and set the portrait from the interface
 - Move characters and CoAs between databases, with their portraits and images
+- Linux packages for x86_64: portable `.tar.gz`, installer `.run` (asks for the program and data folders) and AppImage, built by `packaging/linux/build_linux.sh`
+- Export and import DNA as `.txt` files (in the DNA panel)
 
 ### Changed
 
