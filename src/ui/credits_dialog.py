@@ -153,13 +153,13 @@ class CreditsDialog(tk.Toplevel):
         ).pack(pady=(0, 10))
         
         features = [
-            "Unified application combining both tools",
-            "Multiple database system",
-            "Coat of Arms support",
-            "Cross-database item movement",
-            "Enhanced UI/UX with menu system",
-            "Multi-language support (12 languages)",
-            "Improved workflows and features"
+            "✓ Unified application combining both tools",
+            "✓ Multiple database system",
+            "✓ Coat of Arms support",
+            "✓ Cross-database item movement",
+            "✓ Enhanced UI/UX with menu system",
+            "✓ Multi-language support (12 languages)",
+            "✓ Improved workflows and features"
         ]
         
         for feature in features:

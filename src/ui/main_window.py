@@ -80,6 +80,11 @@ class CK3CharacterApp(tk.Tk):
             "*TCombobox*Listbox.selectBackground": "listbox_select_bg",
             "*TCombobox*Listbox.selectForeground": "listbox_select_fg",
         }
+        # Plain widgets (text boxes, lists) get the same soft border colour and accent focus
+        self.option_add("*Text.highlightBackground", theme.get_color("border"))
+        self.option_add("*Text.highlightColor", theme.get_color("accent_primary"))
+        self.option_add("*Listbox.highlightBackground", theme.get_color("border"))
+        self.option_add("*Listbox.highlightColor", theme.get_color("accent_primary"))
         for option, color in menu_opts.items():
             self.option_add(option, theme.get_color(color))
         self.option_add("*Menu.borderWidth", 0)
@@ -286,7 +291,7 @@ class CK3CharacterApp(tk.Tk):
     
     def setup_ui(self):
         """Setup the user interface."""
-        main_frame = tk.Frame(self, bg="#2e2e2e")
+        main_frame = tk.Frame(self, bg="#1f2227")
         main_frame.pack(fill="both", expand=True, padx=10, pady=10)
         
         # LEFT PANEL: Gallery List
@@ -300,19 +305,19 @@ class CK3CharacterApp(tk.Tk):
         
         # Status bar at bottom
         self.status_label = tk.Label(
-            self, text=self.i18n.t("status_ready"), bg="#2e2e2e", fg="#888888",
+            self, text=self.i18n.t("status_ready"), bg="#1f2227", fg="#8b94a3",
             font="TkDefaultFont"
         )
         self.status_label.pack(side="bottom", fill="x", padx=5, pady=1)
     
     def setup_left_panel(self, parent):
         """Setup left panel with gallery selection and character list."""
-        list_frame = tk.Frame(parent, bg="#3a3a3a", width=250)
+        list_frame = tk.Frame(parent, bg="#2a2e36", width=250)
         list_frame.pack(side="left", fill="y", padx=(0, 10))
         list_frame.pack_propagate(False)
         
         # Gallery selector with menu
-        top_frame = tk.Frame(list_frame, bg="#3a3a3a")
+        top_frame = tk.Frame(list_frame, bg="#2a2e36")
         top_frame.pack(fill="x", pady=(5, 2))
         
         self.gallery_var = tk.StringVar()
@@ -336,15 +341,15 @@ class CK3CharacterApp(tk.Tk):
         menu_btn.pack(side="left", padx=(2, 5))
         
         # Search section
-        search_section = tk.Frame(list_frame, bg="#3a3a3a")
+        search_section = tk.Frame(list_frame, bg="#2a2e36")
         search_section.pack(fill="x", padx=5, pady=(5, 5))
         
         # Search label
-        ttk.Label(search_section, text=f"{self.i18n.t('search')}:", background="#3a3a3a").pack(fill="x")
+        ttk.Label(search_section, text=f"{self.i18n.t('search')}:", background="#2a2e36").pack(fill="x")
         
         # Search type selector
         self.search_type_var = tk.StringVar(value="name")
-        search_type_frame = tk.Frame(search_section, bg="#3a3a3a")
+        search_type_frame = tk.Frame(search_section, bg="#2a2e36")
         search_type_frame.pack(fill="x", pady=(5, 5))
         ttk.Radiobutton(search_type_frame, text=self.i18n.t("by_name"), variable=self.search_type_var, 
                        value="name", command=self.on_search_type_change).pack(side="left", padx=(0, 10))
@@ -352,7 +357,7 @@ class CK3CharacterApp(tk.Tk):
                        value="tag", command=self.on_search_type_change).pack(side="left")
         
         # Search box with clear button
-        search_box_frame = tk.Frame(search_section, bg="#3a3a3a")
+        search_box_frame = tk.Frame(search_section, bg="#2a2e36")
         search_box_frame.pack(fill="x")
         
         self.search_var = tk.StringVar()
@@ -362,17 +367,17 @@ class CK3CharacterApp(tk.Tk):
         self.search_combobox.bind('<Return>', lambda e: self.filter_characters())
         self.search_entry = self.search_combobox  # Mantener compatibilidad con código existente
         
-        ttk.Button(search_box_frame, text="×", command=self.clear_search, width=2).pack(side="left")
+        ttk.Button(search_box_frame, text="✕", command=self.clear_search, width=2).pack(side="left")
         
         # Character listbox
-        list_container = tk.Frame(list_frame, bg="#3a3a3a")
+        list_container = tk.Frame(list_frame, bg="#2a2e36")
         list_container.pack(fill="both", expand=True, padx=5)
         
         scrollbar = ttk.Scrollbar(list_container)
         scrollbar.pack(side="right", fill="y")
         
         self.char_listbox = tk.Listbox(
-            list_container, bg="#1e1e1e", fg="#eeeeee",
+            list_container, bg="#16181c", fg="#e6e9ef",
             font=(self.ui_family, 10), selectmode="single",
             yscrollcommand=scrollbar.set, highlightthickness=0
         )
@@ -381,33 +386,33 @@ class CK3CharacterApp(tk.Tk):
         self.char_listbox.bind("<<ListboxSelect>>", self.on_character_select)
         
         # Character buttons
-        btn_frame = tk.Frame(list_frame, bg="#3a3a3a")
+        btn_frame = tk.Frame(list_frame, bg="#2a2e36")
         btn_frame.pack(fill="x", pady=10, padx=5)
         
         # Actions in a 2x2 grid
-        btn_grid = tk.Frame(btn_frame, bg="#3a3a3a")
+        btn_grid = tk.Frame(btn_frame, bg="#2a2e36")
         btn_grid.pack(fill="x")
         
         # Row 1
-        btn_row1 = tk.Frame(btn_grid, bg="#3a3a3a")
+        btn_row1 = tk.Frame(btn_grid, bg="#2a2e36")
         btn_row1.pack(fill="x", pady=(0, 5))
         ttk.Button(btn_row1, text=f"{self.i18n.t('new')}", command=self.new_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 5))
         ttk.Button(btn_row1, text=f"{self.i18n.t('copy')}", command=self.copy_character, width=10).pack(side="left", fill="x", expand=True)
         
         # Row 2
-        btn_row2 = tk.Frame(btn_grid, bg="#3a3a3a")
+        btn_row2 = tk.Frame(btn_grid, bg="#2a2e36")
         btn_row2.pack(fill="x", pady=(0, 5))
         ttk.Button(btn_row2, text=f"{self.i18n.t('edit')}", command=self.edit_character, width=10).pack(side="left", fill="x", expand=True, padx=(0, 5))
         ttk.Button(btn_row2, text=f"{self.i18n.t('delete')}", command=self.delete_character, width=10).pack(side="left", fill="x", expand=True)
         
         # Row 3 - Refresh button
-        btn_row3 = tk.Frame(btn_grid, bg="#3a3a3a")
+        btn_row3 = tk.Frame(btn_grid, bg="#2a2e36")
         btn_row3.pack(fill="x")
         ttk.Button(btn_row3, text=f"{self.i18n.t('refresh')}", command=self.refresh_current_view).pack(fill="x", expand=True)
     
     def setup_middle_panel(self, parent):
         """Setup middle panel with portrait and tags."""
-        portrait_frame = tk.Frame(parent, bg="#2e2e2e", width=525)
+        portrait_frame = tk.Frame(parent, bg="#1f2227", width=525)
         portrait_frame.pack(side="left", fill="y", padx=10)
         portrait_frame.pack_propagate(False)
         
@@ -416,13 +421,13 @@ class CK3CharacterApp(tk.Tk):
         # Portrait canvas
         self.portrait_canvas = tk.Canvas(
             portrait_frame, width=450, height=450,
-            bg="#1e1e1e", highlightthickness=2, highlightbackground="#666666"
+            bg="#16181c", highlightthickness=2, highlightbackground="#3a3f49"
         )
         self.portrait_canvas.pack(pady=(0, 10))
         self.portrait_canvas.bind("<Button-1>", lambda e: self.change_portrait())
         
         # Portrait buttons
-        portrait_btn_frame = tk.Frame(portrait_frame, bg="#2e2e2e")
+        portrait_btn_frame = tk.Frame(portrait_frame, bg="#1f2227")
         portrait_btn_frame.pack(pady=5)
         ttk.Button(portrait_btn_frame, text=f"{self.i18n.t('change_portrait')}", command=self.change_portrait).pack(side="left", padx=2)
         ttk.Button(portrait_btn_frame, text=f"{self.i18n.t('paste_from_clipboard')}", command=self.paste_portrait).pack(side="left", padx=2)
@@ -437,7 +442,7 @@ class CK3CharacterApp(tk.Tk):
         # Tags section
         ttk.Label(portrait_frame, text=self.i18n.t("tags_comma_separated"), font=(self.ui_family, 10, "bold")).pack(pady=(15, 5))
         self.tags_text = tk.Text(
-            portrait_frame, wrap="word", bg="#1e1e1e", fg="#eeeeee",
+            portrait_frame, wrap="word", bg="#16181c", fg="#e6e9ef",
             font=(self.ui_family, 10), insertbackground="white", height=3
         )
         self.tags_text.pack(fill="x", padx=10, pady=5)
@@ -445,17 +450,17 @@ class CK3CharacterApp(tk.Tk):
     
     def setup_right_panel(self, parent):
         """Setup right panel with DNA editor and duplicator."""
-        dna_frame = tk.Frame(parent, bg="#2e2e2e")
+        dna_frame = tk.Frame(parent, bg="#1f2227")
         dna_frame.pack(side="right", fill="both", expand=True)
         
         ttk.Label(dna_frame, text=self.i18n.t("character_dna"), font=(self.ui_family, 12, "bold")).pack(pady=5)
         
         # DNA text editor
-        text_container = tk.Frame(dna_frame, bg="#2e2e2e")
+        text_container = tk.Frame(dna_frame, bg="#1f2227")
         text_container.pack(fill="both", expand=True)
         
         self.dna_text = tk.Text(
-            text_container, wrap="none", bg="#1e1e1e", fg="#eeeeee",
+            text_container, wrap="none", bg="#16181c", fg="#e6e9ef",
             font="TkFixedFont", insertbackground="white",
             undo=True, maxundo=-1
         )
@@ -467,18 +472,18 @@ class CK3CharacterApp(tk.Tk):
         self.dna_text.bind("<KeyRelease>", lambda e: self.on_data_change())
         
         # DNA action buttons
-        btn_frame = tk.Frame(dna_frame, bg="#2e2e2e")
+        btn_frame = tk.Frame(dna_frame, bg="#1f2227")
         btn_frame.pack(fill="x", pady=10, padx=5)
         
         # First row - Main actions
-        btn_row1 = tk.Frame(btn_frame, bg="#2e2e2e")
+        btn_row1 = tk.Frame(btn_frame, bg="#1f2227")
         btn_row1.pack(fill="x", pady=(0, 5))
         ttk.Button(btn_row1, text=f"{self.i18n.t('duplicate_dna')}", command=self.duplicate_dna_action).pack(side="left", fill="x", expand=True, padx=(0, 3))
-        ttk.Button(btn_row1, text=f"{self.i18n.t('validate_dna')}", command=self.validate_dna_action).pack(side="left", fill="x", expand=True, padx=3)
+        ttk.Button(btn_row1, text=f"✓ {self.i18n.t('validate_dna')}", command=self.validate_dna_action).pack(side="left", fill="x", expand=True, padx=3)
         ttk.Button(btn_row1, text=f"{self.i18n.t('clear')}", command=lambda: self.dna_text.delete("1.0", tk.END)).pack(side="left", fill="x", expand=True, padx=(3, 0))
         
         # Second row - Save and Copy
-        btn_row2 = tk.Frame(btn_frame, bg="#2e2e2e")
+        btn_row2 = tk.Frame(btn_frame, bg="#1f2227")
         btn_row2.pack(fill="x")
         ttk.Button(btn_row2, text=f"{self.i18n.t('copy_dna')}", command=self.copy_dna).pack(side="left", fill="x", expand=True, padx=(0, 3))
         ttk.Button(btn_row2, text=f"{self.i18n.t('save')}", command=self.save_character).pack(side="left", fill="x", expand=True, padx=(3, 0))
@@ -530,7 +535,7 @@ class CK3CharacterApp(tk.Tk):
     def set_status(self, message: str, color: str = "#00FF00"):
         """Set status bar message."""
         self.status_label.config(text=message, fg=color)
-        self.after(5000, lambda: self.status_label.config(text="Ready", fg="#888888"))
+        self.after(5000, lambda: self.status_label.config(text="Ready", fg="#8b94a3"))
     
     def on_close(self):
         """Handle window close event."""
@@ -1189,7 +1194,7 @@ class CK3CharacterApp(tk.Tk):
     # DNA Operations
     
     def duplicate_dna_action(self):
-        """Duplicate DNA values for consistent inheritance."""
+        """Create persistent DNA: copy the values so both sides of the genes match."""
         dna = self.dna_text.get("1.0", tk.END).strip()
         
         if not dna:
@@ -1220,7 +1225,7 @@ class CK3CharacterApp(tk.Tk):
             messagebox.showinfo(self.i18n.t("validation"), self.i18n.t("dna_valid"))
             self.set_status(self.i18n.t("dna_is_valid"))
         else:
-            messagebox.showerror(self.i18n.t("validation_error"), f"{error_msg}")
+            messagebox.showerror(self.i18n.t("validation_error"), f"✗ {error_msg}")
             self.set_status(self.i18n.t("dna_validation_failed"), "#FF0000")
     
     def copy_dna(self):
@@ -1547,7 +1552,7 @@ Keyboard Shortcuts:
 Ctrl+S - Save current character/CoA
 Ctrl+N - Create new character/CoA
 Ctrl+C - Copy character/CoA
-Ctrl+D - Duplicate DNA (Character mode only)
+Ctrl+D - Create persistent DNA (Character mode only)
 Ctrl+V - Paste portrait from clipboard
 Ctrl+F - Focus search box
 Delete - Delete selected character/CoA

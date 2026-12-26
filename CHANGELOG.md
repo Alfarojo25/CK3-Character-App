@@ -13,6 +13,8 @@ All notable changes to CK3 Character & CoA Manager will be documented in this fi
 
 ### Changed
 
+- The "Duplicate DNA" button is now called "Create Persistent DNA" (same behaviour, translated in all languages)
+- Softer look: flat buttons with padding, soft borders and a blue accent for focus; menus and lists use the theme colours
 - Log files now allow up to 50 MB each; when the next file fills, the oldest is deleted
 - Portrait paste shortcut documented as Ctrl+Alt+V in the README
 - Data files in `databases/` are no longer tracked by Git (they remain on disk)

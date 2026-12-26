@@ -44,7 +44,7 @@ CK3 Character & CoA Manager is a comprehensive desktop application that manages 
 
 #### **DNA Duplicator** (Character Mode)
 
-- Duplicate DNA values for consistent character inheritance
+- Create persistent DNA: copies the values so both sides of the genes match
 - Validate DNA format
 - Quick copy to clipboard
 - Integrated with character gallery
@@ -60,7 +60,7 @@ CK3 Character & CoA Manager is a comprehensive desktop application that manages 
 - `Ctrl+S`: Save current character/CoA
 - `Ctrl+N`: New character/CoA
 - `Ctrl+C`: Copy character (outside text fields)
-- `Ctrl+D`: Duplicate DNA (Character mode only)
+- `Ctrl+D`: Create persistent DNA (Character mode only)
 - `Ctrl+Alt+V`: Paste portrait from clipboard
 - `Ctrl+F`: Focus search box
 - `Delete`: Delete selected character/CoA (outside text fields)
@@ -209,7 +209,7 @@ DNA in CK3 has two values for each gene. When you customize a character, childre
 **Solution**: Use the DNA Duplicator!
 
 1. Paste DNA into the editor
-2. Click **"Duplicate DNA"** or press `Ctrl+D`
+2. Click **"Create Persistent DNA"** or press `Ctrl+D`
 3. The tool copies the first value to the second value
 4. Children will now consistently inherit your customizations
 
@@ -257,7 +257,7 @@ Use the **View** menu to toggle modes:
 - **By Name**: Search characters by their name
 - **By Tag**: Filter by tags (use the radio buttons to switch)
 - Type in the search box with autocomplete suggestions
-- Click **"Clear"** to reset filters
+- Click **"✕ Clear"** to reset filters
 
 ---
 

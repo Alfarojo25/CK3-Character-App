@@ -85,13 +85,13 @@ Automatic Python installation failed
 MAIN FEATURES
 ─────────────────────────────────────────────────────────────────────────────
 
-Create and manage CK3 characters
-Manage coats of arms (CoA)
-Edit character DNA
-Copy and duplicate characters
-Manage multiple databases
-Export and import data
-Multi-language support
+✓ Create and manage CK3 characters
+✓ Manage coats of arms (CoA)
+✓ Edit character DNA
+✓ Copy and duplicate characters
+✓ Manage multiple databases
+✓ Export and import data
+✓ Multi-language support
 
 
 IMPORTANT FILES
@@ -195,13 +195,13 @@ Instalación automática de Python falló
 FUNCIONES PRINCIPALES
 ─────────────────────────────────────────────────────────────────────────────
 
-Crear y gestionar personajes de CK3
-Gestionar escudos de armas (CoA)
-Editar DNA de personajes
-Copiar y duplicar personajes
-Gestionar múltiples bases de datos
-Exportar e importar datos
-Soporte multiidioma
+✓ Crear y gestionar personajes de CK3
+✓ Gestionar escudos de armas (CoA)
+✓ Editar DNA de personajes
+✓ Copiar y duplicar personajes
+✓ Gestionar múltiples bases de datos
+✓ Exportar e importar datos
+✓ Soporte multiidioma
 
 
 ARCHIVOS IMPORTANTES
